@@ -151,7 +151,7 @@ export async function createStage(canvas, { base = '', env, modules, onPick = ()
     /** 艙外的樣品座讓開疊在畫面上的面板。b = { x0, x1, y0, y1：面板左邊剩下的那一塊；sideBottom：右上角面板的下緣；posRight：左上角面板的右緣 }，都是 CSS 像素、相對於畫布；手機上面板排在畫面下面，只給 { lift: true, y1：離底邊多遠 }；null＝沒有東西要讓 */ setFrame: b => { frame = b; aim(); },
     get mode() { return mode; }, canvas, renderer,
     /** 艙內：goto(艙, 點, 法線) 到那裡、mark(代號, 點, 顏色, 法線) 放一顆圓點（顏色 null＝拿掉）、here 鏡頭在哪一艙 */
-    get memory() { return { ...renderer.info.memory }; }, // 顯示卡上現在有幾張圖、幾個幾何：測記憶體有沒有漏用的
+    get memory() { return { ...renderer.info.memory }; }, get out() { return out; }, // out：艙外那一組（太空站、天空、燈），測試用 // 顯示卡上現在有幾張圖、幾個幾何：測記憶體有沒有漏用的
     inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, get at() { return inside.at; }, screenOf: p => inside.screenOf(p, W, H) },
   };
 }

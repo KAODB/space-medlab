@@ -9,6 +9,9 @@ import { lighting, sunAt } from './env.js';
 /** 樣品在艙外的位置：希望號左前上方，離太空站最近的地方（希望號的機械手臂）30 公尺（太空站模型座標，公尺）。VIEW：預設從哪個方向拍它（度；az 從 +Z 往 +X 轉），背景是希望號、桁架與地平線。
  * 不要站太近：模型的貼圖不夠細，靠近了就看得出來是畫的 */
 export const SPOT = [30, 14, 44], VIEW = { az: 30, el: 16, d: .5 };
+// NASA (D) IGOAL 模型的單位不是公尺、朝向也跟舊模型不同。這組數字是拿四個艙段外殼的中心（節點一、節點二、節點三、命運號）
+// 對舊模型做最小平方擬合解出來的：比例 10.4746（一單位＝10.47 公尺）、旋轉是繞著 (-0.705, 0, 0.709) 轉 180 度、最大誤差 0.38 公尺。
+const FIT = { s: 10.47464, q: [-0.704934, -0.008208, 0.709225, 0.001117], t: [-0.0202, -5.1884, 4.5885] };
 // 架在樣品左上方的燈：太空站艙外的攝影機本來就附燈，規格是 60 呎外 3 呎燭光（NASA 20140009959），等於 10,800 燭光；直射陽光約 133,000 勒克斯，在這裡的單位是 3.2。照到樣品大約是陽光的三分之一
 // 燈離樣品 40 公分、從鏡頭左邊斜著照：近的那一頭比較亮、瓶子有影子，看得出光從哪裡來。放在鏡頭旁邊正正地照，整條會一樣亮，像貼上去的
 const LAMP = 3.2 * 3 * 60 ** 2 / 133000 * .62, LAMP_AT = [-.216, .176, .296]; // LAMP_AT：從樣品看出去，鏡頭的右、上、靠近鏡頭為正（公尺）；.62：從半公尺搬到 40 公分，亮度不變。進了地球影子要調多暗，由 film.js 照曝光自動算
@@ -41,12 +44,14 @@ const CELLS = /* glsl */`
 `;
 // 太空站的材質：加上影子；把離鏡頭幾公尺寫進 alpha，相機（film.js）靠它決定背景每個點要散多開
 // NASA 的模型把白色外殼設成一半是金屬，那是給有天空可以反射的場景用的；太空是黑的，照著算外殼會又灰又髒。真的外殼是白漆、白布與陽極處理的板子，改成不是金屬、亮度往白色塗層拉
-const tune = (m, u) => { const cells = m.name === 'shiny_panel'; if (m.map) m.metalness = 0; m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + (m.map ? '  diffuseColor.rgb = 1. - pow(1. - min(diffuseColor.rgb, 1.), vec3(1.6));' : '')).replace('void main() {', SHADE + 'void main() {').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + CLOTH + (cells ? CELLS : '')).replace('#include <lights_fragment_begin>', (cells ? '  material.specularColor *= vec3(1.3, 1., .6);\n' : '') + LIGHTS + (cells ? '\n  { vec3 g = reflectedLight.directSpecular; reflectedLight.directSpecular = g / (1. + max(g.r, max(g.g, g.b)) / .9); }' : '')).replace(/}\s*$/, '  gl_FragColor.a = 1. / gl_FragCoord.w;\n}'); }; m.customProgramCacheKey = () => 'station' + cells; };
+const tune = (m, u) => { const cells = m.name === 'shiny_panel'; if (m.map) m.metalness = m.metalnessMap ? 1 : 0;
+  m.transparent = false; m.depthWrite = true; // 模型有一半的材質標成半透明（其實都是不透明的板子與布）。相機（film.js）把距離寫在 alpha 裡決定景深，半透明會把那個值吃掉，整個畫面糊成一片白
+ m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + (m.map ? '  diffuseColor.rgb = 1. - pow(1. - min(diffuseColor.rgb, 1.), vec3(1.6));' : '')).replace('void main() {', SHADE + 'void main() {').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + CLOTH + (cells ? CELLS : '')).replace('#include <lights_fragment_begin>', (cells ? '  material.specularColor *= vec3(1.3, 1., .6);\n' : '') + LIGHTS + (cells ? '\n  { vec3 g = reflectedLight.directSpecular; reflectedLight.directSpecular = g / (1. + max(g.r, max(g.g, g.b)) / .9); }' : '')).replace(/}\s*$/, '  gl_FragColor.a = 1. / gl_FragCoord.w;\n}'); }; m.customProgramCacheKey = () => 'station' + cells; };
 
 // 兩片帆中間那根伸縮桁架：模型的四根長桿只有 1.4 公分粗，在這個距離比一個像素還細，會只剩一格一格的方框浮在空中。加粗成兩倍（多粗是為了看得到，不是照實物）
-function thicken(g) {
+function thicken(g, s = 1) { // s：這塊網格的局部座標一單位是幾公尺
   const p = g.attributes.position, uv = g.attributes.uv, ix = g.index.array, at = i => new T.Vector3().fromBufferAttribute(p, i), rod = new Map();
-  for (let i = 0; i < ix.length; i += 3) { const t = [ix[i], ix[i + 1], ix[i + 2]], v = t.map(at), e = v.map((q, k) => q.distanceTo(v[(k + 1) % 3])); if (Math.max(...e) > 30 && Math.min(...e) < .03) t.forEach((k, j) => rod.set(k, v[j])); }
+  for (let i = 0; i < ix.length; i += 3) { const t = [ix[i], ix[i + 1], ix[i + 2]], v = t.map(at), e = v.map((q, k) => q.distanceTo(v[(k + 1) % 3])); if (Math.max(...e) > 30 / s && Math.min(...e) < .03 / s) t.forEach((k, j) => rod.set(k, v[j])); }
   for (const [k, v] of rod) { const c = new T.Box3().setFromPoints([...rod.values()].filter(q => q.distanceTo(v) < .05)).getCenter(new T.Vector3()); p.setXYZ(k, ...v.clone().sub(c).multiplyScalar(2).add(c)); uv.setXY(k, .5534, .5352); } // 同一端的四個角一起從中心往外推。uv：長桿原本取到貼圖上的深灰，粗了也看不見，改取方框上淺灰的金屬
   return rod.size;
 }
@@ -56,13 +61,19 @@ export async function createExterior({ renderer, base = '', quality = 1 }) {
   const [gltf, day, night] = await Promise.all([new GLTFLoader().loadAsync(base + 'assets/iss.glb'), img(`assets/earth-day-${quality > .6 ? '8k' : '4k'}.jpg`), img('assets/earth-night-4k.jpg')]);
   const wide = quality > .6 ? 2048 : 1024, tiles = (kind, n) => createNear({ url: (r, c) => `${base}assets/near/${kind}-${r}-${c}.webp`, deg: 22.5, px: n, rows: 6, top: 67.5, size: n }), near = { day: tiles('day', wide), top: tiles('top', wide / 2), night: tiles('night', wide) };
   const group = new T.Group(), station = gltf.scene, materials = new Set(), sky = createSky({ quality, day, night, near });
-  station.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) materials.add(m); if (/^p6_ani/.test(o.name)) thicken(o.geometry); });
+  station.scale.setScalar(FIT.s); station.quaternion.fromArray(FIT.q); station.position.fromArray(FIT.t); station.updateMatrixWorld(true);
+  station.traverse(o => { if (!o.isMesh) return;
+    if (/_Array(_|$)/.test(o.name)) { // 2000 年代那八片帆：模型把帆面塗成灰色的隔熱布，換成帆的著色器（摺痕、金色、一節一節的反光）；中間的伸縮桁架加粗
+      const mm = [].concat(o.material).map(m => (/MLI/.test(m.name) ? Object.assign(m.clone(), { name: 'shiny_panel' }) : m));
+      o.material = mm.length === 1 ? mm[0] : mm; thicken(o.geometry, FIT.s); }
+    for (const m of [].concat(o.material)) materials.add(m); });
   const ball = new T.Box3().setFromObject(station).getBoundingSphere(new T.Sphere()), N = quality > .6 ? 4096 : 2048, far = new T.OrthographicCamera(-ball.radius, ball.radius, ball.radius, -ball.radius, 0, ball.radius * 2), dark = new T.Scene(), seenFrom = new T.Vector3();
   const depth = new T.DepthTexture(N, N, T.UnsignedIntType); // 不要用顯示卡內建的深度比較（compareFunction）：iPhone 模擬器的 Safari 會一律回答「被擋住」，整座太空站變暗。自己在著色器裡比
   const map = new T.WebGLRenderTarget(N, N, { format: T.RedFormat, depthTexture: depth, generateMipmaps: false }), stMat = { value: new T.Matrix4() }, stBounce = { value: 0 };
   dark.children = [station]; dark.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 }); // 只借太空站來拍，它還是掛在 group 底下
-  const fold = [...materials].find(m => m.name === 'white').normalMap; fold.wrapS = fold.wrapT = T.RepeatWrapping; fold.anisotropy = 8;
-  for (const m of materials) tune(m, { stFold: { value: fold }, stCloth: { value: /_AO_/.test(m.name) ? 1.8 : /ISS_0[134]/.test(m.name) ? 1.1 : 0 }, stMap: { value: depth }, stMat, stBounce, stTexel: { value: new T.Vector2(ball.radius * 2 / N, 1 / N) } }); // _AO_：只有灰階貼圖的零件（桁架）；ISS_01、03、04：貼照片的艙體，本來就有細節，皺褶淺一點；02 是太陽能板與俄羅斯艙，不鋪
+  const fold = ([...materials].find(m => /MLI/.test(m.name) && m.normalMap) ?? [...materials].find(m => m.normalMap))?.normalMap; // 隔熱布的皺褶
+  if (fold) { fold.wrapS = fold.wrapT = T.RepeatWrapping; fold.anisotropy = 8; }
+  for (const m of materials) tune(m, { stFold: { value: fold }, stCloth: { value: fold && /MLI/.test(m.name) ? 1.1 : 0 }, stMap: { value: depth }, stMat, stBounce, stTexel: { value: new T.Vector2(ball.radius * 2 / N, 1 / N) } }); // _AO_：只有灰階貼圖的零件（桁架）；ISS_01、03、04：貼照片的艙體，本來就有細節，皺褶淺一點；02 是太陽能板與俄羅斯艙，不鋪
   function castShade(dir) { // 太陽的方向變了 0.1 度以上才重拍
     if (dir.angleTo(seenFrom) < .002) return; seenFrom.copy(dir); far.up.set(...(Math.abs(dir.y) > .9 ? [1, 0, 0] : [0, 1, 0])); far.position.copy(ball.center).addScaledVector(dir, ball.radius); far.lookAt(ball.center); far.updateMatrixWorld();
     const to = renderer.getRenderTarget(); renderer.setRenderTarget(map); renderer.render(dark, far); renderer.setRenderTarget(to);
