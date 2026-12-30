@@ -152,12 +152,24 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   /** 飛到某一點前面約 0.9 公尺、面向它（同一艙裡；別的艙用 jump） */
   function visit(point, normal = null) { const p = new T.Vector3().fromArray(point), n = normal ? new T.Vector3().fromArray(normal) : pos.clone().sub(p).normalize();
     let to = p.clone().addScaledVector(n, .9); if (!free(to)) to = slide(pos, to.clone().sub(pos)); flyTo(to, p); }
-  /** 直接換到某一艙（畫面那邊先蓋一層再掀開）：鏡頭放在艙的中間，看著最長的那個方向 */
+  // 站在某一點，哪一邊最空：六個方向各往前試到 3 公尺，回走得最遠的那個。
+  // 先看四個水平方向；水平走不到 1.2 公尺（保管室這種直立的小艙）才改看上下，不然抬頭低頭看反而不知道身在哪
+  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]], UPDN = [[0, 1, 0], [0, -1, 0]];
+  function openest(at) {
+    const p = new T.Vector3(), d = new T.Vector3();
+    const reach = v => { d.fromArray(v); let r = .25; for (; r <= 3; r += .25) if (!free(p.copy(at).addScaledVector(d, r))) break; return r - .25; };
+    const pick = list => list.reduce((b, v) => (reach(v) > reach(b) ? v : b), list[0]);
+    const flat = pick(DIRS); return reach(flat) >= 1.2 ? flat : pick([...DIRS, ...UPDN]);
+  }
+  /** 直接換到某一艙（畫面那邊先蓋一層再掀開）：鏡頭放在艙的中間，看著最空的那個方向 */
   async function jump(id) {
     around(id); await load(id); // around 先把「要哪幾艙」換過去，不然剛載好的那一艙會被當成沒人要、馬上放掉
-    const b = boxes.get(id), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), ax = longAxis(s);
+    const b = boxes.get(id), c = b.getCenter(new T.Vector3());
     const at = id === 'kibo' ? home0.clone() : c; if (!free(at)) for (const dy of [.3, -.3, .6, -.6]) { const t = at.clone(); t.y += dy; if (free(t)) { at.copy(t); break; } }
-    pos.copy(at); vel.set(0, 0, 0); flight = null; const tgt = at.clone(); tgt[ax] += 1; const a = look(tgt); yaw = a.yaw; pitch = ax === 'y' ? 0 : a.pitch; aim(); step(0);
+    pos.copy(at); vel.set(0, 0, 0); flight = null;
+    // 不用外框最長的那個軸：保管室與 Bishop 氣閘是直立的，外框最長的方向反而是一公尺外就有機架的那一邊
+    const v = openest(at), tgt = at.clone().addScaledVector(new T.Vector3().fromArray(v), 2), a = look(tgt);
+    yaw = a.yaw; pitch = v[1] ? clamp(a.pitch, -1.3, 1.3) : 0; aim(); step(0);
   }
   function home() { jump('kibo'); yaw = HOME.yaw; pitch = HOME.pitch; aim(); }
 
