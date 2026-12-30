@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { createFilm } from './film.js';
 import { createInside } from './inside.js';
+import { frameOf } from './exterior.js';
 import { createExterior, SPOT, VIEW } from './exterior.js';
 import { createSamples } from './samples.js';
 import { utcMs } from './env.js';
@@ -20,6 +21,20 @@ export async function createStage(canvas, { base = '', env, modules, racks = [],
   const subject = new T.Group(), forget = () => film.forget(subject); // 艙載進來或放掉以後，film 依主角分組的快取要作廢，不然新的艙會在「主角」那一趟被整個再畫一次
   const inside = await createInside({ base, renderer, film, modules, racks, cap: coarse ? 512 : 1024, onLoad: forget, onDrop: forget }); inside.scene.add(subject); // film.js 要一個主角：給空的，整個艙都當背景曝光
   const hands = { onPick: onInsidePick, onHover: onInsideHover }, veil = canvas.parentElement?.querySelector('#veil');
+  // 穹頂艙的窗外：飛到穹頂艙才載地球的影像（約 5 MB），載好之後把七片窗外蓋打開。天空畫在最遠的深度，只有窗戶那幾塊沒被艙壁擋住
+  let sky = null, skyNear = null, skyAsked = false;
+  function windows() {
+    if (skyAsked) return; skyAsked = true;
+    (async () => {
+      const [{ createSky }, { createNear }] = await Promise.all([import('./sky.js'), import('./near.js')]);
+      const tex = new T.TextureLoader(), img = f => tex.loadAsync(base + f);
+      const [day, night] = await Promise.all([img('assets/earth-day-4k.jpg'), img('assets/earth-night-4k.jpg')]);
+      const px = coarse ? 512 : 1024, tiles = (kind, n) => createNear({ url: (r, c) => `${base}assets/near/${kind}-${r}-${c}.webp`, deg: 22.5, px: n, rows: 6, top: 67.5, size: n });
+      skyNear = { day: tiles('day', px), top: tiles('top', px / 2), night: tiles('night', px) };
+      sky = createSky({ quality: coarse ? .5 : .7, day, night, near: skyNear });
+      inside.scene.add(sky.mesh); film.forget(subject); inside.openShutters(); // forget：場景多了一樣東西，film 要重新分「主角」與「背景」，不然天空會被當成主角畫進另一層
+    })().catch(err => { console.warn('stage：穹頂艙的窗外載不起來', err); skyAsked = false; });
+  }
   /** 到某一艙的某一點前面：換艙時畫面先暗下來再亮，同一艙裡用飛的 */
   let goTok = 0;
   async function goto(id, point = null, normal = null) {
@@ -128,7 +143,13 @@ export async function createStage(canvas, { base = '', env, modules, racks = [],
     const real = Math.min(.1, (now - last) / 1000); last = now; clock += real; if (!W || !H) return;
     slow = slow * .95 + real * .05; if (slow > .04 && (fine > 1 || ratio > 1) && clock > 4) { if (fine > 1) fine = 1; else ratio = Math.max(1, ratio * .82); slow = .02; size(); } // 跟不上就先不把主角畫細，再降解析度
     const jumped = snap > 0, dt = jumped ? (snap--, 10) : Math.max(real, warp); soft = warp > real * 2 ? 3 : soft - real; rate += ((jumped ? 1 : warp / Math.max(real, .001)) - rate) * .2; warp = 0;
-    if (mode === 'inside') { inside.update(real); film.render(inside.scene, inside.camera, dt, { lo: .7, hi: 1.4, subject }); return; }
+    if (mode === 'inside') {
+      if (inside.here === 'cupola') windows();
+      if (sky) { const g = frameOf(env, tNow);
+        sky.update({ sunDir: g.sunDir, lvlhToEarth: g.toEarth }); // 艙內的座標就是左舷、天頂、前進，跟天空算的是同一組，不用再轉
+        skyNear.day.update(g.latDeg, g.lonDeg, real); skyNear.top.update(g.latDeg, g.lonDeg, real); skyNear.night.update(g.latDeg, g.lonDeg, real, g.sunDir.y < .1); }
+      inside.update(real); film.render(inside.scene, inside.camera, dt, { lo: .7, hi: 1.4, subject }); return;
+    }
     if (!held) swing += real * .064; rack.position.copy(at); rack.quaternion.copy(Q0).multiply(q1.setFromAxisAngle(AXIS, .16 + .55 * Math.sin(swing))); lookFrom(); out.update({ camera, f, at, turn: rack.quaternion, real, rate }); relight(false); const look = out.exposure(f);
     camera.updateMatrixWorld(); if (v2.copy(f.sunDir).applyQuaternion(q1.copy(camera.quaternion).invert()).z < -.1) { v2.copy(f.sunDir).multiplyScalar(1e4).add(camera.position).project(camera); if (Math.max(Math.abs(v2.x), Math.abs(v2.y)) < 1.3) look.sun = { x: v2.x, y: v2.y, bare: 46200 * f.beam }; } // 太陽在鏡頭前面，而且在畫面裡或剛離開畫面。46200：日面的亮度（sky.js 的 DISC 乘上邊緣變暗的平均）
     samples.update(camera, aimAt);
@@ -152,6 +173,6 @@ export async function createStage(canvas, { base = '', env, modules, racks = [],
     get mode() { return mode; }, canvas, renderer,
     /** 艙內：goto(艙, 點, 法線) 到那裡、mark(代號, 點, 顏色, 法線) 放一顆圓點（顏色 null＝拿掉）、here 鏡頭在哪一艙 */
     get memory() { return { ...renderer.info.memory }; }, get out() { return out; }, // out：艙外那一組（太空站、天空、燈），測試用 // 顯示卡上現在有幾張圖、幾個幾何：測記憶體有沒有漏用的
-    inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, get at() { return inside.at; }, screenOf: p => inside.screenOf(p, W, H) },
+    inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, get at() { return inside.at; }, get sky() { return sky; }, get scene() { return inside.scene; }, get camera() { return inside.camera; }, screenOf: p => inside.screenOf(p, W, H) }, // sky、scene：測試用
   };
 }

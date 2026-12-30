@@ -37,6 +37,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   const boxes = new Map([...defs].map(([id, m]) => [id, new T.Box3(new T.Vector3().fromArray(m.modelBox.min), new T.Vector3().fromArray(m.modelBox.max))
     .applyMatrix4(new T.Matrix4().compose(new T.Vector3().fromArray(m.position), new T.Quaternion().fromArray(m.quaternion), new T.Vector3(1, 1, 1)))]));
   const live = new Map(), pending = new Map(); // live：載好的艙 id → { root, pick, tri, grid, reach }
+  const SHUTTER = /^Cupola_WC_/; let shutters = [], openSky = false; // 穹頂艙的窗外蓋：七片，模型裡是關著的
   const pickables = [], extra = [];
   // 每一格機架位一張看不見的靶面（places.js 給的位置與寬高）：模型裡的機架是一整片牆或一整塊網格，沒有靶面就點不到「這一格是哪一格」。
   // 靶面只給射線打（noHit：不進碰撞，也不畫出來），而且在 hitAt() 裡排在設備後面：點到冰箱、抽屜、艙口還是那一件，點到平的機架面才算這一格。
@@ -85,10 +86,11 @@ export async function createInside({ base = '', renderer, film = null, modules, 
           if (m.map) { m.map.anisotropy = anisotropy; m.map.colorSpace = T.SRGBColorSpace; }
           const lamp = LAMP.test(part) || /Light/.test(m.name), glass = /Glass/i.test(m.name) || /Glass/i.test(part);
           const s = new T.MeshStandardMaterial({ name: m.name, map: m.map ?? null, color: m.map ? 0xffffff : m.color, roughness: glass ? .05 : .82, metalness: 0, side: T.DoubleSide,
-            transparent: glass || m.transparent, opacity: glass ? .18 : m.opacity, depthWrite: !glass, emissive: lamp ? 0xfff6ea : 0x000000, emissiveMap: lamp ? m.map ?? null : null, emissiveIntensity: lamp ? 2.2 : 0 });
+            transparent: glass || m.transparent, opacity: glass ? .06 : m.opacity, depthWrite: !glass, emissive: lamp ? 0xfff6ea : 0x000000, emissiveMap: lamp ? m.map ?? null : null, emissiveIntensity: lamp ? 2.2 : 0 }); // 玻璃 .06：窗外蓋打開以後，原本 .18 那層白霧會把地球蓋成灰的，只留一點反光
           m.dispose(); mats.add(s); film?.expose(s); return s; });
         if (o.material.length === 1) o.material = o.material[0];
-        o.userData = { module: id, part, kind: kindOf(part, [].concat(o.material)[0]?.name) }; pick.push(o); });
+        o.userData = { module: id, part, kind: kindOf(part, [].concat(o.material)[0]?.name) }; pick.push(o);
+        if (SHUTTER.test(part)) { shutters.push(o); o.visible = !openSky; } }); // 穹頂艙的七片窗外蓋：窗外接上天空（stage.js）才打開
       await shrink(textures);
       pick.unshift(...plates(id, root)); // 這一艙每一格機架位的靶面
       if (id === 'kibo') { // 希望號通往艙外的氣閘：模型裡沒有這塊，用看不見的面讓射線打
@@ -102,6 +104,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     pending.set(id, p); p.finally(() => pending.delete(id)).catch(() => {}); return p;
   }
   function drop(id) {
+    shutters = shutters.filter(o => o.userData.module !== id);
     const L = live.get(id); if (!L) return; live.delete(id); scene.remove(L.root); onDrop(id);
     for (const o of L.pick) { const i = pickables.indexOf(o); if (i >= 0) pickables.splice(i, 1); }
     L.root.traverse(o => { if (!o.isMesh) return; o.geometry.dispose();
@@ -261,6 +264,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     /** 加進射線的其他東西（例如樣品座的瓶子）：打到的話回它的 userData */ set extra(list) { extra.splice(0, extra.length, ...list); },
     get pose() { return { at: pos.toArray(), yaw, pitch }; }, set pose(p) { pos.fromArray(p.at); yaw = p.yaw; pitch = p.pitch; aim(); },
     /** 某一點在畫面上的位置（CSS 像素）；在鏡頭後面回 null */ screenOf(point, w, h) { const v = new T.Vector3().fromArray(point).project(camera); if (v.z > 1 || v.z < -1) return null; return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h }; },
+    /** 穹頂艙的窗外蓋：窗外有東西可以看的時候才打開 */ openShutters(open = true) { openSky = open; for (const o of shutters) o.visible = !open; },
     setAspect(a) { camera.aspect = a; camera.updateProjectionMatrix(); }, materials: mats,
   };
 }

@@ -17,6 +17,16 @@ const FIT = { s: 10.47464, q: [-0.704934, -0.008208, 0.709225, 0.001117], t: [-0
 const LAMP = 3.2 * 3 * 60 ** 2 / 133000 * .62, LAMP_AT = [-.216, .176, .296]; // LAMP_AT：從樣品看出去，鏡頭的右、上、靠近鏡頭為正（公尺）；.62：從半公尺搬到 40 公分，亮度不變。進了地球影子要調多暗，由 film.js 照曝光自動算
 const D = Math.PI / 180, lerp = (a, b, k) => a + (b - a) * k;
 const sph = (v, lat, lon) => v.set(Math.cos(lat * D) * Math.cos(lon * D), Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D));
+
+const up = new T.Vector3(), fwd = new T.Vector3(), port = new T.Vector3(), sE = new T.Vector3();
+/** 這一刻的太空站座標：太陽在哪個方向、怎麼轉到地球固定座標、照到多少陽光。只用環境資料，不用太空站模型（穹頂艙的窗外也要用） */
+export function frameOf(env, tUnixS) {
+  const a = lighting(env, tUnixS), b = lighting(env, tUnixS + 2), s = sunAt(tUnixS), sunDir = new T.Vector3(), toEarth = new T.Matrix3();
+  sph(up, a.latDeg, a.lonDeg); sph(fwd, b.latDeg, b.lonDeg).sub(up); fwd.addScaledVector(up, -fwd.dot(up)).normalize(); port.crossVectors(up, fwd);
+  toEarth.set(port.x, up.x, fwd.x, port.y, up.y, fwd.y, port.z, up.z, fwd.z); // 一欄一個軸：太空站座標 → 地球固定座標
+  sph(sE, s.decDeg, s.subLonDeg); sunDir.set(sE.dot(port), sE.dot(up), sE.dot(fwd));
+  return { ...a, beam: a.sunlit ** 3, sunDir, toEarth, dim: Math.min(1, Math.max(0, (-.35 - sunDir.y) / .27)) }; // dim：天色暗了幾成。太陽剛落到地平線是 0，再往下約 18 度（四分多鐘）是 1；中間四周的光大約掉一萬倍。beam：照到樣品的陽光剩幾成。太陽貼著地平線時光要斜斜穿過整層大氣，露出一半時只剩一成多；ponytail: 用三次方近似，只給畫面用，溫度那邊仍用露出幾成
+}
 // 太空站自己的影子：從太陽那一邊拍一張整座太空站的深度圖，每個點拿自己離太陽多遠去比，比較遠的就是被擋住。樣品的影子另外算（sun.shadow 只蓋樣品那 40 公分，才夠細）
 const SHADE = /* glsl */`uniform sampler2D stMap; uniform mat4 stMat; uniform vec2 stTexel; uniform float stBounce, stCloth; uniform sampler2D stFold; // stTexel：深度圖的一格是多少公尺、占整張圖的幾分之一
 float shade(vec3 n, vec3 l) {
@@ -90,15 +100,9 @@ export async function createExterior({ renderer, base = '', quality = 1 }) {
   lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); Object.assign(lamp.shadow.camera, { near: .1, far: 1 }); Object.assign(lamp.shadow, { radius: 4, blurSamples: 10, bias: -.0004, normalBias: .0004 });
   group.add(station, sky.mesh, sun, sun.target, moon, moon.target, lamp, lamp.target);
 
-  const up = new T.Vector3(), fwd = new T.Vector3(), port = new T.Vector3(), sE = new T.Vector3(), look = new T.Vector3();
+  const look = new T.Vector3();
   /** 那一刻（UTC 秒）的太陽方向、地球怎麼轉、有沒有日照、太空站在哪裡 */
-  function frame(env, tUnixS) {
-    const a = lighting(env, tUnixS), b = lighting(env, tUnixS + 2), s = sunAt(tUnixS), sunDir = new T.Vector3(), toEarth = new T.Matrix3();
-    sph(up, a.latDeg, a.lonDeg); sph(fwd, b.latDeg, b.lonDeg).sub(up); fwd.addScaledVector(up, -fwd.dot(up)).normalize(); port.crossVectors(up, fwd);
-    toEarth.set(port.x, up.x, fwd.x, port.y, up.y, fwd.y, port.z, up.z, fwd.z); // 一欄一個軸：太空站座標 → 地球固定座標
-    sph(sE, s.decDeg, s.subLonDeg); sunDir.set(sE.dot(port), sE.dot(up), sE.dot(fwd));
-    return { ...a, beam: a.sunlit ** 3, sunDir, toEarth, dim: Math.min(1, Math.max(0, (-.35 - sunDir.y) / .27)) }; // dim：天色暗了幾成。太陽剛落到地平線是 0，再往下約 18 度（四分多鐘）是 1；中間四周的光大約掉一萬倍。beam：照到樣品的陽光剩幾成。太陽貼著地平線時光要斜斜穿過整層大氣，露出一半時只剩一成多；ponytail: 用三次方近似，只給畫面用，溫度那邊仍用露出幾成
-  }
+  const frame = frameOf;
   /** 曝光範圍：太陽下幾乎固定；進了地球影子可以拉到幾萬倍 */
   const exposure = f => { const glow = 10 ** (-3.76 - 2.6 * f.dim * (1 + f.dim)), hi = 1 / (1 / 6e4 + f.beam / 1.25 + 1.2 * glow); return { lo: .8, hi, peak: .85 - 1.6 * f.dim * (1 - f.dim), gain: hi / 1.25 }; }; // 曝光的上限跟陽光的量成反比：太陽只露出 1%，光已經是影子裡的 800 倍，上限要立刻跟著降，不然日出那半秒整片洗白。glow：太陽下山後，天邊的餘光照在白色表面上有多亮（量四周的光得到的，日落後 10～120 秒差不到一成）。測光只看背景，鏡頭轉到背景全黑的方向時曝光會拉到最高，沒有這一項，還被餘光照著的瓶子會整個爆白
   /** 每一幀：f＝frame() 的結果，at＝樣品在哪裡，turn＝樣品座的朝向，real＝真的過了幾秒，rate＝畫面時間跑得比真的快幾倍 */
