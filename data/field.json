@@ -1,0 +1,926 @@
+{
+  "id": "iss-cabin-field",
+  "fetchedAt": "2026-12-30",
+  "note": {
+    "zh": "太空站裡不同位置自己的環境值，蓋在 data/env.json 的站內平均上面用。只放有一手出處的數字；查不到就是 null，並寫明查過什麼。各位置的劑量是在不同年份量的（2005 到 2017 年），太陽活動與太空站高度都不一樣，跨年份比較要小心；同一期、同一種儀器的比較寫在各點的說明裡。「分不出差別」的判準：Columbus 同一批劑量計由五家實驗室各自讀，兩點的讀數照實驗室配對相減，平均差的 95% 區間（t＝2.776，自由度 4）包含 0，就寫分不出差別；其他資料用原文給的誤差。位置代號：艙段與機櫃用 NASA 公開代號（COL、LAB1D3…）；不是機櫃的點用「艙段代號-說明」，例如 COL-STARCONE。",
+    "en": "Location-specific environment values inside the ISS, to be laid over the station averages in data/env.json. Only numbers with a primary source; anything not found is null with what was checked. Doses at different locations were measured in different years (2005 to 2017) under different solar activity and station altitude, so compare across years with care; same-period, same-instrument comparisons are given in each note. 'Indistinguishable' means: for Columbus, the same detectors were read by five labs; pairing the readings lab by lab, the 95% interval of the mean difference (t = 2.776, 4 degrees of freedom) contains 0. Other data use the errors stated in the source. Location IDs: modules and racks use NASA public codes (COL, LAB1D3, ...); points that are not racks use 'module-description', e.g. COL-STARCONE."
+  },
+  "doseSplit": {
+    "sourceIds": ["berger-2016", "fry-2024-beam"],
+    "note": {
+      "zh": "位置之間的劑量差，主要差在南大西洋異常區的低能質子（Berger 2016 第 4.2 節）；銀河宇宙射線那一份各位置差得不多（BEAM 報告：搬進 BEAM 前後差 4–8%）。所以銀河宇宙射線沿用站內平均（不超過這個位置的總劑量），剩下的算成南大西洋異常區那一份。這是自己推的拆法，位置本身沒有量過怎麼拆。",
+      "en": "Dose differences between locations come mainly from low-energy South Atlantic Anomaly protons (Berger 2016, section 4.2); the galactic cosmic ray part changes little (BEAM report: 4-8% before and after moving into BEAM). So the galactic cosmic ray part keeps the station average (capped at this location's total) and the rest is assigned to the South Atlantic Anomaly. This split is our own inference; no location has a measured split."
+    }
+  },
+  "fields": {
+    "dosePerDay": {
+      "unit": "mGy/day",
+      "label": { "zh": "每日吸收劑量（水）", "en": "Absorbed dose per day (water)" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "查過 Columbus 的 DOSIS／DOSIS 3D（Berger 2016，11 點）、NASA 在美國實驗艙與氣閘的 4 點（同一篇）、希望號的 PADLES（Nagamatsu 2013，只有艙段平均）、BEAM 報告（Fry 2024）、希望號手冊裡的服務艙數據、HPS 2005 年會摘要（16 點只給全站範圍 0.11–0.35 mGy/day），都沒有這個位置自己的值。",
+          "en": "Checked Columbus DOSIS/DOSIS 3D (Berger 2016, 11 points), NASA's 4 points in the US Lab and Airlock (same paper), Kibo PADLES (Nagamatsu 2013, module averages only), the BEAM report (Fry 2024), the Service Module data in the Kibo handbook, and an HPS 2005 abstract (16 points, station-wide range 0.11-0.35 mGy/day only). None gives a value for this location."
+        },
+        "sourceIds": ["berger-2016", "nagamatsu-2013", "fry-2024-beam", "jaxa-kibo-handbook", "semones-2005"]
+      }
+    },
+    "doseEquivPerDay": {
+      "unit": "mSv/day",
+      "label": { "zh": "每日等效劑量", "en": "Dose equivalent per day" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "只有希望號兩艙（PADLES）與服務艙（希望號手冊）有等效劑量；其他位置的資料只有吸收劑量。吸收劑量（mGy）要乘品質因子才是等效劑量（mSv），這裡不自己換。",
+          "en": "Only the two Kibo modules (PADLES) and the Service Module (Kibo handbook) have dose equivalent; elsewhere only absorbed dose was found. Absorbed dose (mGy) needs a quality factor to become dose equivalent (mSv); no conversion is made here."
+        },
+        "sourceIds": ["nagamatsu-2013", "jaxa-kibo-handbook"]
+      }
+    },
+    "tempC": {
+      "unit": "°C",
+      "label": { "zh": "實測氣溫", "en": "Measured air temperature" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "查過希望號手冊、Node 1 溫濕度控制驗證論文（Williams 2007），只有設計範圍；沒有找到分艙段或分機櫃的實測溫度。ESA 的 Columbus 介紹網頁寫 16–27 °C，但那不是技術報告，沒有拿來用。",
+          "en": "Checked the Kibo handbook and the Node 1 temperature and humidity control verification paper (Williams 2007): design ranges only, no measured temperature per module or rack. ESA's Columbus web page says 16-27 °C, but it is not a technical report and is not used."
+        },
+        "sourceIds": ["jaxa-kibo-handbook", "williams-2007"]
+      }
+    },
+    "tempSpecMinC": {
+      "unit": "°C",
+      "label": { "zh": "設計溫度下限", "en": "Design temperature, lower limit" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "只找到希望號的設計範圍。Node 1 論文裡的 18.3–26.7 °C 是艙段之間送風的介面規格，不是艙內溫度，沒有拿來用。",
+          "en": "Only Kibo's design range was found. The 18.3-26.7 °C in the Node 1 paper is an intermodule supply-air interface spec, not cabin temperature, and is not used."
+        },
+        "sourceIds": ["jaxa-kibo-handbook", "williams-2007"]
+      }
+    },
+    "tempSpecMaxC": {
+      "unit": "°C",
+      "label": { "zh": "設計溫度上限", "en": "Design temperature, upper limit" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "只找到希望號的設計範圍。Node 1 論文裡的溫度是艙段之間送風的介面規格，不是艙內溫度。",
+          "en": "Only Kibo's design range was found. The temperatures in the Node 1 paper are intermodule supply-air interface specs, not cabin temperature."
+        },
+        "sourceIds": ["jaxa-kibo-handbook", "williams-2007"]
+      }
+    },
+    "humidityPct": {
+      "unit": "%",
+      "label": { "zh": "實測相對濕度", "en": "Measured relative humidity" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "查過希望號手冊與 Node 1 溫濕度控制驗證論文，沒有找到分位置的實測相對濕度。",
+          "en": "Checked the Kibo handbook and the Node 1 temperature and humidity control paper; no measured relative humidity per location was found."
+        },
+        "sourceIds": ["jaxa-kibo-handbook", "williams-2007"]
+      }
+    },
+    "humiditySpecMinPct": {
+      "unit": "%",
+      "label": { "zh": "設計濕度下限", "en": "Design humidity, lower limit" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": { "zh": "只找到希望號的設計範圍。", "en": "Only Kibo's design range was found." },
+        "sourceIds": ["jaxa-kibo-handbook"]
+      }
+    },
+    "humiditySpecMaxPct": {
+      "unit": "%",
+      "label": { "zh": "設計濕度上限", "en": "Design humidity, upper limit" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": { "zh": "只找到希望號的設計範圍。", "en": "Only Kibo's design range was found." },
+        "sourceIds": ["jaxa-kibo-handbook"]
+      }
+    },
+    "co2Ppm": {
+      "unit": "ppm",
+      "label": { "zh": "實測二氧化碳", "en": "Measured carbon dioxide" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "固定感測器量不到局部的變化（NASA OCHMO-TB-004）。Matty 2010 寫到二氧化碳會在通風差的地方積成一團，睡著不動的乘員臉旁也會，但沒有數字。全站只查到範圍 1–9 mmHg（約 1,300–11,800 ppm，同一份 OCHMO 文件）。沒有找到任何位置的實測值。",
+          "en": "Fixed sensors do not capture local fluctuations (NASA OCHMO-TB-004). Matty 2010 describes CO2 pockets in poorly ventilated spots and around a sleeping crew member's face, with no numbers. Station-wide only a range of 1-9 mmHg (about 1,300-11,800 ppm, same OCHMO brief) was found. No measured value for any location was found."
+        },
+        "sourceIds": ["ochmo-tb004", "matty-2010"]
+      }
+    },
+    "airSpeedSpecMinMps": {
+      "unit": "m/s",
+      "label": { "zh": "設計風速下限", "en": "Design air speed, lower limit" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": { "zh": "只找到 Node 1 的需求（Williams 2007）；其他艙段沒有找到一手的風速需求或實測。", "en": "Only the Node 1 requirement was found (Williams 2007); no primary requirement or measurement for other modules." },
+        "sourceIds": ["williams-2007"]
+      }
+    },
+    "airSpeedSpecMaxMps": {
+      "unit": "m/s",
+      "label": { "zh": "設計風速上限", "en": "Design air speed, upper limit" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": { "zh": "只找到 Node 1 的需求（Williams 2007）；其他艙段沒有找到一手的風速需求或實測。", "en": "Only the Node 1 requirement was found (Williams 2007); no primary requirement or measurement for other modules." },
+        "sourceIds": ["williams-2007"]
+      }
+    },
+    "illuminanceLux": {
+      "unit": "lux",
+      "label": { "zh": "照度", "en": "Illuminance" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "只找到全站的說法：2010 年還是日光燈時，一個艙段的燈全亮平均 291 lux（Leveton 2010）。沒有分位置的照度，也沒有找到換成 LED 燈之後的實測。",
+          "en": "Only a station-wide statement was found: in 2010, with fluorescent lights, a module with all lights on averaged 291 lux (Leveton 2010). No illuminance per location, and no measurement after the change to LED lights."
+        },
+        "sourceIds": ["leveton-2010"]
+      }
+    },
+    "g": {
+      "unit": "g",
+      "label": { "zh": "準穩態加速度", "en": "Quasi-steady acceleration" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "準穩態加速度跟離太空站質心多遠、太空站的姿態有關（NASA 加速度環境指南），沒有找到各機櫃的值。",
+          "en": "Quasi-steady acceleration depends on the distance from the station's centre of mass and on attitude (NASA acceleration environment guide); no value per rack was found."
+        },
+        "sourceIds": ["nasa-accel-2015"]
+      }
+    },
+    "vibrationKuRmsUg": {
+      "unit": "µg",
+      "label": { "zh": "Ku 頻段天線造成的振動（5–20 Hz 均方根）", "en": "Ku-band antenna vibration (RMS, 5-20 Hz)" },
+      "missing": {
+        "gapKind": "notFound",
+        "why": {
+          "zh": "NASA 加速度環境指南表 2 只列了 7 個感測器的位置，這個位置不在裡面。",
+          "en": "Table 2 of NASA's acceleration environment guide lists only 7 sensor locations; this location is not one of them."
+        },
+        "sourceIds": ["nasa-accel-2015"]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "berger-2016",
+      "type": "literature",
+      "org": "German Aerospace Center (DLR) and DOSIS 3D partners",
+      "title": "DOSIS & DOSIS 3D: long-term dose monitoring onboard the Columbus Laboratory of the International Space Station (ISS). J. Space Weather Space Clim. 6, A39 (2016)",
+      "url": "https://www.swsc-journal.org/articles/swsc/pdf/2016/01/swsc160033.pdf",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-30",
+      "quote": "Overall, the additional data confirms that within the relevant modules, the dose values can vary up to a factor of 2, depending on the local shielding environment.",
+      "quoteLocation": "第 4.3 節末段，PDF 第 16 頁（A39-p16）"
+    },
+    {
+      "id": "nagamatsu-2013",
+      "type": "literature",
+      "org": "Japan Aerospace Exploration Agency (JAXA)",
+      "title": "Area radiation monitoring on ISS Increments 17 to 22 using PADLES in the Japanese Experiment Module Kibo. Radiation Measurements 59:84-93 (2013)",
+      "url": "https://doi.org/10.1016/j.radmeas.2013.05.008",
+      "license": "Elsevier 版權；只讀到摘要、只引一句",
+      "coverage": "只讀到摘要（Semantic Scholar 收錄的摘要；JAXA 機構典藏只有書目）",
+      "fetchedAt": "2026-12-30",
+      "quote": "the average absorbed dose (dose equivalent) rates of 5 positions was 297 ± 28 μGy/day (661 ± 65 μSv/day)",
+      "quoteLocation": "摘要"
+    },
+    {
+      "id": "jaxa-kibo-handbook",
+      "type": "literature",
+      "org": "Japan Aerospace Exploration Agency (JAXA)",
+      "title": "Handbook for Use of Laboratory in Kibo (E-version, revised Feb. 2014)",
+      "url": "https://iss.jaxa.jp/kibo/library/fact/data/pmhandbook_en.pdf",
+      "license": "JAXA 著作；只引短句",
+      "fetchedAt": "2026-12-30",
+      "quote": "within the Russian module of the ISS, the radiation to date is 150 to 300 μGy/day and 300 to 600 μSy/day",
+      "quoteLocation": "第 1.2 節，表 1.2-1 上方那段，PDF 第 10 頁（原文把 μSv 印成 μSy）"
+    },
+    {
+      "id": "fry-2024-beam",
+      "type": "literature",
+      "org": "NASA Johnson Space Center, Space Radiation Analysis Group",
+      "title": "Final Report on Radiation Measurements Performed Inside of the BEAM Module (NASA/TP-20240011436)",
+      "url": "https://ntrs.nasa.gov/api/citations/20240011436/downloads/BEAM-Report-NASA-TP-new.pdf",
+      "license": "美國政府出版品",
+      "fetchedAt": "2026-12-30",
+      "quote": "Data comparison shows BEAM RAMs dose rate values up to 2X higher than the maximum US Lab dose rate.",
+      "quoteLocation": "RAM 結果一節，PDF 第 28 頁（頁尾印 24）"
+    },
+    {
+      "id": "semones-2005",
+      "type": "literature",
+      "org": "Health Physics Society 50th Annual Meeting (abstract; Lockheed Martin and NASA authors)",
+      "title": "Recent Results of Passive Dosimetry Measurements on the International Space Station",
+      "url": "https://web.archive.org/web/20100620045635/http://hps.org/meetings/50annual/50annual215.html",
+      "license": "HPS 年會摘要（原站已撤，讀的是 Wayback Machine 的存檔）；只引一句",
+      "fetchedAt": "2026-12-30",
+      "quote": "The measurements show absorbed dose rates ranging from 0.11 mGyd-1 to 0.35 mGyd-1.",
+      "quoteLocation": "摘要第 4 句"
+    },
+    {
+      "id": "nasa-accel-2015",
+      "type": "literature",
+      "org": "NASA ISS Program Science Office",
+      "title": "A Researcher's Guide to: Acceleration Environment (NP-2015-11-040-JSC)",
+      "url": "https://www.nasa.gov/wp-content/uploads/2016/06/acceleration-environment-iss-mini-book_detail-508c.pdf",
+      "license": "美國政府出版品",
+      "fetchedAt": "2026-12-30",
+      "quote": "For the most part, its impact as a disturbance source is dependent on measurement location.",
+      "quoteLocation": "Ku-Band Antenna 一節，PDF 第 15 頁（表 2 在第 14 頁）"
+    },
+    {
+      "id": "williams-2007",
+      "type": "literature",
+      "org": "NASA Johnson Space Center",
+      "title": "International Space Station Temperature and Humidity Control Subsystem Verification for Node 1 (SAE 2007, NTRS 20070018272)",
+      "url": "https://ntrs.nasa.gov/api/citations/20070018272/downloads/20070018272.pdf",
+      "license": "SAE International 版權（NTRS 公開下載）；只引一句",
+      "fetchedAt": "2026-12-30",
+      "quote": "Node 1 shall provide an effective atmosphere velocity in its cabin aisleway in the range of 15 to 40 feet per minute",
+      "quoteLocation": "Circulate Intramodule 需求表，PDF 第 3 頁"
+    },
+    {
+      "id": "leveton-2010",
+      "type": "literature",
+      "org": "NASA Human Research Program",
+      "title": "An Integrated, Evidence-Based Approach to Transitioning to Operations: Specifications for Future Replacement Lights on ISS (NTRS 20100028287)",
+      "url": "https://ntrs.nasa.gov/api/citations/20100028287/downloads/20100028287.pdf",
+      "license": "美國政府出版品",
+      "fetchedAt": "2026-12-30",
+      "quote": "The average brightness of the lights (given all lights within a node are operational) is 291 lux",
+      "quoteLocation": "PDF 第 1 頁第 3 段"
+    },
+    {
+      "id": "matty-2010",
+      "type": "literature",
+      "org": "NASA Johnson Space Center",
+      "title": "Overview of Carbon Dioxide Control Issues During International Space Station/Space Shuttle Joint Docked Operations (NTRS 20100021976)",
+      "url": "https://ntrs.nasa.gov/api/citations/20100021976/downloads/20100021976.pdf",
+      "license": "AIAA 會議論文（NTRS 公開下載）；只引一句",
+      "fetchedAt": "2026-12-30",
+      "quote": "However, several occurrences of CO2 \"pockets\" have been identified as localized areas of high-concentration CO2.",
+      "quoteLocation": "PDF 第 4 頁，艙內氣流與堆放物那一段"
+    },
+    {
+      "id": "ochmo-tb004",
+      "type": "literature",
+      "org": "NASA Office of the Chief Health and Medical Officer (OCHMO)",
+      "title": "Carbon Dioxide (CO2), NASA-STD-3001 Technical Brief OCHMO-TB-004 Rev D",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-004-carbon-dioxide.pdf",
+      "license": "美國政府出版品",
+      "fetchedAt": "2026-12-30",
+      "quote": "local fluctuations of CO2 that are not measured by fixed sensors",
+      "quoteLocation": "PDF 第 5 頁，CO2-Induced Headaches 一段的最後"
+    },
+    {
+      "id": "kodaira-2014",
+      "type": "literature",
+      "org": "Japan Radioisotope Association, Isotope News No. 724 (author: Satoshi Kodaira, NIRS)",
+      "title": "ウェットタオルを用いた宇宙滞在中の宇宙放射線被ばくの低減法（Isotope News 2014 年 8 月號）",
+      "url": "https://www.jrias.or.jp/books/pdf/201408_RIYOUGIJYUTU_KODAIRA.pdf",
+      "license": "日本アイソトープ協会刊物；只引一句",
+      "fetchedAt": "2026-12-30",
+      "quote": "ウォーターカーテン（厚さ6.3 g／cm²）による線量低減割合は37±7％（線量当量値）であることを実証した",
+      "quoteLanguage": "ja",
+      "quoteLocation": "PDF 第 3 頁左欄（原文是日文，沒有英文句可以引；英文原論文 Kodaira 2014 Adv. Space Res. 53:1-7 沒有拿到）"
+    }
+  ],
+  "locations": [
+    {
+      "id": "COL",
+      "parent": null,
+      "name": { "zh": "哥倫布號實驗艙（歐洲太空總署）", "en": "Columbus laboratory (ESA)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.2792,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016", "fry-2024-beam"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": {
+            "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期，劑量計在站上 137 天）；第 24 太陽週期快到極大期；太空站高度 407–416 公里",
+            "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2, 137 days installed); solar cycle 24 approaching maximum; station altitude 407-416 km"
+          },
+          "note": {
+            "zh": "Columbus 11 個點（Berger 2016 表 8，五家實驗室的 7LiF 熱發光劑量計讀數）的平均。艙內最低 0.240（PDP 9，F1 抽屜櫃）、最高 0.340（PDP 2，A4 機櫃），差 1.4 倍；前側五點（F 側與 End Cone）比後側五點低：這一期低約 16%，論文的八期都是前側低。同一期 DOSTEL-1 主動儀器量到 0.288 ± 0.020。2017-09-09、09-10 兩天，同一種 REM 小儀器量的矽吸收劑量：Columbus（J02）0.26、0.24，希望號（G03）0.35、0.32 mGy/day（BEAM 報告表 7）。",
+            "en": "Mean of the 11 Columbus points (Berger 2016 Table 8, 7LiF thermoluminescent readings from five labs). Lowest 0.240 (PDP 9, F1 drawer rack), highest 0.340 (PDP 2, A4 rack): a factor of 1.4. The five forward points (F side and End Cone) are lower than the five backward points: about 16% in this phase, and lower in all eight phases of the paper. DOSTEL-1 measured 0.288 ± 0.020 in the same phase. On 2017-09-09 and 09-10, the same REM instrument type measured silicon dose of 0.26 and 0.24 in Columbus (J02) and 0.35 and 0.32 mGy/day in Kibo (G03) (BEAM report Table 7)."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1A1",
+      "parent": "COL",
+      "name": { "zh": "Columbus A1 機櫃位置", "en": "Columbus rack location A1" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 210,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": {
+            "zh": "SAMS 121f08 感測器，EXPRESS 3 號機櫃（ER3）的座軌、靠 D1。表 2 的 7 個位置裡 Ku 頻段天線在這裡最響。",
+            "en": "SAMS sensor 121f08 on the seat track of EXPRESS Rack 3 (ER3), near D1. Loudest of the 7 locations in Table 2."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1A2",
+      "parent": "COL",
+      "name": { "zh": "Columbus A2 機櫃位置", "en": "Columbus rack location A2" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.2938,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "PDP 6：A2 公用設施介面板（UIP）左側，那時這個位置是 Biolab。五家實驗室 7LiF 讀數（0.288–0.305）的平均。",
+            "en": "PDP 6: left side of the A2 utility interface panel (UIP); Biolab occupied this location then. Mean of five labs' 7LiF readings (0.288-0.305)."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1A3",
+      "parent": "COL",
+      "name": { "zh": "Columbus A3 機櫃位置", "en": "Columbus rack location A3" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.2723,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "這個位置那時是歐洲生理模組（EPM）。PDP 5（EPM 面板）0.264、PDP X（EPM 下方 DOSIS 主機盒旁）0.281，兩點分不出差別，取十個讀數的平均。",
+            "en": "The European Physiology Modules (EPM) occupied this location then. PDP 5 (EPM panel) 0.264 and PDP X (next to the DOSIS main box below EPM) 0.281 are indistinguishable; mean of the ten readings."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1A4",
+      "parent": "COL",
+      "name": { "zh": "Columbus A4 機櫃位置", "en": "Columbus rack location A4" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.3402,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "PDP 2：A4 公用設施介面板左側，那時這個位置是人體研究設施 HRF-2。五家實驗室讀數 0.321–0.352 的平均，是 Columbus 11 點裡最高的。",
+            "en": "PDP 2: left side of the A4 utility interface panel; Human Research Facility HRF-2 occupied this location then. Mean of five labs' readings (0.321-0.352); the highest of the 11 Columbus points."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1F1",
+      "parent": "COL",
+      "name": { "zh": "Columbus F1 機櫃位置", "en": "Columbus rack location F1" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.2608,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "這個位置那時是歐洲抽屜櫃（EDR）。PDP 8（F1 介面板）0.282、PDP 9（EDR 面板右上角）0.240：同一個機櫃的兩點分得出差別（差 0.042 ± 0.016），這個平均只是機櫃的大概值。跟 COL1F4 分不出差別。",
+            "en": "The European Drawer Rack (EDR) occupied this location then. PDP 8 (F1 interface panel) 0.282 and PDP 9 (upper right of the EDR panel) 0.240 differ within the same rack (0.042 ± 0.016), so this mean is only a rough rack value. Indistinguishable from COL1F4."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1F4",
+      "parent": "COL",
+      "name": { "zh": "Columbus F4 機櫃位置", "en": "Columbus rack location F4" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.2547,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "這個位置那時是人體研究設施 HRF-1。PDP 3（F4 介面板）0.253、PDP 4（HRF-1 的 B1 面板）0.256，兩點分不出差別，取十個讀數的平均。跟 COL1F1 的平均也分不出差別。",
+            "en": "Human Research Facility HRF-1 occupied this location then. PDP 3 (F4 interface panel) 0.253 and PDP 4 (HRF-1 B1 panel) 0.256 are indistinguishable; mean of the ten readings. Also indistinguishable from the COL1F1 mean."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL1O2",
+      "parent": "COL",
+      "name": { "zh": "Columbus O2 機櫃位置（艙頂）", "en": "Columbus rack location O2 (overhead)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.31,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "PDP 7：O2 介面板左側。五家實驗室讀數 0.301–0.319 的平均。跟 COL-STARCONE 分不出差別。",
+            "en": "PDP 7: left side of the O2 interface panel. Mean of five labs' readings (0.301-0.319). Indistinguishable from COL-STARCONE."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL-STARCONE",
+      "parent": "COL",
+      "name": { "zh": "Columbus 端錐（論文寫 Star Cone，不是機櫃）", "en": "Columbus cone ('Star Cone' in the paper; not a rack)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.3082,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "PDP 1：右側錐殼彎折處的後方。五家實驗室讀數 0.298–0.321 的平均。跟 COL1O2 分不出差別。",
+            "en": "PDP 1: behind the bend in the right cone structure. Mean of five labs' readings (0.298-0.321). Indistinguishable from COL1O2."
+          }
+        }
+      }
+    },
+    {
+      "id": "COL-ENDCONE",
+      "parent": "COL",
+      "name": { "zh": "Columbus 端錐（論文寫 End Cone，不是機櫃）", "en": "Columbus cone ('End Cone' in the paper; not a rack)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.243,
+          "unit": "mGy/day",
+          "kind": "derived",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2012-10-23", "to": "2013-03-16" },
+          "when": { "zh": "2012-10-23 至 2013-03-16（DOSIS 3D 第 2 期）；第 24 太陽週期快到極大期；高度 407–416 公里", "en": "2012-10-23 to 2013-03-16 (DOSIS 3D phase 2); solar cycle 24 approaching maximum; altitude 407-416 km" },
+          "note": {
+            "zh": "PDP 10：貼在攜帶式呼吸器（PBA）的蓋子上。五家實驗室讀數 0.233–0.249 的平均，是 Columbus 裡低的一端。",
+            "en": "PDP 10: on the portable breathing apparatus (PBA) cover. Mean of five labs' readings (0.233-0.249); at the low end for Columbus."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB",
+      "parent": null,
+      "name": { "zh": "美國實驗艙（命運號）", "en": "US Laboratory (Destiny)" },
+      "values": {
+        "dosePerDay": {
+          "value": null,
+          "unit": "mGy/day",
+          "gapKind": "notFound",
+          "why": {
+            "zh": "整艙只有 3 個點（2014 年 NASA RAM：窗邊 0.421、前艙門旁 0.241、CHeCS 機櫃 0.201 mGy/day），差到 2 倍，3 點平均代表不了整艙。要用就選 LAB1D3、LAB1OS0、LAB1D4 其中一點。",
+            "en": "Only 3 points for the whole module (NASA RAM 2014: 0.421 by the window, 0.241 by the forward hatch, 0.201 in the CHeCS rack, mGy/day); they differ by a factor of 2, so their mean cannot stand for the module. Use LAB1D3, LAB1OS0 or LAB1D4 instead."
+          },
+          "sourceIds": ["berger-2016", "fry-2024-beam"]
+        }
+      }
+    },
+    {
+      "id": "LAB1D3",
+      "parent": "LAB",
+      "codeInSource": "LAB1_D3",
+      "name": { "zh": "美國實驗艙 D3 位置（窗戶觀測設施 WORF）", "en": "US Lab location D3 (WORF)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.421,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["berger-2016", "fry-2024-beam"],
+          "period": { "from": "2014-03-25", "to": "2014-11-10" },
+          "when": { "zh": "2014-03-25 至 2014-11-10（聯合號 38S 上、39S 回，229 天）；第 24 太陽週期極大期；平均高度約 415 公里", "en": "2014-03-25 to 2014-11-10 (up on Soyuz 38S, back on 39S, 229 days); solar cycle 24 maximum; mean altitude about 415 km" },
+          "note": {
+            "zh": "NASA RAM（區域輻射監測，TLD-700 熱發光劑量計）放在 WORF 機櫃裡、靠 D3 窗戶，± 0.012（Berger 2016 表 12）。窗戶附近屏蔽薄，是美國實驗艙最高的點；同期 Columbus 是 0.216–0.313。",
+            "en": "NASA RAM (radiation area monitor, TLD-700) inside the WORF rack near the D3 window, ± 0.012 (Berger 2016 Table 12). Thin shielding near the window makes it the highest US Lab point; Columbus read 0.216-0.313 in the same period."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB1OS0",
+      "parent": "LAB",
+      "codeInSource": "LAB1_OS0",
+      "name": { "zh": "美國實驗艙前艙門右舷側封板（不是機櫃）", "en": "US Lab closeout panel starboard of the forward hatch (not a rack)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.241,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2014-03-25", "to": "2014-11-10" },
+          "when": { "zh": "2014-03-25 至 2014-11-10（聯合號 38S 上、39S 回，229 天）；第 24 太陽週期極大期；平均高度約 415 公里", "en": "2014-03-25 to 2014-11-10 (up on Soyuz 38S, back on 39S, 229 days); solar cycle 24 maximum; mean altitude about 415 km" },
+          "note": {
+            "zh": "NASA RAM，前艙門右舷側封板的上緣，± 0.006（Berger 2016 表 12）。",
+            "en": "NASA RAM on the upper edge of the closeout panel starboard of the forward hatch, ± 0.006 (Berger 2016 Table 12)."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB1D4",
+      "parent": "LAB",
+      "codeInSource": "LAB1_D4",
+      "name": { "zh": "美國實驗艙 D4 位置（健康照護系統 CHeCS 機櫃）", "en": "US Lab location D4 (CHeCS rack)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.201,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["berger-2016", "fry-2024-beam"],
+          "period": { "from": "2014-03-25", "to": "2014-11-10" },
+          "when": { "zh": "2014-03-25 至 2014-11-10（聯合號 38S 上、39S 回，229 天）；第 24 太陽週期極大期；平均高度約 415 公里", "en": "2014-03-25 to 2014-11-10 (up on Soyuz 38S, back on 39S, 229 days); solar cycle 24 maximum; mean altitude about 415 km" },
+          "note": {
+            "zh": "NASA RAM，CHeCS 補給存放櫃 D2 抽屜門內側正中，± 0.005（Berger 2016 表 12）。BEAM 報告說這個點代表美國實驗艙的最低值。同期窗邊的 LAB1D3 是它的 2.1 倍。",
+            "en": "NASA RAM centred on the inner side of the D2 locker door of the CHeCS resupply stowage rack, ± 0.005 (Berger 2016 Table 12). The BEAM report calls it representative of the US Lab minimum. LAB1D3 by the window read 2.1 times as much in the same period."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB1O1",
+      "parent": "LAB",
+      "name": { "zh": "美國實驗艙 O1 機櫃位置", "en": "US Lab rack location O1" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 72,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": {
+            "zh": "SAMS 121f03，EXPRESS 2 號機櫃（ER2）下方 Z 面板。這裡另有窄頻振動：GLACIER 冷凍櫃 60 Hz 約 911 µg、120 Hz 約 369 µg，艙內空氣組件（CCAA）水分離器 98 Hz 約 557 µg（同一份指南）。",
+            "en": "SAMS 121f03 on the lower Z panel of EXPRESS Rack 2 (ER2). Narrowband vibration here as well: GLACIER freezer about 911 µg at 60 Hz and 369 µg at 120 Hz; cabin air assembly (CCAA) water separator about 557 µg at 98 Hz (same guide)."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB1O2",
+      "parent": "LAB",
+      "name": { "zh": "美國實驗艙 O2 機櫃位置", "en": "US Lab rack location O2" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 99,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": {
+            "zh": "SAMS 121f04，EXPRESS 1 號機櫃（ER1）下方 Z 面板。這裡另有窄頻振動：GLACIER 60 Hz 約 1,027 µg（指南說這個頻率的震源就在這附近）、SAMS 自己的風扇 47 Hz 約 174 µg、CCAA 98 Hz 約 232 µg。",
+            "en": "SAMS 121f04 on the lower Z panel of EXPRESS Rack 1 (ER1). Narrowband vibration as well: GLACIER about 1,027 µg at 60 Hz (the guide places the epicentre of this component here), the SAMS fan about 174 µg at 47 Hz, CCAA about 232 µg at 98 Hz."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB1S2",
+      "parent": "LAB",
+      "name": { "zh": "美國實驗艙 S2 機櫃位置（微重力手套箱 MSG）", "en": "US Lab rack location S2 (MSG)" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 136,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": {
+            "zh": "SAMS 121f02，微重力手套箱左上座軌。另有 GLACIER 60 Hz 約 97 µg、CCAA 98 Hz 約 397 µg。",
+            "en": "SAMS 121f02 on the upper left seat track of the Microgravity Science Glovebox. Also GLACIER about 97 µg at 60 Hz and CCAA about 397 µg at 98 Hz."
+          }
+        }
+      }
+    },
+    {
+      "id": "LAB1S4",
+      "parent": "LAB",
+      "name": { "zh": "美國實驗艙 S4 機櫃位置（流體整合機櫃 FIR）", "en": "US Lab rack location S4 (Fluids Integrated Rack)" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 109,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": {
+            "zh": "SAMS TSH es06，流體整合機櫃。另有尿液處理器（UPA）3.6 Hz 約 38 µg、CCAA 98 Hz 約 39 µg。",
+            "en": "SAMS TSH es06 on the Fluids Integrated Rack. Also the urine processor (UPA) about 38 µg at 3.6 Hz and CCAA about 39 µg at 98 Hz."
+          }
+        }
+      }
+    },
+    {
+      "id": "JPM",
+      "parent": null,
+      "name": { "zh": "希望號實驗艙主艙（日本）", "en": "Kibo Pressurized Module (JAXA)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.293,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["nagamatsu-2013", "berger-2016", "fry-2024-beam"],
+          "period": { "from": "2009-08", "to": "2010-04" },
+          "when": { "zh": "2009-08 至 2010-04（Area PADLES 第 3 期，232 天）；第 23 與第 24 太陽週期之間的極小期剛過；那時太空站高度約 340–350 公里（2011 年才升高約 70 公里）", "en": "2009-08 to 2010-04 (Area PADLES series 3, 232 days); just past the minimum between solar cycles 23 and 24; station altitude then about 340-350 km (raised about 70 km in 2011)" },
+          "note": {
+            "zh": "PADLES（被動式劑量計：TLD-MSO-S 加 CR-39）12 個固定點的平均，± 0.033 是點與點之間的分散。第 1 期（2008-06 起 301 天）0.319、第 2 期（180 天）0.276。同期 Columbus 主機盒旁那一點（DOSIS 第 2 期）0.238 ± 0.010，但兩邊儀器不同（DOSIS 表 10 裡不同材料對 7LiF 的比值在 0.82–1.06 之間，表裡沒有 PADLES 用的 MSO-S），分不太出是位置還是儀器的差。2017-09 兩天、同一種 REM：希望號 0.35、0.32，Columbus 0.26、0.24 mGy/day（矽）。只讀到摘要，12 個點各自的值沒有拿到。",
+            "en": "Mean of 12 fixed PADLES points (passive: TLD-MSO-S plus CR-39); ± 0.033 is the spread between points. Series 1 (301 days from 2008-06) 0.319, series 2 (180 days) 0.276. The Columbus point next to the DOSIS main box read 0.238 ± 0.010 in the same period (DOSIS phase 2), but with different detectors (DOSIS Table 10 gives material-to-7LiF ratios of 0.82-1.06 and does not include the MSO-S used by PADLES), so location and instrument effects cannot be separated. On two days in 2017-09 the same REM type read 0.35 and 0.32 in Kibo and 0.26 and 0.24 mGy/day in Columbus (silicon). Abstract only; the 12 individual values were not obtained."
+          }
+        },
+        "doseEquivPerDay": {
+          "value": 0.588,
+          "unit": "mSv/day",
+          "kind": "measured",
+          "sourceIds": ["nagamatsu-2013"],
+          "period": { "from": "2009-08", "to": "2010-04" },
+          "when": { "zh": "2009-08 至 2010-04（Area PADLES 第 3 期）；太陽週期極小期剛過", "en": "2009-08 to 2010-04 (Area PADLES series 3); just past solar minimum" },
+          "note": { "zh": "同一批 PADLES 的等效劑量，12 點平均 ± 0.084。", "en": "Dose equivalent from the same PADLES set; mean of 12 points ± 0.084." }
+        },
+        "tempSpecMinC": {
+          "value": 18.3,
+          "unit": "°C",
+          "kind": "spec",
+          "sourceIds": ["jaxa-kibo-handbook"],
+          "note": { "zh": "希望號手冊表 1.1 的環境控制性能「溫度 18.3 到 26.7」；表上沒印單位，換成華氏剛好是 65–80 °F，所以是 °C。", "en": "Kibo handbook Table 1.1, environmental control performance 'Temperature: 18.3 to 26.7'; no unit is printed, but it equals 65-80 °F, so °C." }
+        },
+        "tempSpecMaxC": {
+          "value": 26.7,
+          "unit": "°C",
+          "kind": "spec",
+          "sourceIds": ["jaxa-kibo-handbook"],
+          "note": { "zh": "同上，設計範圍的上限。", "en": "As above, upper limit of the design range." }
+        },
+        "humiditySpecMinPct": {
+          "value": 25,
+          "unit": "%",
+          "kind": "spec",
+          "sourceIds": ["jaxa-kibo-handbook"],
+          "note": { "zh": "希望號手冊表 1.1「濕度 25% 到 70%」的下限。", "en": "Lower limit of 'humidity: 25% to 70%' in Kibo handbook Table 1.1." }
+        },
+        "humiditySpecMaxPct": {
+          "value": 70,
+          "unit": "%",
+          "kind": "spec",
+          "sourceIds": ["jaxa-kibo-handbook"],
+          "note": { "zh": "同一張表的上限。", "en": "Upper limit from the same table." }
+        }
+      }
+    },
+    {
+      "id": "JPM1A3",
+      "parent": "JPM",
+      "name": { "zh": "希望號 A3 機櫃位置", "en": "Kibo rack location A3" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 204,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": { "zh": "JAXA 的 MMA（微重力量測組件）感測器 0bbd，JPM1A3 左上。", "en": "JAXA MMA (microgravity measurement apparatus) sensor 0bbd, upper left of JPM1A3." }
+        }
+      }
+    },
+    {
+      "id": "JPM1F5",
+      "parent": "JPM",
+      "name": { "zh": "希望號 F5 機櫃位置", "en": "Kibo rack location F5" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": 108,
+          "unit": "µg",
+          "kind": "measured",
+          "sourceIds": ["nasa-accel-2015"],
+          "when": { "zh": "2015 年版指南給的代表值，沒寫是哪一天的資料；跟太陽週期無關", "en": "Representative value from the 2015 guide; the data date is not given; unrelated to the solar cycle" },
+          "note": { "zh": "SAMS 121f05，EXPRESS 4 號機櫃（ER4）2 號抽屜。尿液處理器 3.6 Hz 在這裡只有約 6 µg（美國實驗艙約 38 µg）。", "en": "SAMS 121f05 in drawer 2 of EXPRESS Rack 4 (ER4). The urine processor's 3.6 Hz line is only about 6 µg here (about 38 µg in the US Lab)." }
+        }
+      }
+    },
+    {
+      "id": "JLP",
+      "parent": null,
+      "name": { "zh": "希望號後勤艙（ELM-PS）", "en": "Kibo Experiment Logistics Module, Pressurized Section (ELM-PS)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.297,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["nagamatsu-2013"],
+          "period": { "from": "2009-08", "to": "2010-04" },
+          "when": { "zh": "2009-08 至 2010-04（Area PADLES 第 3 期，232 天）；太陽週期極小期剛過；高度約 340–350 公里", "en": "2009-08 to 2010-04 (Area PADLES series 3, 232 days); just past solar minimum; altitude about 340-350 km" },
+          "note": { "zh": "PADLES 5 個點的平均 ± 0.028，只有第 3 期量過。跟同期希望號主艙 0.293 ± 0.033 分不出差別。", "en": "Mean of 5 PADLES points ± 0.028; measured only in series 3. Indistinguishable from the Pressurized Module's 0.293 ± 0.033 in the same period." }
+        },
+        "doseEquivPerDay": {
+          "value": 0.661,
+          "unit": "mSv/day",
+          "kind": "measured",
+          "sourceIds": ["nagamatsu-2013"],
+          "period": { "from": "2009-08", "to": "2010-04" },
+          "when": { "zh": "2009-08 至 2010-04（Area PADLES 第 3 期）；太陽週期極小期剛過", "en": "2009-08 to 2010-04 (Area PADLES series 3); just past solar minimum" },
+          "note": { "zh": "同一批 PADLES 的等效劑量，5 點平均 ± 0.065。比主艙的 0.588 ± 0.084 高 12%，但兩艙點與點的分散都比這個差大，分不出差別。", "en": "Dose equivalent from the same PADLES set, mean of 5 points ± 0.065. It is 12% above the Pressurized Module's 0.588 ± 0.084, but the point-to-point spread in both modules is larger than the difference: indistinguishable." }
+        }
+      }
+    },
+    {
+      "id": "SM",
+      "parent": null,
+      "name": { "zh": "俄羅斯服務艙（星辰號）", "en": "Russian Service Module (Zvezda)" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.26,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["jaxa-kibo-handbook", "kodaira-2014"],
+          "period": { "from": "2005-12-23", "to": "2006-04-09" },
+          "when": { "zh": "2005-12-23 至 2006-04-09（107 天）；第 23 太陽週期下降段、往 2008 年的極小期走", "en": "2005-12-23 to 2006-04-09 (107 days); declining phase of solar cycle 23, heading to the 2008 minimum" },
+          "note": {
+            "zh": "希望號手冊表 1.2-1：服務艙裡的 PADLES，沒寫在艙裡哪個位置。表上沒印單位，同頁文字寫 150–300 µGy/day 與 300–600 µSv/day，所以這欄是 mGy/day 的吸收劑量。同一張表的其他期間：2001-08-21 至 10-31 為 0.28、至 2002-05-05 為 0.23、至 2002-11-10 為 0.18、2004-01-29 至 2005-10-11 為 0.16：同一個艙段換個期間就差到 1.75 倍（表上沒寫每次是不是放在同一個位置）。另一個實驗（小平 2014）在服務艙一段艙壁前掛 6.3 g/cm² 的濕毛巾，等效劑量降了 37 ± 7%：同一個艙段裡，貼著薄艙壁和隔著一層水差約 1.6 倍。",
+            "en": "Kibo handbook Table 1.2-1: PADLES in the Service Module, position inside the module not given. No unit is printed; the text on the same page says 150-300 µGy/day and 300-600 µSv/day, so this column is absorbed dose in mGy/day. Other periods in the same table: 0.28 (2001-08-21 to 10-31), 0.23 (to 2002-05-05), 0.18 (to 2002-11-10), 0.16 (2004-01-29 to 2005-10-11): the same module varies by a factor of 1.75 between periods (the table does not say whether the position stayed the same). A separate experiment (Kodaira 2014) hung 6.3 g/cm² of wet towels over part of the Service Module wall and cut dose equivalent by 37 ± 7%: within one module, bare thin wall versus behind a water layer differs by about 1.6 times."
+          }
+        },
+        "doseEquivPerDay": {
+          "value": 0.51,
+          "unit": "mSv/day",
+          "kind": "measured",
+          "sourceIds": ["jaxa-kibo-handbook", "kodaira-2014"],
+          "period": { "from": "2005-12-23", "to": "2006-04-09" },
+          "when": { "zh": "2005-12-23 至 2006-04-09（107 天）；第 23 太陽週期下降段", "en": "2005-12-23 to 2006-04-09 (107 days); declining phase of solar cycle 23" },
+          "note": {
+            "zh": "同一筆的等效劑量；表上的品質因子是 1.9（等效劑量除以吸收劑量）。小平 2014 的濕毛巾實驗（2010-06-16 至 11-26）：沒遮的 4 點平均每天 962、遮住的 4 點 593；原文單位寫 mSv，但同一篇圖 3 的縱軸是 µSv/day、柱高在 500–1,300 之間，所以應該是 µSv。",
+            "en": "Dose equivalent for the same entry; the table's quality factor is 1.9 (dose equivalent over absorbed dose). Kodaira 2014 wet-towel experiment (2010-06-16 to 11-26): 4 unshielded points averaged 962 per day, 4 shielded points 593. The text says mSv, but Figure 3 of the same article is in µSv/day with bars between 500 and 1,300, so µSv is meant."
+          }
+        }
+      }
+    },
+    {
+      "id": "NOD1",
+      "parent": null,
+      "name": { "zh": "1 號節點艙（團結號）", "en": "Node 1 (Unity)" },
+      "values": {
+        "dosePerDay": {
+          "value": null,
+          "unit": "mGy/day",
+          "gapKind": "notFound",
+          "why": {
+            "zh": "BEAM 報告只寫 2016-06 時，美國實驗艙 D03 的 REM 比 Node 1（H06）、Node 2（H10）和服務艙的 TEPC 低約 30%，沒有給 Node 1 的數字。HPS 2005 摘要說 Node 1 放過 3 個 TLD，但只給全站範圍。",
+            "en": "The BEAM report only says that in 2016-06 the US Lab REM D03 read about 30% lower than Node 1 (H06), Node 2 (H10) and the Service Module TEPC, without a Node 1 number. The HPS 2005 abstract mentions 3 TLDs in Node 1 but gives only a station-wide range."
+          },
+          "sourceIds": ["fry-2024-beam", "semones-2005"]
+        },
+        "airSpeedSpecMinMps": {
+          "value": 0.0762,
+          "unit": "m/s",
+          "kind": "spec",
+          "sourceIds": ["williams-2007"],
+          "note": {
+            "zh": "Node 1 的需求：走道有效風速 15–40 英尺／分鐘，換成 m/s；跟氣閘之間不換氣時下限放寬到 10 英尺／分鐘。這是設計需求、用分析驗證，不是實測。同一篇的分析（波音算的，不是實測）：機櫃區平均 0.087–0.198 m/s、徑向艙口區 0.063–0.137 m/s，看哪幾個風扇在吹。",
+            "en": "Node 1 requirement: effective aisleway air velocity of 15-40 ft/min, converted to m/s; lower limit relaxed to 10 ft/min when air exchange with the Airlock is off. A design requirement verified by analysis, not a measurement. The same paper's analysis (computed by Boeing, not measured): rack bay area 0.087-0.198 m/s and radial port area 0.063-0.137 m/s, depending on which fans run."
+          }
+        },
+        "airSpeedSpecMaxMps": {
+          "value": 0.2032,
+          "unit": "m/s",
+          "kind": "spec",
+          "sourceIds": ["williams-2007"],
+          "note": { "zh": "同上，40 英尺／分鐘換成 m/s。", "en": "As above, 40 ft/min in m/s." }
+        }
+      }
+    },
+    {
+      "id": "NOD2",
+      "parent": null,
+      "name": { "zh": "2 號節點艙（和諧號）", "en": "Node 2 (Harmony)" },
+      "values": {
+        "dosePerDay": {
+          "value": null,
+          "unit": "mGy/day",
+          "gapKind": "notFound",
+          "why": {
+            "zh": "BEAM 報告只寫 2016-06 時 Node 2（H10）比美國實驗艙 D03 高約 30%，沒有數字。也沒有找到 Node 2 乘員睡覺隔間（crew quarters）裡的劑量實測。",
+            "en": "The BEAM report only says Node 2 (H10) read about 30% higher than US Lab D03 in 2016-06, without a number. No dose measurement inside the Node 2 crew quarters was found either."
+          },
+          "sourceIds": ["fry-2024-beam"]
+        }
+      }
+    },
+    {
+      "id": "NOD3",
+      "parent": null,
+      "name": { "zh": "3 號節點艙（寧靜號）", "en": "Node 3 (Tranquility)" },
+      "values": {
+        "vibrationKuRmsUg": {
+          "value": null,
+          "unit": "µg",
+          "gapKind": "notFound",
+          "why": {
+            "zh": "NASA 加速度環境指南只說 T2 跑步機和 ARED 阻力訓練器在 Node 3，沒有給 Node 3 的振動數字。",
+            "en": "NASA's acceleration environment guide only says the T2 treadmill and the ARED resistive exercise device are in Node 3; no vibration figure for Node 3 is given."
+          },
+          "sourceIds": ["nasa-accel-2015"]
+        }
+      }
+    },
+    {
+      "id": "A/L",
+      "parent": null,
+      "name": { "zh": "氣閘艙（探索號）", "en": "Joint Airlock (Quest)" },
+      "values": {}
+    },
+    {
+      "id": "A/L1AD3",
+      "parent": "A/L",
+      "codeInSource": "A/L1 AD3",
+      "name": { "zh": "氣閘艙大艙段後壁、外側下方", "en": "Airlock aft wall, low outboard in the large section" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.38,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["berger-2016"],
+          "period": { "from": "2014-03-25", "to": "2014-11-10" },
+          "when": { "zh": "2014-03-25 至 2014-11-10（聯合號 38S 上、39S 回，229 天）；第 24 太陽週期極大期；平均高度約 415 公里", "en": "2014-03-25 to 2014-11-10 (up on Soyuz 38S, back on 39S, 229 days); solar cycle 24 maximum; mean altitude about 415 km" },
+          "note": { "zh": "NASA RAM，± 0.011（Berger 2016 表 12）。氣閘只有這一個點。", "en": "NASA RAM, ± 0.011 (Berger 2016 Table 12). The only point in the Airlock." }
+        }
+      }
+    },
+    {
+      "id": "BEAM",
+      "parent": null,
+      "name": { "zh": "BEAM 充氣式艙", "en": "Bigelow Expandable Activity Module (BEAM)" },
+      "values": {
+        "dosePerDay": {
+          "value": null,
+          "unit": "mGy/day",
+          "gapKind": "notFound",
+          "why": {
+            "zh": "BEAM 只有點的值（見 BEAM-SEAM-B、BEAM-AFT-DECK）；六個點各自的值只畫在圖 10，沒有寫成數字。同期同一種 REM：BEAM 約是美國實驗艙的 3 倍。",
+            "en": "BEAM has point values only (see BEAM-SEAM-B and BEAM-AFT-DECK); the six RAM values are plotted in Figure 10 but not tabulated. With the same REM type in the same period, BEAM read about 3 times the US Lab."
+          },
+          "sourceIds": ["fry-2024-beam"]
+        }
+      }
+    },
+    {
+      "id": "BEAM-SEAM-B",
+      "parent": "BEAM",
+      "name": { "zh": "BEAM：REM 旁、B 象限標籤旁的接縫", "en": "BEAM: seam next to quadrant label B, beside the REM" },
+      "values": {
+        "dosePerDay": {
+          "value": 1.003,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["fry-2024-beam"],
+          "period": { "from": "2017-04-20", "to": "2017-12-14" },
+          "when": { "zh": "2017-04-20 至 2017-12-14（聯合號 MS-04 上、MS-05 回，在 BEAM 裡 206.9 天）；第 24 太陽週期下降段；高度約 404.5 公里；期間有 2017-09 的太陽質子事件", "en": "2017-04-20 to 2017-12-14 (up on Soyuz MS-04, back on MS-05, 206.9 days in BEAM); declining phase of solar cycle 24; altitude about 404.5 km; includes the 2017-09 solar particle event" },
+          "note": {
+            "zh": "NASA RAM，± 0.021，是 BEAM 裡最高的點（前一批 48S 在同一點是 0.880）。2017-09 的太陽質子事件讓 BEAM 那幾天多了約 2 mGy（矽），攤到 207 天約每天 0.01。BEAM 是充氣式艙、屏蔽薄。",
+            "en": "NASA RAM, ± 0.021; the highest point in BEAM (0.880 at the same point in the earlier 48S set). The 2017-09 solar particle event added about 2 mGy (silicon) in BEAM, about 0.01 per day over 207 days. BEAM is an expandable module with thin shielding."
+          }
+        }
+      }
+    },
+    {
+      "id": "BEAM-AFT-DECK",
+      "parent": "BEAM",
+      "name": { "zh": "BEAM：後隔板靠甲板那一側", "en": "BEAM: deck side of the aft bulkhead" },
+      "values": {
+        "dosePerDay": {
+          "value": 0.7353,
+          "unit": "mGy/day",
+          "kind": "measured",
+          "sourceIds": ["fry-2024-beam"],
+          "period": { "from": "2017-04-20", "to": "2017-12-14" },
+          "when": { "zh": "2017-04-20 至 2017-12-14（聯合號 MS-04 上、MS-05 回，在 BEAM 裡 206.9 天）；第 24 太陽週期下降段；高度約 404.5 公里；期間有 2017-09 的太陽質子事件", "en": "2017-04-20 to 2017-12-14 (up on Soyuz MS-04, back on MS-05, 206.9 days in BEAM); declining phase of solar cycle 24; altitude about 404.5 km; includes the 2017-09 solar particle event" },
+          "note": { "zh": "NASA RAM，± 0.0145，通常是 BEAM 裡最低的點（前一批 48S 是 0.677）。同一期跟 BEAM-SEAM-B 差 1.36 倍。", "en": "NASA RAM, ± 0.0145; usually the lowest point in BEAM (0.677 in the earlier 48S set). A factor of 1.36 below BEAM-SEAM-B in the same period." }
+        }
+      }
+    }
+  ]
+}

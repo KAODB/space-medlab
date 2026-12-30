@@ -1,0 +1,250 @@
+{
+  "id": "trip",
+  "what": {
+    "zh": "回程：離開太空站到交給研究者這一段的溫度與時數。數字取自 ../research/13-商業太空實驗室的標準配備.md（2026-12-30 查的，第二節 2.10、2.14 與第四節第 7、8 項）；那份沒有的數字標 assumed 並寫明。AI 整理的，沒有人核對過。",
+    "en": "Return trip: temperatures and hours from leaving the station to hand-over to the researchers. Figures are taken from ../research/13 (searched 2026-12-30; sections 2.10 and 2.14 and items 7 and 8 of section 4); figures not in it are marked assumed and say so. Compiled by AI and not checked by a person."
+  },
+  "generatedBy": "手寫；數字照 research/13，沒有重新上網查。sources 的 quote 是 research/13 的中文改寫，不是原文（openedOriginal: false）",
+  "fetchedAt": "2026-12-30",
+  "sources": [
+    {
+      "id": "ice-cubes-ird",
+      "type": "literature",
+      "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes Facility to Experiment Cube Interface Requirements Document, ICU-SA-RQ-004 issue 1.8.0 (2022-05-16)",
+      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
+      "fetchedAt": "2026-12-30",
+      "license": "公司公開下載的文件；授權沒有查（research/13 沒有記），這裡只用數字",
+      "quote": "（中文改寫，不是原文）不控溫的被動貨物：地面 +10～+35 °C、飛行中 +18.3～+29.4 °C、落地後 +10～+46.1 °C；896–1103 mbar；濕度 10–75%。介面文件引用的是 NASA 的規範。",
+      "quoteLocation": "原文表 3（環境條件）；這裡的文字改寫自 research/13 第 2.10 節 Dragon 補給回程的「可控環境」那一格",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-cs-merlin",
+      "type": "literature",
+      "org": "NASA Johnson Space Center",
+      "title": "Cold Stowage overview (coldstowage-ec7.pdf, undated): MERLIN",
+      "url": "https://nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）MERLIN 是一格 MLE 的恆溫／冷藏／冷凍箱；上下行 +4～+40 °C，站上 −20～+48 °C。",
+      "quoteLocation": "原文 MERLIN 那一段；這裡的文字改寫自 research/13 第 2.14 節 MERLIN 那一列",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-cs-glacier",
+      "type": "literature",
+      "org": "NASA Johnson Space Center",
+      "title": "Cold Stowage overview (coldstowage-ec7.pdf, undated): GLACIER",
+      "url": "https://nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）GLACIER 佔兩格 MLE；上下行 −95～+4 °C，站上 −160～+4 °C。",
+      "quoteLocation": "原文 GLACIER 那一段；這裡的文字改寫自 research/13 第 2.14 節 GLACIER 那一列",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-cs-polar",
+      "type": "literature",
+      "org": "NASA Johnson Space Center",
+      "title": "Cold Stowage overview (coldstowage-ec7.pdf, undated): Polar",
+      "url": "https://nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）Polar 是一格 MLE 的低溫冷凍箱，−95～+10 °C。",
+      "quoteLocation": "原文 Polar 那一段；這裡的文字改寫自 research/13 第 2.14 節 Polar 那一列",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-cs-team",
+      "type": "literature",
+      "org": "NASA Johnson Space Center",
+      "title": "Cold Stowage overview (coldstowage-ec7.pdf, undated): requesting cold stowage",
+      "url": "https://nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）酬載開發者在 NASA 的 ORBIT 系統填冷存表單；冷存團隊一路協助到樣品交給研究者為止。",
+      "quoteLocation": "原文申請冷存那一段；這裡的文字改寫自 research/13 第 2.14 節「申請冷存」那一列",
+      "openedOriginal": false
+    },
+    {
+      "id": "uab-merlin",
+      "type": "literature",
+      "org": "UAB School of Engineering (EITD)",
+      "title": "Cold stowage: MERLIN",
+      "url": "https://www.uab.edu/engineering/eitd/projects/cold-stowage/merlin",
+      "fetchedAt": "2026-12-30",
+      "license": "大學網頁；授權沒有查（research/13 沒有記），這裡只用數字",
+      "quote": "（中文改寫，不是原文）MERLIN 內部可用空間 12.45 公升；可以在 Dragon、Cygnus 上通電運輸。",
+      "quoteLocation": "這裡的文字改寫自 research/13 第 2.14 節 MERLIN 那一列（〔CS3〕）",
+      "openedOriginal": false
+    },
+    {
+      "id": "uab-polar",
+      "type": "literature",
+      "org": "UAB School of Engineering (EITD)",
+      "title": "Cold stowage: Polar",
+      "url": "https://www.uab.edu/engineering/eitd/projects/cold-stowage/polar",
+      "fetchedAt": "2026-12-30",
+      "license": "大學網頁；授權沒有查（research/13 沒有記），這裡只用數字",
+      "quote": "（中文改寫，不是原文）Polar 內部可用空間 10.99 公升；可以搭 Dragon、Cygnus，也在太空站上用。",
+      "quoteLocation": "這裡的文字改寫自 research/13 第 2.14 節 Polar 那一列（〔CS2〕）",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-crs21-2021",
+      "type": "literature",
+      "org": "NASA (Commercial Resupply blog)",
+      "title": "Teams work overnight to return time-sensitive cargo from space (2021-01-14)",
+      "url": "https://www.nasa.gov/blogs/commercialresupply/2021/01/14/teams-work-overnight-to-return-time-sensitive-cargo-from-space/",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）2021 年 1 月 CRS-21 在佛州外海落海，用直升機把急件送到甘迺迪太空中心，不到 6 小時就到研究者的實驗室。",
+      "quoteLocation": "這裡的文字改寫自 research/13 第 2.10 節 Dragon 補給回程的「樣品怎麼回來」那一格（〔SX5〕）",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-2014-return",
+      "type": "literature",
+      "org": "NASA (news release)",
+      "title": "Critical NASA science returns to Earth aboard SpaceX Dragon spacecraft (2014-10-25)",
+      "url": "https://www.nasa.gov/news-release/critical-nasa-science-returns-to-earth-aboard-spacex-dragon-spacecraft-2/",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）2014 年 10 月 Dragon 在太平洋落海，船運到洛杉磯附近的港口，部分貨物 48 小時內交還 NASA。",
+      "quoteLocation": "這裡的文字改寫自 research/13 第 2.10 節 Dragon 補給回程的「樣品怎麼回來」那一格（〔SX7〕）",
+      "openedOriginal": false
+    },
+    {
+      "id": "nasa-crs35-2026",
+      "type": "literature",
+      "org": "NASA (Space Station blog)",
+      "title": "Dragon returns to Earth packed with science and cargo (2026-11-21)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2026/11/21/dragon-returns-to-earth-packed-with-science-and-cargo/",
+      "fetchedAt": "2026-12-30",
+      "license": "美國政府出版品（NASA）",
+      "quote": "（中文改寫，不是原文）2026-11-20 CRS-35 在洛杉磯附近的太平洋落海，帶回冷凍的腫瘤類器官與微生物樣品。",
+      "quoteLocation": "這裡的文字改寫自 research/13 第 2.10 節 Dragon 補給回程的「樣品怎麼回來」那一格（〔SX8〕）；交付時數 research/13 沒查到",
+      "openedOriginal": false
+    }
+  ],
+  "flightHours": {
+    "value": 24,
+    "unit": "h",
+    "kind": "assumed",
+    "sourceIds": [],
+    "note": {
+      "zh": "從離開太空站到落地（落海）要幾小時：research/13 沒有這個數字，這裡先假設 24 小時，沒有出處。算某一趟真的航班時，要換成那一趟的時數。",
+      "en": "Hours from leaving the station to landing (splashdown): research/13 gives no figure, so 24 hours is assumed here without a source. For a real flight, replace it with that flight's hours."
+    }
+  },
+  "deliveryHours": {
+    "value": 48,
+    "unit": "h",
+    "kind": "assumed",
+    "sourceIds": ["nasa-2014-return", "nasa-crs35-2026"],
+    "note": {
+      "zh": "落地到交給研究者的預設時數，取 2014 年 10 月太平洋落海那一次的「48 小時內」（那一次寫的是交還 NASA）。Dragon 現在又在太平洋落海（2026 年 11 月的 CRS-35），但現在這條路線要幾小時沒查到，所以是假設。",
+      "en": "Default hours from landing to hand-over to the researchers: the 'within 48 hours' of the October 2014 Pacific splashdown (that report says returned to NASA). Dragon again splashes down in the Pacific (CRS-35, November 2026), but how long the current route takes was not found, so this is an assumption."
+    }
+  },
+  "deliveryExamples": {
+    "florida2021": {
+      "value": 6,
+      "unit": "h",
+      "kind": "measured",
+      "sourceIds": ["nasa-crs21-2021"],
+      "note": {
+        "zh": "2021 年 1 月 CRS-21 在佛州外海落海，直升機把急件送到甘迺迪太空中心，不到 6 小時就到研究者的實驗室（6 是上限，不是確切的時數）。",
+        "en": "CRS-21, January 2021: splashdown off Florida; urgent cargo was flown by helicopter to Kennedy Space Center and reached the researchers' laboratory in under 6 hours (6 is an upper bound, not the exact time)."
+      }
+    },
+    "pacific2014": {
+      "value": 48,
+      "unit": "h",
+      "kind": "measured",
+      "sourceIds": ["nasa-2014-return"],
+      "note": {
+        "zh": "2014 年 10 月 Dragon 在太平洋落海，船運到洛杉磯附近的港口，部分貨物 48 小時內交還 NASA（48 是上限，不是確切的時數）。",
+        "en": "October 2014: Dragon splashed down in the Pacific and was shipped to a port near Los Angeles; part of the cargo was returned to NASA within 48 hours (48 is an upper bound, not the exact time)."
+      }
+    }
+  },
+  "modes": {
+    "ambient": {
+      "name": { "zh": "不控溫", "en": "Uncontrolled" },
+      "flight": {
+        "value": 29.4,
+        "range": [18.3, 29.4],
+        "unit": "°C",
+        "kind": "assumed",
+        "sourceIds": ["ice-cubes-ird"],
+        "note": {
+          "zh": "不控溫的被動貨物在飛行中是 +18.3 到 +29.4 °C：ICE Cubes 介面文件引用的 NASA 規範，是規格範圍，不是量測。算的時候整段用上限 29.4 °C，熱流失是最壞的情況。",
+          "en": "Unconditioned passive cargo in flight: +18.3 to +29.4 °C, a NASA requirement quoted in the ICE Cubes interface document (a specification range, not a measurement). The upper bound, 29.4 °C, is used for the whole leg, so the heat loss is a worst case."
+        }
+      },
+      "ground": {
+        "value": 46.1,
+        "range": [10, 46.1],
+        "unit": "°C",
+        "kind": "assumed",
+        "sourceIds": ["ice-cubes-ird"],
+        "note": {
+          "zh": "落地之後是 +10 到 +46.1 °C（同一份規範）。整段用上限 46.1 °C 算到交付，是最壞的情況；船上與碼頭實際幾度沒有查到。",
+          "en": "After landing: +10 to +46.1 °C (same requirement). The upper bound, 46.1 °C, is used all the way to hand-over, a worst case; the actual temperature on the ship and at the dock was not found."
+        }
+      }
+    },
+    "cold": {
+      "name": { "zh": "冷藏", "en": "Refrigerated" },
+      "flight": {
+        "value": 4,
+        "range": [4, 40],
+        "unit": "°C",
+        "kind": "assumed",
+        "sourceIds": ["nasa-cs-merlin", "uab-merlin"],
+        "note": {
+          "zh": "用 MERLIN（一格 MLE 大小的恆溫、冷藏、冷凍箱，可以在 Dragon 上通電運輸）：上下行能設在 +4 到 +40 °C，冷藏設在最冷的 +4 °C。這是設定溫度（規格），不是量測。",
+          "en": "MERLIN, a single middeck-locker-sized incubator, refrigerator and freezer that can be powered in Dragon: during ascent and return it can be set between +4 and +40 °C, and refrigeration uses the coldest, +4 °C. A set temperature (a specification), not a measurement."
+        }
+      },
+      "ground": {
+        "value": 4,
+        "range": [4, 40],
+        "unit": "°C",
+        "kind": "assumed",
+        "sourceIds": ["nasa-cs-merlin", "nasa-cs-team"],
+        "note": {
+          "zh": "落地到交付仍是 MERLIN 的 +4 °C：NASA 的冷存團隊一路協助到樣品交給研究者為止，這裡假設溫度一路維持到交付；路上斷電或開箱沒有算。",
+          "en": "From landing to hand-over it stays at MERLIN's +4 °C: NASA's cold stowage team supports the samples until they are handed to the researchers, so the temperature is assumed to hold until hand-over; power cuts or opening on the way are not included."
+        }
+      }
+    },
+    "frozen": {
+      "name": { "zh": "冷凍", "en": "Frozen" },
+      "flight": {
+        "value": -95,
+        "range": [-95, 4],
+        "unit": "°C",
+        "kind": "assumed",
+        "sourceIds": ["nasa-cs-glacier", "nasa-cs-polar", "uab-polar"],
+        "note": {
+          "zh": "用 GLACIER（兩格 MLE，上下行 −95 到 +4 °C）或 Polar（一格 MLE，−95 到 +10 °C，可以搭 Dragon）：冷凍設在最冷的 −95 °C，範圍寫的是 GLACIER 上下行的範圍。這是設定溫度（規格），不是量測。",
+          "en": "GLACIER (double middeck locker, −95 to +4 °C during ascent and return) or Polar (single middeck locker, −95 to +10 °C, flies in Dragon): freezing uses the coldest, −95 °C; the range given is GLACIER's ascent and return range. A set temperature (a specification), not a measurement."
+        }
+      },
+      "ground": {
+        "value": -95,
+        "range": [-95, 4],
+        "unit": "°C",
+        "kind": "assumed",
+        "sourceIds": ["nasa-cs-glacier", "nasa-cs-team"],
+        "note": {
+          "zh": "落地到交付仍是 −95 °C：NASA 的冷存團隊一路協助到樣品交給研究者為止，這裡假設溫度一路維持到交付；路上斷電或開箱沒有算。",
+          "en": "From landing to hand-over it stays at −95 °C: NASA's cold stowage team supports the samples until they are handed to the researchers, so the temperature is assumed to hold until hand-over; power cuts or opening on the way are not included."
+        }
+      }
+    }
+  }
+}

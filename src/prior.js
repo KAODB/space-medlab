@@ -14,6 +14,7 @@
 
 const SCHEMA = 'prior/1';
 const GRADES = ['文', '理', '空'];
+const GAPS = ['unmeasured', 'notFound']; // 查不到的數字是哪一種空：unmeasured＝公開資料確定沒有人量過（要附出處）；notFound＝沒查到，沒把握一律用這個
 const MIN_N_SPREAD = 3;      // 算離散程度至少要幾個樣本。2 個也算得出標準差，但那個數字沒有意義
 const MIN_N_RANGE = 3;       // 「文獻寫的」這一級至少要幾個化合物才給
 const R_GAS = 8.314;         // J/(mol·K)
@@ -97,6 +98,12 @@ export function loadPriors(json) {
     });
 
     recheck(c, at);
+    const r = c.refRatePerMonth; // 參考溫度的速率查不到（null）時要說是哪一種空，寫法同 budget.js、iss.js；為什麼寫在 note
+    if (r.value !== null) need(!('gapKind' in r), `${at}的 refRatePerMonth 有數字，不該有 gapKind`);
+    else {
+      need(GAPS.includes(r.gapKind), `${at}的 refRatePerMonth 是 null，gapKind 只能是 ${GAPS.join(' 或 ')}：${r.gapKind}`);
+      need(r.gapKind !== 'unmeasured' || (Array.isArray(r.sourceIds) && r.sourceIds.length > 0 && r.sourceIds.every(i => isObj(lib.sources[i]))), `${at}的 refRatePerMonth 標 unmeasured（確認沒人量過）要附證據：sourceIds 要對得到 sources`);
+    }
   }
   loaded.add(freeze(lib));
   current = lib;

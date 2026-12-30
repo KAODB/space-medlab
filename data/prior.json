@@ -913,6 +913,7 @@
    "refRatePerMonth": {
     "tempC": 25,
     "value": null,
+    "gapKind": "notFound",
     "kPerMonth": null,
     "n": 0,
     "note": {
@@ -986,6 +987,7 @@
    "refRatePerMonth": {
     "tempC": 25,
     "value": null,
+    "gapKind": "notFound",
     "kPerMonth": null,
     "n": 0,
     "note": {
@@ -1209,6 +1211,7 @@
    "refRatePerMonth": {
     "tempC": 25,
     "value": null,
+    "gapKind": "notFound",
     "kPerMonth": null,
     "n": 0,
     "note": {
@@ -1506,6 +1509,7 @@
    "refRatePerMonth": {
     "tempC": null,
     "value": null,
+    "gapKind": "notFound",
     "kPerMonth": null,
     "n": 0,
     "note": {
@@ -1589,6 +1593,7 @@
    "refRatePerMonth": {
     "tempC": null,
     "value": null,
+    "gapKind": "notFound",
     "kPerMonth": null,
     "n": 0,
     "note": {

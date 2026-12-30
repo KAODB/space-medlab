@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>模擬太空醫材實驗室</title>
 <meta name="claude:search" content="模擬的太空醫材實驗室：鏡頭畫面上疊著現在的時間、太空站此刻的位置、世界地圖與今天的太空天氣（X 光、質子、地磁、太陽風）。把胰島素藥水拆成十層成分，放進艙內、冷藏或艙外，預測每個性質隨時間變多少。結果有六個軸的用量表、可以轉動的多維度向量圖、時間曲線與測試報告，可以改設計再比較，介面有中文與英文。環境數值取自公開的衛星與太空站資料；全部是預測，不是量測。">
@@ -166,6 +167,7 @@ html[lang="zh-Hant"] th { word-break: keep-all; } /* 中文欄名可以換行的
 .meter.full i { background: var(--crit); } .meter.none { background: repeating-linear-gradient(135deg, #e3e5e7 0 4px, #f2f3f4 4px 8px); }
 .meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--base); }
 .why { color: var(--mute); font-size: 12px; margin-top: 3px; }
+.gap { font-weight: 600; white-space: nowrap; } .gap.unmeasured { color: var(--accent); } .gap.notFound { color: var(--mute); } /* 沒有數字的兩種空：◆ 沒人量過（實心、藍）、◇ 我沒查到（空心、灰）。不用白、粉、紅：那是虛實光譜的顏色 */
 .g { display: inline-block; min-width: 22px; text-align: center; font-size: 11.5px; line-height: 18px; border-radius: 2px; border: 1px solid var(--ink); padding: 0 4px; white-space: nowrap; }
 .g.c { background: var(--ink); color: #fff; } .g.p { border-style: dashed; } .g.n { border-color: var(--rule); color: var(--mute); } .g.x { border-color: transparent; color: var(--mute); }
 #matrix td { padding: 4px 3px; text-align: center; } #matrix td:first-child { text-align: left; white-space: nowrap; }
@@ -283,7 +285,19 @@ details.adv > .form, details.adv > .row2 { padding: 2px 11px 12px; }
 @media (hover: hover) { details.adv > summary:hover { background: #e6e8ea; } }
 tr.now td { background: #e9eef6; }
 [hidden] { display: none !important; }
+/* 實驗室：點到的地方的卡片（畫面右下角，不放左下角）、右邊欄最上面的實驗清單 */
+#card { position: absolute; z-index: 3; right: 10px; bottom: 10px; width: min(370px, calc(100% - 20px)); max-height: calc(100% - 150px); overflow: auto; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: 11px 14px 12px; font-size: 13px; box-shadow: 0 6px 24px rgba(0, 0, 0, .28); }
+#card h3 { margin: 0 26px 2px 0; font-size: 15px; line-height: 1.35; } #card > .why { margin: 0; }
+#card .x { position: absolute; top: 5px; right: 7px; border: 0; background: none; font-size: 21px; line-height: 1; cursor: pointer; color: var(--ink); padding: 2px 5px; }
+#card .form { margin: 10px 0; gap: 7px 12px; } #card select, #card input[type=number] { width: 100%; } #card .why { font-size: 12px; }
+#card .lim { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); } #card .lim input[type=number] { width: 58px; } #card .lim .why { display: block; margin-top: 2px; }
+#card .ck { display: inline-flex; gap: 4px; align-items: center; margin: 0 12px 2px 0; white-space: nowrap; }
+#card .res { margin: 10px 0 0; padding-left: 18px; max-height: 150px; overflow: auto; } #card .res:empty { display: none; } #card .res li { margin: 2px 0; }
+.cmp { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 12.5px; } .cmp th { text-align: left; font-weight: 600; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--ink); }
+.cmp td { width: 50%; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); line-height: 1.5; }
+.lablist { max-height: 300px; overflow: auto; margin-bottom: 8px; } #labBody tr[data-p] { cursor: pointer; } @media (hover: hover) { #labBody tr[data-p]:hover td { background: #eef0f2; } }
 @media (max-width: 940px) {
+  #card { position: static; width: auto; max-height: none; margin-top: 6px; box-shadow: none; }
   html, body { height: auto; overflow: visible; } #app { display: block; height: auto; } #view { display: block; overflow: visible; padding: 10px 10px 0; } #feed { display: block; } #tele { padding-right: 0; } .wxgrid { grid-template-columns: 1fr; } #wxPlot2 { display: none; }
   #ovs { position: static; display: block; } .ov { margin-top: 6px; border-radius: 3px; } #side, #side.big { max-width: none; } #mapBtn { cursor: default; } #stage { aspect-ratio: 4 / 3; min-height: 0; } #time { padding-right: 0; }
   #panel { overflow: visible; padding: 0 16px 24px; } #head { margin: 0 10px; padding-top: 12px; } #pos .hot { max-width: none; } .tabs { margin-left: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--ink); width: 100%; } .tabs button, .tabs button + button { grid-column: span 2; border-left: 0; padding: 9px 4px; line-height: 1.25; } .tabs button:nth-child(n+4) { grid-column: span 3; } #more { display: none; } /* 五個分頁排成兩列（3＋2），不用橫滑才看得到最後一個 */ .ov { background: #24282c; }
@@ -318,6 +332,7 @@ tr.now td { background: #e9eef6; }
           <div id="wxs"></div>
         </div>
       </div>
+      <div id="card" role="dialog" aria-live="polite" hidden></div>
     </div>
     <div id="tele" role="status"></div>
     <div id="time">
@@ -336,6 +351,7 @@ tr.now td { background: #e9eef6; }
   </section>
   <aside id="panel">
     <nav id="steps" aria-label="三個步驟"><ol></ol></nav>
+    <section class="blk" id="labBlk"><h2><span data-t="labH"></span></h2><p class="lead" data-t="labLead"></p><div id="labBody"></div></section>
     <section class="blk" id="open" data-step="0">
       <p class="eyebrow" data-t="title"></p>
       <h2 class="big" data-t="openH"></h2>

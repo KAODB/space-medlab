@@ -1,0 +1,161 @@
+// 實驗室的看板。在太空站裡點到的地方都可以放實驗：卡片在畫面右下角（不放左下角），所有實驗列在右邊欄最上面。
+// 很多個一起算（lab.js 開幾條背景執行緒，照訪客裝置的核心數）；可以每一格都放一份、下載全部數據。字在 text.js，T.xxx 由 main.js 傳進來。
+import { createLab, rowOf, toCsv, dailyRows, DAILY } from './lab.js';
+import { timeChart, nice } from './charts.js';
+import { placesOf, placeOf } from './places.js';
+import { loadBudget, realCapacity } from './budget.js';
+import { loadOps, coldLeft, crewTime, fitOf } from './ops.js';
+import { loadIss } from './iss.js';
+
+export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops, ctx }) {
+  const $ = id => document.getElementById(id), { esc } = ctx, T = () => ctx.T(), L = x => ctx.L(x);
+  const lab = createLab({ raw, field, make: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+  const places = placesOf(iss, modules), bud = loadBudget(budget), real = realCapacity(bud).perYear, names = new Map(modules.modules.map(m => [m.id, m.name]));
+  const lib = loadOps(ops, { iss: loadIss(iss), budget: bud }); // 真實的限制：冷存還剩幾公升、太空人要花多少時間、放不放得進那一格
+  const bayOf = p => (p.rackTag?.startsWith('ER-') ? 'express' : null), coldOf = p => (p.facility && Object.hasOwn(lib.cold, p.facility) ? p.facility : null);
+  const OUT = { id: 'outside', module: 'outside', outside: true, temps: [], point: null };
+  const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空的＝只算在軌那一段
+  const exps = new Map(), byPlace = new Map(); let open = null, drawn = 0, seq = 0;
+  const colour = v => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim() || '#888';
+  const verdictOf = list => (list.some(e => !e.result && !e.error) ? 'run' : list.some(e => e.result && ctx.seen(e.result.final) === 'out') ? 'crit' : list.every(e => e.result && ctx.seen(e.result.final) === 'within') ? 'good' : 'mute');
+  const placeName = p => (p.outside ? T().labOut : L(p.label));
+  const leftOf = r => (r.final.remainingPct == null ? ctx.gapTag(ctx.leftGap(r.final)) : esc(`${r.final.remainingPct.toFixed(2)}%`)); // 算不出來的分兩種標：沒人量過／我沒查到
+  const later = () => { if (drawn) return; drawn = setTimeout(() => { drawn = 0; draw(); }, 250); }; // 一次放幾百個實驗時，結果一個個回來：每秒重畫約 4 次就夠，每一幀都畫會卡
+
+  function remark(p) { // 太空站裡的小圓點：這個地方所有實驗的結果，算中是灰的
+    if (p.outside || !p.point) return; const list = byPlace.get(p.id) ?? [];
+    stage.inside?.mark(p.id, p.point, list.length ? colour(verdictOf(list) === 'run' ? 'mute' : verdictOf(list)) : null, p.normal);
+  }
+  /** 在 p 這個地方放 cands 這幾個配方，各放 days 天。t＝設定溫度那一檔（p.temps 的第幾個，-1＝艙內溫度） */
+  function put(p, cands, days, t, ret = '') {
+    const setC = t >= 0 ? p.temps[t] : undefined, back = ret ? { mode: ret } : null;
+    for (const i of cands) {
+      const c = ctx.cands()[i]; if (!c) continue;
+      const plan = ctx.canon({ ...ctx.plan(), parts: c.cand.parts, where: p.outside ? 'outside' : 'cabin', days, returnTrip: back });
+      const key = [p.id, setC?.value ?? '', c.id ?? 'stock', days, ret, ctx.keyOf(plan)].join('|');
+      const was = exps.get(key); if (was && !was.error) continue; // 算出來過就不重算；算不出來的（例如背景執行緒掛過）再按一次要能重試
+      if (was) { exps.delete(key); const l = byPlace.get(p.id); l?.splice(l.indexOf(was), 1); }
+      const e = { key, n: ++seq, place: p, cand: c, days, setC, ret, plan, result: null, env: null, error: null };
+      exps.set(key, e); if (!byPlace.has(p.id)) byPlace.set(p.id, []); byPlace.get(p.id).push(e);
+      lab.run({ place: { module: p.module, fieldId: p.fieldId ?? p.code ?? null, setC }, plan, pid: c.id, json: c.cand.product })
+        .then(({ result, env }) => { e.result = result; e.env = env; }, err => { e.error = String(err?.message ?? err); }).finally(() => { remark(p); later(); });
+    }
+    remark(p); later();
+  }
+  function all() { // 每一格都放一份：用卡片上選的配方與天數，有設定溫度的設備用第一檔
+    const o = open ?? { cands: [ctx.pick()], days: ctx.plan().days, ret: '' };
+    for (const p of [...places, OUT]) put(p, o.cands, o.days, p.temps.length ? 0 : -1, o.ret);
+  }
+  function csv(daily) { // daily：每個實驗每個時間點一列；不然一個實驗一列
+    const at = e => ({ place: { module: e.place.module, label: e.place.outside ? { en: 'Outside' } : e.place.label }, cand: e.cand, setC: e.setC, days: e.days, result: e.result, env: e.env, plan: e.plan, error: e.error ?? (e.result ? null : 'still running') });
+    const v = [...exps.values()].sort((a, b) => a.n - b.n), text = daily ? toCsv(v.flatMap(e => dailyRows(at(e))), DAILY) : toCsv(v.map(e => rowOf(at(e))));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = `space-lab-${daily ? 'daily-' : ''}${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function plot(p) { // 卡片上的兩張小圖：剩下多少、溫度幾度。這個地方的每個實驗一條線，最新的那條用重點色
+    const host = $('cardPlot'), done = (byPlace.get(p.id) ?? []).filter(e => e.result); if (!host) return; host.hidden = !done.length; if (!done.length) return;
+    const t = T(), end = Math.max(...done.map(e => e.result.t.at(-1))), last = done.at(-1), [, , dx] = nice(0, end, 4), ticks = (lo, hi, s, f = String) => { const a = []; for (let v = lo; v <= hi + 1e-9; v += s) a.push({ v, label: f(+v.toFixed(6)) }); return a; };
+    const x = { min: 0, max: end, ticks: ticks(0, end, dx), title: t.daysT }, line = e => ({ color: colour(e === last ? 'accent' : 'mute'), width: e === last ? 2 : 1.2, label: done.length <= 4 ? `${L(e.cand.label)}${e.setC ? ` ${e.setC.value} °C` : ''}` : undefined });
+    const span = (list, pick) => { let lo = Infinity, hi = -Infinity; for (const e of list) for (const v of pick(e)) if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; }; // 不用 Math.min(...陣列)：一格放幾百個實驗會超出參數上限
+    const [lo] = span(done, e => e.result.remainingPct), [a, b, s] = nice(Math.min(lo, 99.5), 100, 3);
+    timeChart($('cardP1'), { h: 118, x, y: { min: a, max: b, ticks: ticks(a, b, s), title: `${t.colLeft}${t.paren('%')}` }, series: done.map(e => ({ ...line(e), xs: e.result.t, ys: e.result.remainingPct })), aria: `${placeName(p)}${t.colon}${t.colLeft}` });
+    const [t0, t1] = span(done, e => [...(e.result.tempC?.min ?? []), ...(e.result.tempC?.max ?? [])]), [c0, c1, cs] = nice(t0 - 1, t1 + 1, 3);
+    timeChart($('cardP2'), { h: 118, x, y: { min: c0, max: c1, ticks: ticks(c0, c1, cs), title: '°C' }, series: done.flatMap(e => [{ ...line(e), label: undefined, width: .5, xs: e.result.t, ys: e.result.tempC.max, fillTo: e.result.tempC.min }, { ...line(e), label: undefined, xs: e.result.t, ys: e.result.tempC.mean }]), aria: `${placeName(p)}${t.colon}°C` });
+  }
+
+  // ── 卡片：點到的那個地方 ──
+  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10 } }; $('card').innerHTML = card(); $('card').hidden = false; draw(); }
+  function close() { open = null; $('card').hidden = true; }
+  function doseLine(p) {
+    if (p.outside) return esc(T().outDose);
+    const e = lab.envOf({ module: p.module, fieldId: p.fieldId ?? p.code ?? null }), d = e.dose;
+    return `${(+d.value).toFixed(3)} ${esc(T().mGyDay)}<span class="why">${esc(T().paren(T().doseFrom[d.from]))}</span>`;
+  }
+  function card() {
+    const o = open; if (!o) return ''; const p = o.place, t = T(), cabinC = raw.env.cabin.tempC.value;
+    const temps = p.outside ? `<span class="why">${esc(t.outTemp)}</span>` : `<select id="cardT">${p.temps.map((x, i) => `<option value="${i}"${i === o.t ? ' selected' : ''}>${esc(t.tempSet(x.value))}</option>`).join('')}<option value="-1"${o.t < 0 ? ' selected' : ''}>${esc(t.tempCabin(cabinC))}</option></select>`;
+    return `<button type="button" class="x" id="cardX" aria-label="${esc(t.cardClose)}">×</button>
+      <h3>${esc(placeName(p))}</h3><p class="why">${esc(p.outside ? t.labOutWhere : L(names.get(p.module) ?? { zh: p.module, en: p.module }))}${p.asOf ? `${t.dot}${esc(t.asOf(p.asOf))}` : ''}</p>
+      <div class="form"><span class="l">${esc(t.cardDose)}</span><div>${doseLine(p)}</div><span class="l">${esc(t.cardTemp)}</span><div>${temps}</div>
+      <span class="l">${esc(t.cardCands)}</span><div>${ctx.cands().map((c, i) => `<label class="ck"><input type="checkbox" data-c="${i}"${o.cands.includes(i) ? ' checked' : ''}> ${esc(L(c.label))}</label>`).join('')}</div>
+      <label for="cardD">${esc(t.cardDays)}</label><input id="cardD" type="number" min="1" max="1095" step="1" value="${o.days}">
+      <label for="cardR">${esc(t.cardReturn)}</label><select id="cardR">${RETURN.map(m => `<option value="${m}"${m === o.ret ? ' selected' : ''}>${esc(m ? `${L(trip.modes[m].name)}${t.paren(`${trip.modes[m].flight.value} °C`)}` : t.retNone)}</option>`).join('')}</select></div>
+      ${o.ret ? `<p class="why">${esc(t.retHow(trip.flightHours.value, trip.deliveryHours.value))}</p>` : ''}
+      ${limits(p, o)}
+      <div class="row2"><button type="button" class="btn solid" id="cardRun">${esc(t.cardRun)}</button><button type="button" class="btn" id="cardAll">${esc(t.labAll(places.length + 1))}</button></div>
+      <div id="cardPlot" hidden><div id="cardP1"></div><div id="cardP2"></div></div><ul class="res" id="cardRes"></ul>`;
+  }
+  /** 這一格的現實限制：冷存剩幾公升、太空人工時與費用、放不放得進。數字一改就重算，不用重跑模擬 */
+  function limits(p, o) {
+    const t = T(), cold = coldOf(p), bay = bayOf(p), u = o.use; if (!cold && !bay) return '';
+    const num = (id, v, max) => `<input id="${id}" type="number" min="0" max="${max}" step="1" value="${v}">`;
+    const left = cold ? coldLeft(lib, cold, u.litres) : null, crew = crewTime(lib, { timesPerYear: u.times, minutesEach: u.minutes });
+    const fit = bay ? fitOf(lib, bay, { format: 'MLE', units: 1, massKg: u.kg, powerW: 0 }) : null; // 樣品只是放著，不用電
+    const why = fit && (fit.checks.find(c => c.ok === false)?.formula ?? fit.checks.find(c => c.ok == null)?.formula);
+    return `<div class="form lim">
+      ${cold ? `<label for="opL">${esc(t.opLitres)}</label><div>${num('opL', u.litres, 999)} <span class="why">${left.value == null ? esc(L(left.why)) : esc(t.opLeft(left.value.toFixed(2), left.capacity))}</span></div>` : ''}
+      <label for="opN">${esc(t.opCrew)}</label><div>${num('opN', u.times, 999)}${esc(t.opTimes)} ${num('opM', u.minutes, 600)}${esc(t.opMin)}
+        <span class="why">${esc(crew.hours.toFixed(1))} ${esc(t.opHours)}${crew.usd == null ? `${t.dot}${esc(L(crew.why))}` : `${t.dot}US$${esc(crew.usd.toLocaleString('en-US'))}${t.dot}${esc(t.opCap(crew.capHours))}`}</span></div>
+      ${bay ? `<label for="opK">${esc(t.opMass)}</label><div>${num('opK', u.kg, 999)} ${esc(t.opKg)} <span class="why">${esc(fit.fits === true ? t.opFits : fit.fits === false ? t.opNoFit : t.opMaybe)}${why ? `${t.dot}${esc(L(why))}` : ''}</span></div>` : ''}
+    </div>`;
+  }
+  const results = p => (byPlace.get(p.id) ?? []).map(e => `<li>${esc(L(e.cand.label))}${e.setC ? `${T().dot}${e.setC.value} °C` : ''}${e.ret ? `${T().dot}${esc(L(trip.modes[e.ret].name))}` : ''}${T().dot}${esc(T().daysN(e.days))}${T().colon}${e.error ? esc(T().labFail) : e.result ? `${ctx.badge(e.result.final)} ${leftOf(e.result)}` : esc(T().labRun)}</li>`).join('');
+
+  // ── 右邊欄：所有實驗，與真實太空站的比較 ──
+  // 外框（比較表、表頭、按鈕）只畫一次：算到一半時整塊重畫的話，按鈕會在按下到放開之間被換掉，瀏覽器就不送 click
+  function shell() {
+    const t = T(), p = real.pullsPerStudyPerYear, f = real.payloadsAllFields, w = real.leftOnGround, ich = real.ichPullsYear1;
+    return `<table class="cmp"><thead><tr><th>${esc(t.labRealH)}</th><th>${esc(t.labHereH)}</th></tr></thead><tbody>
+      <tr><td>${esc(t.realPulls(p.low, p.high, ich.value))}</td><td>${esc(t.herePulls)}</td></tr>
+      <tr><td>${esc(t.realLoads(f.low, f.high, w.low, w.high))}</td><td id="labN"></td></tr></tbody></table>
+      <div class="scroll lablist" id="labList"><table><thead><tr><th>${esc(t.colPlace)}</th><th>${esc(t.colCand)}</th><th class="num">${esc(t.colTemp)}</th><th class="num">${esc(t.colDays)}</th><th class="num">${esc(t.colLeft)}</th><th>${esc(t.colVerdict)}</th></tr></thead><tbody id="labRows"></tbody></table></div>
+      <p class="why" id="labNone">${esc(t.labEmpty)}</p>${ctx.gapKey()}
+      <div class="row2"><button type="button" class="btn" id="labAll">${esc(t.labAll(places.length + 1))}</button><button type="button" class="btn" id="labCsv">${esc(t.labCsv)}</button><button type="button" class="btn" id="labDaily">${esc(t.labDaily)}</button></div>`;
+  }
+  function rows() { // 只換實驗那幾列與計數
+    const t = T(), v = [...exps.values()].sort((a, b) => b.n - a.n), done = v.filter(e => e.result || e.error).length, list = $('labList');
+    $('labN').textContent = t.hereN(v.length, done, lab.size); $('labNone').hidden = !!v.length; list.hidden = !v.length;
+    for (const id of ['labCsv', 'labDaily']) $(id).disabled = !v.length;
+    const top = list.scrollTop; // 換掉表格內容時捲軸會跳回最上面
+    $('labRows').innerHTML = v.slice(0, 300).map(e => `<tr data-p="${esc(e.place.id)}"><td>${esc(placeName(e.place))}</td><td>${esc(L(e.cand.label))}</td><td class="num">${e.setC ? `${e.setC.value} °C` : e.place.outside ? '—' : esc(t.labCabin)}${e.ret ? `<br><span class="why">${esc(L(trip.modes[e.ret].name))}</span>` : ''}</td><td class="num">${e.days}</td>
+      <td class="num">${e.error ? esc(t.labFail) : !e.result ? esc(t.labRun) : leftOf(e.result)}</td><td>${e.result ? ctx.badge(e.result.final, true) : ''}</td></tr>`).join('');
+    list.scrollTop = top;
+  }
+  function draw(full = false) { // full：換語言，外框與整張卡片重畫
+    if (full || !$('labRows')) $('labBody').innerHTML = shell();
+    rows();
+    if (open) { if (full) $('card').innerHTML = card(); $('cardRes').innerHTML = results(open.place); plot(open.place); }
+  }
+
+  // ── 操作 ──
+  document.addEventListener('click', ev => {
+    const id = ev.target.closest('button')?.id;
+    if (id === 'cardX') close(); else if (id === 'cardRun' && open) put(open.place, open.cands, open.days, open.t, open.ret); else if (id === 'cardAll' || id === 'labAll') all(); else if (id === 'labCsv') csv(false); else if (id === 'labDaily') csv(true);
+    const row = ev.target.closest('#labBody tr[data-p]'); if (row) { const p = row.dataset.p === 'outside' ? OUT : [...byPlace.values()].flat().find(e => e.place.id === row.dataset.p)?.place; if (p) go(p); }
+  });
+  document.addEventListener('change', ev => {
+    if (!open) return; const el = ev.target;
+    const op = { opL: 'litres', opN: 'times', opM: 'minutes', opK: 'kg' }[el.id];
+    if (op) { open.use[op] = Math.max(0, Math.min(999, Math.round(+el.value) || 0)); el.value = open.use[op]; const box = $('card').querySelector('.lim'); if (box) box.outerHTML = limits(open.place, open); return; }
+    if (el.id === 'cardR') { open.ret = el.value; $('card').innerHTML = card(); draw(); } else if (el.id === 'cardT') open.t = +el.value; else if (el.id === 'cardD') { open.days = Math.max(1, Math.min(1095, Math.round(+el.value) || open.days)); el.value = open.days; }
+    else if (el.dataset.c !== undefined && el.closest('#card')) { const i = +el.dataset.c; open.cands = el.checked ? [...new Set([...open.cands, i])] : open.cands.filter(x => x !== i); if (!open.cands.length) { open.cands = [i]; el.checked = true; } }
+  });
+  function go(p) { if (p.outside) { ctx.setWhere('outside'); show(p); return; } ctx.setWhere('cabin'); stage.inside?.goto(p.module, p.point, p.normal).then(() => show(p)); }
+
+  /** 太空站裡點到的東西（inside.js 的回傳）。艙口：開著的飛過去；希望號的氣閘：送到艙外 */
+  function pick(h) {
+    if (!h) return;
+    if (h.kind === 'mark') { const p = [...byPlace.values()].flat().find(e => e.place.id === h.key)?.place; if (p) show(p); return; }
+    if (h.kind === 'hatch') { if (h.to === 'outside') go(OUT); else if (h.to && h.state === 'open') stage.inside?.goto(h.to); return; }
+    show(placeOf(h, places, iss));
+  }
+  function hover(h, x, y) {
+    const el = $('vtip'); if (!h) { el.hidden = true; return; } const t = T();
+    const what = h.kind === 'mark' ? t.tipMark((byPlace.get(h.key) ?? []).length) : h.kind === 'hatch' ? (h.to === 'outside' ? t.tipAirlock : h.to && h.state === 'open' ? t.tipHatch(L(names.get(h.to) ?? { zh: h.to, en: h.to })) : t.tipClosed) : null;
+    const name = h.kind === 'mark' || h.kind === 'hatch' ? '' : L(placeOf(h, places, iss).label);
+    el.innerHTML = `${name ? `<b>${esc(name)}</b><br>` : ''}${esc(what ?? t.tipPut)}`; el.hidden = false;
+    const b = $('stage').getBoundingClientRect(); el.style.left = `${Math.max(4, Math.min(x - b.left + 14, b.width - el.offsetWidth - 4))}px`; el.style.top = `${Math.min(y - b.top + 16, b.height - el.offsetHeight - 4)}px`;
+  }
+  draw();
+  return { pick, hover, draw, close, get size() { return lab.size; }, reset(next) { raw = next; lab.reset(next); }, places, show };
+}

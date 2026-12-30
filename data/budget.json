@@ -1,0 +1,731 @@
+{
+  "schema": "budget/1",
+  "fetchedAt": "2026-12-30T17:30+08:00",
+  "about": {
+    "zh": "真實太空站做藥品安定性實驗時受哪些資源限制，以及照公開價目表要花多少錢。每個數字都附出處。查不到的寫 null，並註明是哪一種缺：unmeasured 是有官方說法證明沒公開，notFound 是這次沒查到。",
+    "en": "What limits a drug-stability experiment on the real station, and what it costs on public price lists. Every number cites a source. Missing values are null with a gap kind: unmeasured = an official statement shows it is not published; notFound = not found in this search."
+  },
+  "sources": [
+    {
+      "id": "nasa-price-page", "type": "price-list", "org": "NASA",
+      "title": "Commercial and Marketing Pricing Policy",
+      "url": "https://www.nasa.gov/humans-in-space/commercial-and-marketing-pricing-policy/",
+      "published": "2021-04-29", "updated": "2024-10-30",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Requests for items outside of this policy will be assessed on a case by case basis and will have alternative pricing.",
+      "quoteLocation": "Page text, paragraph above Table A"
+    },
+    {
+      "id": "nasa-price-table-a", "type": "price-list", "org": "NASA",
+      "title": "Table A: Pricing Policy for Commercial Activities associated with NRA NNJ13ZBG001N Focus Area 3",
+      "url": "https://www.nasa.gov/wp-content/uploads/2019/05/02_pricing_table_a.png",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "nasa-price-table-b", "type": "price-list", "org": "NASA",
+      "title": "Table B: Pricing Policy for Private Astronaut Missions associated with NRA NNJ13ZBG001N Focus Area 4",
+      "url": "https://www.nasa.gov/wp-content/uploads/2019/05/03_pricing_table_b_final.png",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "nasa-price-2019-page", "type": "price-list", "org": "NASA",
+      "title": "Commercial and Marketing Pricing Policy, June 2019 version (Wayback Machine copy of the page data)",
+      "url": "https://web.archive.org/web/20190614012624id_/https://www.nasa.gov/api/2/ubernode/446263",
+      "published": "2019-06-07",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The prices represented in Table B do not reflect full recovery of NASA’s costs and may be subject to adjustment.",
+      "quoteLocation": "Page text below the tables, snapshot of 2019-06-14"
+    },
+    {
+      "id": "nasa-price-2019-table", "type": "price-list", "org": "NASA",
+      "title": "Reimbursable values for ISS resources, table dated 06.10.19 (Wayback Machine copy)",
+      "url": "https://web.archive.org/web/20190624214440id_/https://www.nasa.gov/sites/default/files/thumbnails/image/reimbursable-values-for-iss-resources-table-06.10.19.jpg",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "nasa-full-value-2021", "type": "press-release", "org": "NASA",
+      "title": "NASA updates pricing policy to full value for commercial activities on space station",
+      "url": "https://www.nasa.gov/humans-in-space/nasa-updates-pricing-policy-to-full-value-for-commercial-activities-on-space-station",
+      "published": "2021-02-12",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "nid-8600-121", "type": "policy", "org": "NASA",
+      "title": "NID 8600.121: Use of International Space Station (ISS) for Commercial and Marketing Activities",
+      "url": "https://www.nasa.gov/wp-content/uploads/2022/05/nid_8600_121_tagged.pdf",
+      "published": "2019-06-06",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Research and development activities are conducted through the ISS National Laboratory allocation of ISS resources.",
+      "quoteLocation": "Section 5.2, footnote 6 (PDF p.9)"
+    },
+    {
+      "id": "nasa-release19-044", "type": "press-release", "org": "NASA",
+      "title": "NASA Opens International Space Station to New Commercial Opportunities, Private Astronauts (RELEASE 19-044)",
+      "url": "https://www.nasa.gov/news-release/nasa-opens-international-space-station-to-new-commercial-opportunities-private-astronauts",
+      "published": "2019-06-07",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "oig-ig-13-019", "type": "report", "org": "NASA Office of Inspector General",
+      "title": "NASA's Efforts to Maximize Research on the International Space Station (IG-13-019)",
+      "url": "https://oig.nasa.gov/docs/IG-13-019.pdf",
+      "published": "2013-07-08",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "NASA set a goal that the crew should spend an average of 35 hours per week on research-related activities.",
+      "quoteLocation": "Report p.14 (PDF p.24), Average Weekly Crew Time"
+    },
+    {
+      "id": "oig-ig-18-010", "type": "report", "org": "NASA Office of Inspector General",
+      "title": "NASA's Management of the Center for the Advancement of Science in Space (IG-18-010)",
+      "url": "https://oig.nasa.gov/docs/IG-18-010.pdf",
+      "published": "2018-01-11",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "CASIS was allocated 2,915 crew research hours on the National Lab, but CASIS-managed projects used only 1,537 (52.7 percent) of these hours.",
+      "quoteLocation": "Executive summary (PDF p.4)"
+    },
+    {
+      "id": "oig-ig-22-005", "type": "report", "org": "NASA Office of Inspector General",
+      "title": "NASA's Management of the International Space Station and Efforts to Commercialize Low Earth Orbit (IG-22-005)",
+      "url": "https://oig.nasa.gov/docs/IG-22-005.pdf",
+      "published": "2021-11-30",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "NASA funds the cost of access to the ISS including the cost of transporting the research materials to and from the Station",
+      "quoteLocation": "Report p.8 (PDF p.14)"
+    },
+    {
+      "id": "oig-ig-24-020", "type": "report", "org": "NASA Office of Inspector General",
+      "title": "NASA's Management of Risks to Sustaining ISS Operations through 2030 (IG-24-020)",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2024/09/ig-24-020.pdf",
+      "published": "2024-09-26",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "established 35 hours as the weekly utilization crewtime goal when there are three U.S. segment (NASA, JAXA, CSA, ESA) crewmembers onboard",
+      "quoteLocation": "Appendix B, text above Table 1 (report p.35, PDF p.41)"
+    },
+    {
+      "id": "issnl-fy24", "type": "report", "org": "Center for the Advancement of Science in Space (ISS National Laboratory)",
+      "title": "International Space Station National Laboratory Annual Report for Fiscal Year 2024 (Wayback Machine copy)",
+      "url": "https://web.archive.org/web/20251026190547id_/https://issnationallab.org/wp-content/uploads/dlm_uploads/2025/01/FY24-Annual-Report-FINAL-signed.pdf",
+      "published": "2025-01-02",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "The fact that there were only four cargo flights to the ISS this year, compared with five in previous years, affected ISS National Lab crew time utilization.",
+      "quoteLocation": "Report p.14"
+    },
+    {
+      "id": "issnl-fy25", "type": "report", "org": "Center for the Advancement of Science in Space (ISS National Laboratory)",
+      "title": "International Space Station National Laboratory Annual Report for Fiscal Year 2025 (Wayback Machine copy)",
+      "url": "https://web.archive.org/web/20260128142042id_/https://issnationallab.org/download/51131/",
+      "published": "2026-01-02",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "ISS National Lab crew time utilization decreased by 27% this year (575 crew hours compared with 791 in FY24) due to the phase-out of rodent research",
+      "quoteLocation": "In-Orbit Activities: The ISS as a Research Platform, report p.11"
+    },
+    {
+      "id": "blog-crs30", "type": "web", "org": "NASA",
+      "title": "Space Station blog: Dragon spacecraft splashes down, completing resupply mission (CRS-30)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2024/04/30/dragon-spacecraft-splashes-down-completing-resupply-mission/",
+      "published": "2024-04-30",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "blog-crs31", "type": "web", "org": "NASA",
+      "title": "Space Station blog: Dragon returns to Earth, cargo mission ends (CRS-31)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2024/12/17/dragon-returns-to-earth-cargo-mission-ends/",
+      "published": "2024-12-17",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "blog-crs32", "type": "web", "org": "NASA",
+      "title": "Space Station blog: SpaceX Dragon splashes down off the coast of California (CRS-32)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2025/05/25/spacex-dragon-splashes-down-off-the-coast-of-california/",
+      "published": "2025-05-25",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "blog-crs33", "type": "web", "org": "NASA",
+      "title": "Space Station blog: Dragon splashes down and returns science, cargo (CRS-33)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2026/02/27/dragon-splashes-down-and-returns-science-cargo/",
+      "published": "2026-02-27",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "blog-crs34", "type": "web", "org": "NASA",
+      "title": "Space Station blog: SpaceX Dragon splashes down in Pacific, completes cargo mission (CRS-34)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2026/06/17/spacex-dragon-splashes-down-in-pacific-completes-cargo-mission/",
+      "published": "2026-06-17",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "blog-crs35", "type": "web", "org": "NASA",
+      "title": "Space Station blog: Dragon returns to Earth packed with science and cargo (CRS-35)",
+      "url": "https://www.nasa.gov/blogs/spacestation/2026/11/21/dragon-returns-to-earth-packed-with-science-and-cargo/",
+      "published": "2026-11-21",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "blog-crs21", "type": "web", "org": "NASA",
+      "title": "SpaceX CRS-21 blog: SpaceX's CRS-21, a mission of many firsts",
+      "url": "https://www.nasa.gov/blogs/spacexcrs21/2020/12/04/spacexs-crs-21-a-mission-of-many-firsts/",
+      "published": "2020-12-04",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "nasa-cold-stowage", "type": "web", "org": "NASA Johnson Space Center",
+      "title": "Cold Stowage (hardware fact sheet)",
+      "url": "https://nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "ntrs-20220014272", "type": "web", "org": "NASA",
+      "title": "Cold Stowage Kickoff (presentation, NTRS 20220014272)",
+      "url": "https://ntrs.nasa.gov/citations/20220014272",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "uab-polar", "type": "web", "org": "University of Alabama at Birmingham, Engineering Innovation and Technology Development",
+      "title": "Polar (cold stowage project page)",
+      "url": "https://www.uab.edu/engineering/eitd/projects/cold-stowage/polar",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "du2011", "type": "literature", "org": "AAPS Journal",
+      "title": "Du B, et al. Evaluation of Physical and Chemical Changes in Pharmaceuticals Flown on Space Missions. AAPS J. 2011;13(2):299-308. doi:10.1208/s12248-011-9270-0",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3085701/",
+      "published": "2011-04-09",
+      "license": "© American Association of Pharmaceutical Scientists 2011; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "We compared physical and chemical changes with time in 35 formulations contained in identical pharmaceutical kits stowed on the International Space Station (ISS) and on Earth.",
+      "quoteLocation": "Abstract"
+    },
+    {
+      "id": "ntrs-20080014099", "type": "literature", "org": "NASA Technical Reports Server",
+      "title": "Du B, et al. Stability of Formulations Contained in the Pharmaceutical Payload Aboard Space Missions. Life in Space for Life on Earth Symposium, 2008 (abstract, NTRS 20080014099)",
+      "url": "https://ntrs.nasa.gov/citations/20080014099",
+      "published": "2008",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "the other three were stored on the ISS for return to Earth at six months intervals on a pre-designated Shuttle flight for each kit",
+      "quoteLocation": "Abstract"
+    },
+    {
+      "id": "wotring2015", "type": "literature", "org": "AAPS Journal",
+      "title": "Wotring VE. Chemical Potency and Degradation Products of Medications Stored Over 550 Earth Days at the International Space Station. AAPS J. 2016;18(1):210-216. doi:10.1208/s12248-015-9834-5",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4706284/",
+      "published": "2015-11-06",
+      "license": "© American Association of Pharmaceutical Scientists 2015; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "each medication was available at only 1 time point and no control samples (samples aged for a similar period on Earth) were available.",
+      "quoteLocation": "Abstract"
+    },
+    {
+      "id": "reichert2019", "type": "literature", "org": "npj Microgravity",
+      "title": "Reichert P, et al. Pembrolizumab microgravity crystallization experimentation. npj Microgravity. 2019;5:28. doi:10.1038/s41526-019-0090-3",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6889310/",
+      "published": "2019-12-02",
+      "license": "CC BY 4.0", "fetchedAt": "2026-12-30",
+      "quote": "The MSD PCG (ISS-NL PCG-5) payload was launched on 19 February 2017 on SpaceX-10 and returned on 19 March 2017 with the SpaceX-10 Dragon capsule.",
+      "quoteLocation": "Introduction"
+    },
+    {
+      "id": "issnl-pilbox-2023", "type": "press-release", "org": "ISS National Laboratory",
+      "title": "Release: Redwire PIL-BOX launches on SpaceX CRS-29",
+      "url": "https://www.issnationallab.org/release-spxcrs29-redwire-pil-box/",
+      "published": "2023-11-16",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "ich-q1-2026", "type": "guideline", "org": "International Council for Harmonisation (ICH)",
+      "title": "ICH Q1: Stability Testing of Drug Substances and Drug Products, Step 4, adopted 17 November 2026",
+      "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf",
+      "published": "2026-11-17",
+      "license": "© ICH 2026; public license with acknowledgement (see the document's legal notice)", "fetchedAt": "2026-12-30",
+      "quote": "Stability models are not intended to replace long-term data through the proposed re-test period or shelf life, which should be performed in addition to the model.",
+      "quoteLocation": "Annex 2, Section A2-3.4 Stability Model Validation and Verification"
+    }
+  ],
+
+  "prices": {
+    "commercial2021": {
+      "upmassPerKg": {
+        "value": 20000, "unit": "USD/kg", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-a"],
+        "note": { "zh": "上行（被動貨物）每公斤。Table A，2021 年 2 月起生效，至今未改。", "en": "Upmass (passive cargo) per kg. Table A, effective February 2021, unchanged since." }
+      },
+      "downmassPerKg": {
+        "value": 40000, "unit": "USD/kg", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-a"],
+        "note": { "zh": "下行（被動貨物）每公斤。", "en": "Downmass (passive cargo) per kg." }
+      },
+      "conditionedRoundTripPerKg": {
+        "value": 90000, "unit": "USD/kg", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-a"],
+        "note": { "zh": "溫控貨物來回每公斤。可用量欄寫「Based on NASA availability」，沒有保證的年配額。", "en": "Conditioned cargo, round trip, per kg. The annual-resources column says 'Based on NASA availability'; no guaranteed allocation." }
+      },
+      "poweredRoundTripPerKg": {
+        "value": 120000, "unit": "USD/kg", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-a"],
+        "note": { "zh": "需供電貨物來回每公斤，同樣看 NASA 可用量。", "en": "Powered cargo, round trip, per kg; also based on NASA availability." }
+      },
+      "crewPerHour": {
+        "value": 130000, "unit": "USD/h", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-a"],
+        "note": { "zh": "太空人時間每小時。2021 年 3 月版的表寫作 ISS Expedition Crew Member Time，即一位太空人一小時。", "en": "Crew time per hour. The March 2021 table labels it 'ISS Expedition Crew Member Time', i.e. one crew member for one hour." }
+      },
+      "stowagePerCtbeDay": {
+        "value": null, "unit": "USD/(CTBE·day)", "currency": "USD", "year": 2021,
+        "gapKind": "unmeasured", "sourceIds": ["nasa-price-table-a", "nasa-price-page"],
+        "why": { "zh": "Table A 沒有在軌保管這一項；頁面寫明表外項目逐案評估、另行定價。", "en": "Table A has no on-orbit stowage line; the page states items outside the policy are assessed case by case with alternative pricing." },
+        "note": { "zh": "商業路線：樣品放在站上每袋每天的保管費。", "en": "Commercial route: on-orbit stowage per CTBE per day." }
+      },
+      "coldStowagePerDay": {
+        "value": null, "unit": "USD/day", "currency": "USD", "year": 2021,
+        "gapKind": "unmeasured", "sourceIds": ["nasa-price-table-a", "nasa-price-page"],
+        "why": { "zh": "Table A 只有冷藏來回運輸，沒有在軌冷藏（冷凍櫃位置）的價錢；表外項目逐案定價。", "en": "Table A prices conditioned transport only, not on-orbit cold stowage (freezer space); items outside the policy are priced case by case." },
+        "note": { "zh": "商業路線：樣品在站上冷藏的費用。", "en": "Commercial route: on-orbit cold stowage." }
+      },
+      "powerPerKWh": {
+        "value": null, "unit": "USD/kWh", "currency": "USD", "year": 2021,
+        "gapKind": "unmeasured", "sourceIds": ["nasa-price-table-a", "nasa-price-page"],
+        "why": { "zh": "Table A 沒有電力這一項；表外項目逐案定價。", "en": "Table A has no power line; items outside the policy are priced case by case." },
+        "note": { "zh": "商業路線：電力。", "en": "Commercial route: power." }
+      },
+      "dataPerGB": {
+        "value": null, "unit": "USD/GB", "currency": "USD", "year": 2021,
+        "gapKind": "unmeasured", "sourceIds": ["nasa-price-table-a", "nasa-price-page"],
+        "why": { "zh": "Table A 沒有資料下傳這一項；表外項目逐案定價。", "en": "Table A has no data-downlink line; items outside the policy are priced case by case." },
+        "note": { "zh": "商業路線：資料下傳。", "en": "Commercial route: data downlink." }
+      }
+    },
+    "pam2021": {
+      "upmassPerKg": {
+        "value": 20000, "unit": "USD/kg", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-b"],
+        "note": { "zh": "私人太空人任務（Table B，2021 年 4 月更新）的上行每公斤。這是 NASA 向任務業者收的價，不是業者向客戶收的價。", "en": "Private astronaut mission (Table B, updated April 2021) upmass per kg. This is what NASA charges the mission provider, not what the provider charges its customer." }
+      },
+      "downmassPerKg": {
+        "value": 40000, "unit": "USD/kg", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-b"],
+        "note": { "zh": "下行每公斤。表上註明下行是「過度受限的資源」，要個別評估。", "en": "Downmass per kg. The table notes downmass is an overly constrained resource requiring a unique assessment." }
+      },
+      "crewPerHour": {
+        "value": 130000, "unit": "USD/h", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-b"],
+        "note": { "zh": "太空人時間每小時；時數看 NASA 在該時段的可用量。", "en": "Crew time per hour; hours depend on NASA availability for the requested timeframe." }
+      },
+      "stowagePerCtbeDay": {
+        "value": 700, "unit": "USD/(CTBE·day)", "currency": "USD", "year": 2021, "kind": "official",
+        "sourceIds": ["nasa-price-table-b"],
+        "note": { "zh": "留在站上的物品每袋每天的保管費。表上同樣註明在軌保管過度受限、要個別評估。", "en": "Stowage of items left on orbit, per CTBE per day. The table also notes on-orbit stowage is overly constrained and needs a unique assessment." }
+      },
+      "conditionedRoundTripPerKg": {
+        "value": null, "unit": "USD/kg", "currency": "USD", "year": 2021,
+        "gapKind": "unmeasured", "sourceIds": ["nasa-price-table-b", "nasa-price-page"],
+        "why": { "zh": "Table B 沒有溫控貨物這一項；表外項目逐案定價。", "en": "Table B has no conditioned-cargo line; items outside the policy are priced case by case." },
+        "note": { "zh": "私人太空人任務路線：溫控貨物來回每公斤。", "en": "Private-mission route: conditioned cargo round trip per kg." }
+      },
+      "coldStowagePerDay": {
+        "value": null, "unit": "USD/day", "currency": "USD", "year": 2021,
+        "gapKind": "unmeasured", "sourceIds": ["nasa-price-table-b", "nasa-price-page"],
+        "why": { "zh": "Table B 的保管費沒有分冷藏；在軌保管註明要個別評估。", "en": "Table B stowage is not split out for cold stowage; on-orbit stowage is marked as needing a unique assessment." },
+        "note": { "zh": "私人太空人任務路線：在軌冷藏。", "en": "Private-mission route: on-orbit cold stowage." }
+      },
+      "dataBaselineGBPerPersonDay": {
+        "value": 12, "unit": "GB/(person·day)", "kind": "official",
+        "sourceIds": ["nasa-price-table-b"],
+        "note": { "zh": "基本資源不另收費，其中資料下傳約每人每天 12 GB（表上寫「~12 GB per person, per day」）。", "en": "Baseline resources carry no charge; the data-downlink allowance is about 12 GB per person per day (table: '~12 GB per person, per day')." }
+      }
+    },
+    "commercial2019": {
+      "upmassPerKg": {
+        "value": 3000, "unit": "USD/kg", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年 6 月第一版的上行每公斤。NASA 當時寫明這些價錢沒有回收全部成本。", "en": "Upmass per kg in the first version, June 2019. NASA stated at the time these prices did not recover its full costs." }
+      },
+      "downmassPerKg": {
+        "value": 6000, "unit": "USD/kg", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年下行每公斤。", "en": "Downmass per kg, 2019." }
+      },
+      "conditionedRoundTripPerKg": {
+        "value": 13500, "unit": "USD/kg", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年溫控來回每公斤；可用量欄寫「Not available at this time」，當時有價但買不到。", "en": "Conditioned round trip per kg, 2019; the availability column says 'Not available at this time', so it was priced but not offered." }
+      },
+      "poweredRoundTripPerKg": {
+        "value": 18000, "unit": "USD/kg", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年供電貨物來回每公斤；同樣「Not available at this time」。", "en": "Powered round trip per kg, 2019; also 'Not available at this time'." }
+      },
+      "crewPerHour": {
+        "value": 17500, "unit": "USD/h", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table", "nasa-price-2019-page"],
+        "note": { "zh": "2019 年太空人時間每小時。", "en": "Crew time per hour, 2019." }
+      }
+    },
+    "pam2019": {
+      "stowagePerCtbeDay": {
+        "value": 105, "unit": "USD/(CTBE·day)", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年只對私人太空人任務開放的保管費。", "en": "Stowage, 2019, offered only for private astronaut missions." }
+      },
+      "powerPerKWh": {
+        "value": 42, "unit": "USD/kWh", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年私人太空人任務的電力。2021 年版只把「來訪載具電力」列為免費基本資源，酬載電力沒有另列價錢。", "en": "Power, 2019, private missions only. The 2021 table lists only visiting-vehicle power as a free baseline resource and gives no separate payload-power price." }
+      },
+      "dataPerGB": {
+        "value": 50, "unit": "USD/GB", "currency": "USD", "year": 2019, "kind": "official",
+        "sourceIds": ["nasa-price-2019-table"],
+        "note": { "zh": "2019 年私人太空人任務的資料下傳。", "en": "Data downlink, 2019, private missions only." }
+      }
+    },
+    "change2019to2021": {
+      "perKg": {
+        "value": 6.67, "unit": "ratio", "kind": "derived",
+        "sourceIds": ["nasa-price-table-a", "nasa-price-2019-table", "nasa-full-value-2021"],
+        "note": { "zh": "20,000÷3,000 ＝ 40,000÷6,000 ＝ 90,000÷13,500 ＝ 120,000÷18,000 ＝ 6.67 倍。兩年的名目美元直接相比，沒有扣通膨。", "en": "20,000/3,000 = 40,000/6,000 = 90,000/13,500 = 120,000/18,000 = 6.67x. Nominal dollars of two different years; inflation not removed." }
+      },
+      "crewPerHour": {
+        "value": 7.43, "unit": "ratio", "kind": "derived",
+        "sourceIds": ["nasa-price-table-a", "nasa-price-2019-table", "nasa-full-value-2021"],
+        "note": { "zh": "130,000÷17,500 ＝ 7.43 倍，名目美元，沒有扣通膨。", "en": "130,000/17,500 = 7.43x, nominal dollars, inflation not removed." }
+      },
+      "pamStowage": {
+        "value": 6.67, "unit": "ratio", "kind": "derived",
+        "sourceIds": ["nasa-price-table-b", "nasa-price-2019-table"],
+        "note": { "zh": "700÷105 ＝ 6.67 倍，名目美元。", "en": "700/105 = 6.67x, nominal dollars." }
+      }
+    }
+  },
+
+  "caps": {
+    "commercialUpmassKgPerYear": {
+      "value": 175, "unit": "kg/yr", "kind": "official", "sourceIds": ["nasa-price-table-a"],
+      "note": { "zh": "所有商業活動加起來一年的上行量。", "en": "Annual upmass for all commercial activities combined." }
+    },
+    "commercialDownmassKgPerYear": {
+      "value": 125, "unit": "kg/yr", "kind": "official", "sourceIds": ["nasa-price-table-a"],
+      "note": { "zh": "所有商業活動加起來一年的下行量。", "en": "Annual downmass for all commercial activities combined." }
+    },
+    "commercialCrewHoursPerYear": {
+      "value": 90, "unit": "h/yr", "kind": "official", "sourceIds": ["nasa-price-table-a", "nasa-release19-044"],
+      "note": { "zh": "所有商業活動加起來一年的太空人時間。", "en": "Annual crew time for all commercial activities combined." }
+    },
+    "companyUpmassKgPerYear": {
+      "value": 50, "unit": "kg/yr", "kind": "official", "sourceIds": ["nasa-price-table-a"],
+      "note": { "zh": "每家公司每年最多，表上寫「50 kg/single CTBE」。", "en": "Maximum per company per year; the table says '50 kg/single CTBE'." }
+    },
+    "companyDownmassKgPerYear": {
+      "value": 35, "unit": "kg/yr", "kind": "official", "sourceIds": ["nasa-price-table-a"],
+      "note": { "zh": "每家公司每年最多下行 35 公斤。", "en": "Maximum downmass per company per year." }
+    },
+    "companyCrewHoursPerYear": {
+      "value": 25, "unit": "h/yr", "kind": "official", "sourceIds": ["nasa-price-table-a"],
+      "note": { "zh": "每家公司每年最多 25 小時太空人時間。", "en": "Maximum crew time per company per year." }
+    },
+    "ctbeMassKg": {
+      "value": 27.2, "unit": "kg", "kind": "official", "sourceIds": ["nasa-price-table-a"],
+      "note": { "zh": "一個標準貨袋（CTBE）的重量上限 60 磅（27.2 公斤），尺寸 48.3 × 41.3 × 22.9 公分。", "en": "Weight limit of one Cargo Transfer Bag Equivalent (CTBE): 60 lb (27.2 kg); 48.3 x 41.3 x 22.9 cm." }
+    },
+    "shareOfNasaAllocation": {
+      "value": 0.05, "unit": "fraction", "kind": "reported", "sourceIds": ["nasa-release19-044"],
+      "note": { "zh": "2019 年新聞稿：商業用途先開放 NASA 每年太空人與貨運配額的 5%，包含 90 小時與 175 公斤。", "en": "2019 release: commercial use initially gets five percent of NASA's annual crew and cargo allocation, including 90 hours and 175 kg." }
+    }
+  },
+
+  "crewTime": {
+    "goalHoursPerWeek": {
+      "value": 35, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-13-019", "oig-ig-24-020"],
+      "note": { "zh": "2009 年訂的目標（IG-13-019 註 24：含國際夥伴的太空人）。2014 年改成美國艙段 3 人時每週 35 小時、4 到 5 人時 68.5 小時（IG-24-020）。", "en": "Goal set by 2009 (IG-13-019 footnote 24: includes partner crew). Updated in 2014 to 35 h with three U.S.-segment crew and 68.5 h with four or five (IG-24-020)." }
+    },
+    "goalHoursPerWeekFourFiveCrew": {
+      "value": 68.5, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "美國艙段 4 到 5 人時的每週目標（2014 年起）。", "en": "Weekly goal with four or five U.S.-segment crew (since 2014)." }
+    },
+    "measuredFeb2013": {
+      "value": 37.5, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-13-019"],
+      "note": { "zh": "2013 年 2 月的每週平均研究時數（IG-13-019 表 1）。", "en": "Average weekly research hours by February 2013 (IG-13-019 Table 1)." }
+    },
+    "sep2011toApr2012PerIg13": {
+      "value": 35.8, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-13-019"],
+      "note": { "zh": "IG-13-019：2011 年 9 月到 2012 年 4 月從 24.1 升到 35.8 小時。同一段時間 IG-24-020 表 1 寫 83.47 小時，兩份報告的口徑不同，報告沒有說明差在哪。", "en": "IG-13-019: rose from 24.1 to 35.8 h between September 2011 and April 2012. IG-24-020 Table 1 gives 83.47 h for nearly the same period; the reports use different bases and neither explains the gap." }
+    },
+    "oct2011toApr2012PerIg24": {
+      "value": 83.47, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "IG-24-020 附錄 B 表 1，第 29/30 次遠征。跟 IG-13-019 的 35.8 小時對不起來。", "en": "IG-24-020 Appendix B Table 1, Expeditions 29/30. Does not reconcile with the 35.8 h in IG-13-019." }
+    },
+    "peakOct2019toApr2020": {
+      "value": 120.02, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "歷來最高，第 61/62 次遠征。", "en": "Highest on record, Expeditions 61/62." }
+    },
+    "exp67": {
+      "value": 93.26, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "第 67 次遠征（2022 年 3 月到 9 月），初步數據。", "en": "Expedition 67 (March to September 2022), preliminary data." }
+    },
+    "exp68": {
+      "value": 81.63, "unit": "h/week", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "第 68 次遠征（2022 年 9 月到 2023 年 3 月），初步數據。", "en": "Expedition 68 (September 2022 to March 2023), preliminary data." }
+    },
+    "researchHoursPerCrewDay": {
+      "value": 2.5, "unit": "h/(person·day)", "kind": "official", "sourceIds": ["oig-ig-18-010"],
+      "note": { "zh": "每天 11 小時工作時間裡，NASA 撥給每位太空人做研究的時數（IG-18-010 第 21 頁）。", "en": "Of the 11 daily work hours, the research allocation per crew member (IG-18-010 p.21)." }
+    },
+    "casisAllocatedHours2013to2017": {
+      "value": 2915, "unit": "h", "kind": "official", "sourceIds": ["oig-ig-18-010"],
+      "note": { "zh": "2013 年 9 月到 2017 年 4 月撥給國家實驗室的太空人研究時數。", "en": "Crew research hours allocated to the National Lab, September 2013 to April 2017." }
+    },
+    "casisUsedHours2013to2017": {
+      "value": 1537, "unit": "h", "kind": "official", "sourceIds": ["oig-ig-18-010"],
+      "note": { "zh": "實際用掉的時數，佔 52.7%。CASIS 把原因歸到 2015 會計年度三次補給失敗。", "en": "Hours actually used, 52.7 percent. CASIS attributed the shortfall to three failed resupply missions in FY 2015." }
+    },
+    "newInvestigationsExp67": {
+      "value": 85, "unit": "investigations", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "第 67 次遠征約半年的新實驗數，所有領域合計，不是只算藥品。", "en": "New investigations in Expedition 67 (about six months), all fields, not only drugs." }
+    },
+    "newInvestigationsExp68": {
+      "value": 123, "unit": "investigations", "kind": "official", "sourceIds": ["oig-ig-24-020"],
+      "note": { "zh": "第 68 次遠征的新實驗數，所有領域合計，初步數據。", "en": "New investigations in Expedition 68, all fields, preliminary data." }
+    }
+  },
+
+  "issnl": {
+    "fy24": {
+      "payloadsDelivered": {
+        "value": 103, "unit": "payloads", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "2024 會計年度國家實驗室送上去的載荷總數，所有領域。", "en": "Total ISS National Lab-sponsored payloads delivered in FY24, all fields." }
+      },
+      "crewHoursUsed": {
+        "value": 791, "unit": "h", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "用掉的太空人時數。", "en": "Crew hours used." }
+      },
+      "crewTimeUse": {
+        "value": 0.64, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "太空人時間實際用量對配額（每三個月一期的配額）。報告說這年只有 4 趟貨運、往年 5 趟，拖累了太空人時間用量。", "en": "Crew time, actual vs. allocation (three-month increment-pair allocation). The report says only four cargo flights this year, versus five before, held crew-time use down." }
+      },
+      "upmassUse": {
+        "value": 0.90, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "上行質量用量對配額。", "en": "Upmass used vs. allocation." }
+      },
+      "coldStowageUse": {
+        "value": 0.77, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "上行時的冷藏空間用量對配額。", "en": "Cold stowage on ascent, used vs. allocation." }
+      },
+      "poweredLockersUse": {
+        "value": 0.49, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "上行時的供電櫃位用量對配額。", "en": "Powered lockers on ascent, used vs. allocation." }
+      },
+      "leftOnGround": {
+        "value": 5, "unit": "payloads", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "準備好了、因資源不足（上行、太空人時間、冷藏等）留在地上的載荷數。", "en": "Payloads ready to fly but left on the ground for lack of resources (upmass, crew time, cold stowage, etc.)." }
+      },
+      "timeToFlightMonths": {
+        "value": 18, "unit": "months", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "報告指標「Time to flight」；表上沒有定義從哪一天算起。", "en": "Report metric 'Time to flight'; the table does not define the start point." }
+      },
+      "cargoFlights": {
+        "value": 4, "unit": "flights", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "這一年飛往站上的貨運班次（往年 5 趟）。", "en": "Cargo flights to the station this year (five in previous years)." }
+      },
+      "ipShareOfFunding": {
+        "value": 0.6, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy24"],
+        "note": { "zh": "國家實驗室的經費約六成付給執行夥伴（原文「nearly 60 percent」，前一年 80%）。這是經費分配，不是客戶付的價錢。", "en": "Share of ISS National Lab funding that went to implementation partner costs ('nearly 60 percent'; 80 percent the year before). A funding split, not a customer price." }
+      }
+    },
+    "fy25": {
+      "payloadsDelivered": {
+        "value": 115, "unit": "payloads", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "2025 會計年度送上去的載荷總數，所有領域。", "en": "Total payloads delivered in FY25, all fields." }
+      },
+      "crewHoursUsed": {
+        "value": 575, "unit": "h", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "比前一年少 27%，報告說是因為停做囓齒類研究、改用自動化與商業設施。", "en": "Down 27 percent from FY24; the report cites the phase-out of rodent research and more automation and commercial facilities." }
+      },
+      "crewTimeUse": {
+        "value": 0.50, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "太空人時間實際用量對配額。", "en": "Crew time, actual vs. allocation." }
+      },
+      "upmassUse": {
+        "value": 1.05, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "上行質量用到配額的 105%。", "en": "Upmass used at 105 percent of allocation." }
+      },
+      "coldStowageUse": {
+        "value": 0.59, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "上行時的冷藏空間用量對配額。", "en": "Cold stowage on ascent, used vs. allocation." }
+      },
+      "poweredLockersUse": {
+        "value": 0.49, "unit": "fraction", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "上行時的供電櫃位用量對配額。", "en": "Powered lockers on ascent, used vs. allocation." }
+      },
+      "leftOnGround": {
+        "value": 51, "unit": "payloads", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "準備好了、因資源不足留在地上的載荷數。報告註明第三季起受預算刪減影響。", "en": "Payloads ready to fly but left on the ground for lack of resources. The report notes budget reductions from Q3 affected the numbers." }
+      },
+      "timeToFlightMonths": {
+        "value": 17, "unit": "months", "kind": "official", "sourceIds": ["issnl-fy25"],
+        "note": { "zh": "報告指標「Time to flight」。", "en": "Report metric 'Time to flight'." }
+      }
+    },
+    "ipFee": {
+      "value": null, "unit": "USD", "currency": "USD", "year": null,
+      "gapKind": "notFound", "sourceIds": ["issnl-fy24", "issnl-fy25", "oig-ig-22-005", "nid-8600-121"],
+      "why": { "zh": "藥廠的研發照 NID 8600.121 走國家實驗室，不走商業價目表；這條路上運輸、整合與太空人時間由 NASA 付。客戶付給執行夥伴的錢，這次查的年報與稽核報告都沒有寫，執行夥伴各自的報價也沒查到。", "en": "Under NID 8600.121, research and development goes through the National Lab allocation, not the commercial price list; on that route NASA pays transport, integration and crew time. What customers pay implementation partners is not in the annual or audit reports checked, and no partner price list was found." },
+      "note": { "zh": "國家實驗室路線：一個實驗付給執行夥伴的費用。", "en": "National Lab route: implementation partner fee for one experiment." }
+    },
+    "stabilityStudiesPerYear": {
+      "value": null, "unit": "studies/yr", "gapKind": "notFound",
+      "sourceIds": ["issnl-fy24", "issnl-fy25", "oig-ig-24-020"],
+      "why": { "zh": "年報按類別數載荷、稽核報告數全部新實驗，都沒有單獨數藥品安定性實驗。", "en": "Annual reports count payloads by category and the audit counts all new investigations; neither breaks out drug-stability studies." },
+      "note": { "zh": "一年實際做的藥品安定性實驗數。", "en": "Drug-stability studies actually run per year." }
+    }
+  },
+
+  "returns": {
+    "cargoDragon2024": {
+      "value": 2, "unit": "flights", "kind": "derived", "sourceIds": ["blog-crs30", "blog-crs31"],
+      "note": { "zh": "2024 年回到地球的貨運龍飛船班次，數 NASA 部落格的濺落文：CRS-30（4 月 30 日）＋ CRS-31（12 月 17 日）＝ 2。", "en": "Cargo Dragon returns in calendar 2024, counted from NASA blog splashdown posts: CRS-30 (Apr 30) + CRS-31 (Dec 17) = 2." }
+    },
+    "cargoDragon2025": {
+      "value": 1, "unit": "flights", "kind": "derived", "sourceIds": ["blog-crs32"],
+      "note": { "zh": "2025 年只有 CRS-32（5 月 25 日）＝ 1。CRS-33 8 月上站、2026 年 2 月才回來。", "en": "Calendar 2025: CRS-32 (May 25) only = 1. CRS-33 arrived in August and did not return until February 2026." }
+    },
+    "cargoDragon2026": {
+      "value": 3, "unit": "flights", "kind": "derived", "sourceIds": ["blog-crs33", "blog-crs34", "blog-crs35"],
+      "note": { "zh": "CRS-33（2 月 27 日）＋ CRS-34（6 月 17 日）＋ CRS-35（11 月 21 日）＝ 3，算到 2026-12-30。日期用部落格發文日。", "en": "CRS-33 (Feb 27) + CRS-34 (Jun 17) + CRS-35 (Nov 21) = 3, counted through 2026-12-30. Dates are blog post dates." }
+    },
+    "returnMassKgCrs32": {
+      "value": 1870, "unit": "kg", "kind": "derived", "sourceIds": ["blog-crs32", "blog-crs30"],
+      "note": { "zh": "CRS-32 帶回 4,122 磅 × 0.4536 ＝ 1,870 公斤，整趟所有單位合計。CRS-30 寫「超過 4,100 磅」。", "en": "CRS-32 returned 4,122 lb x 0.4536 = 1,870 kg, all users combined. CRS-30: 'more than 4,100 pounds'." }
+    },
+    "poweredLockersPerDragon": {
+      "value": 12, "unit": "lockers", "kind": "reported", "sourceIds": ["blog-crs21"],
+      "note": { "zh": "升級版貨運龍飛船的供電櫃位數（第一代 6 個）。", "en": "Powered lockers on the upgraded cargo Dragon (six on the first version)." }
+    },
+    "polarUnitsPerFlightMax": {
+      "value": 7, "unit": "units", "kind": "reported", "sourceIds": ["uab-polar"],
+      "note": { "zh": "Polar 冷凍櫃（一個櫃位大小、最低 -95 °C）單趟上行或回程最多飛過 7 台。", "en": "Polar freezer (single middeck locker, down to -95 C): as many as seven units on one launch or return flight." }
+    },
+    "coldReturnKgPerDragon": {
+      "value": null, "unit": "kg", "gapKind": "notFound",
+      "sourceIds": ["nasa-cold-stowage", "ntrs-20220014272", "uab-polar", "blog-crs21"],
+      "why": { "zh": "冷藏設備說明只寫溫度範圍與櫃位數，沒有一趟能帶回多少公斤或公升的冷藏量；NASA 部落格只寫整趟總重。", "en": "Cold-stowage documents give temperature ranges and locker counts, not kg or liters of cold return per flight; NASA blogs give only total return mass." },
+      "note": { "zh": "一趟貨運龍飛船能冷藏帶回的量。", "en": "Cold return capacity of one cargo Dragon." }
+    },
+    "crewVehicleScienceReturnKg": {
+      "value": null, "unit": "kg", "gapKind": "notFound", "sourceIds": [],
+      "why": { "zh": "載人飛船也會回地球，但這次沒查到它能帶回多少科學樣品的公開數字。", "en": "Crew vehicles also return to Earth, but no published figure for their science return mass was found." },
+      "note": { "zh": "載人飛船一趟能帶回的科學樣品量。", "en": "Science return mass per crew-vehicle flight." }
+    }
+  },
+
+  "ich": {
+    "year1LongTermPulls": {
+      "value": 4, "unit": "pulls", "kind": "derived", "sourceIds": ["ich-q1-2026"],
+      "note": { "zh": "ICH Q1 第 6 節：有效期一年以上時，長期條件第一年每 3 個月驗一次 → 第 3、6、9、12 個月共 4 次（第 0 次之外）。", "en": "ICH Q1 Section 6: with a shelf life of at least 12 months, long-term testing every 3 months in year one -> months 3, 6, 9, 12 = 4 pulls besides time zero." }
+    },
+    "acceleratedMinPoints": {
+      "value": 3, "unit": "time points", "kind": "official", "sourceIds": ["ich-q1-2026"],
+      "note": { "zh": "加速條件至少 3 個時間點，含開始與結束（例如 0、3、6 個月）。", "en": "Accelerated studies: at least 3 time points including initial and final (e.g. 0, 3, 6 months)." }
+    },
+    "submissionLongTermMonths": {
+      "value": 12, "unit": "months", "kind": "official", "sourceIds": ["ich-q1-2026"],
+      "note": { "zh": "新合成藥送件時要 12 個月長期數據（第 3.2.1 節）。", "en": "New synthetic entities: 12 months of long-term data at submission (Section 3.2.1)." }
+    },
+    "submissionAcceleratedMonths": {
+      "value": 6, "unit": "months", "kind": "official", "sourceIds": ["ich-q1-2026"],
+      "note": { "zh": "同時要 6 個月加速數據。", "en": "Plus 6 months of accelerated data." }
+    },
+    "primaryBatches": {
+      "value": 3, "unit": "batches", "kind": "official", "sourceIds": ["ich-q1-2026"],
+      "note": { "zh": "3 個主要批次。", "en": "From 3 primary batches." }
+    }
+  },
+
+  "studies": {
+    "du2011": {
+      "formulations": {
+        "value": 35, "unit": "formulations", "kind": "measured", "sourceIds": ["du2011", "ntrs-20080014099"],
+        "note": { "zh": "摘要寫 35 種劑型；2008 年 NTRS 摘要寫 31 種藥。", "en": "The abstract says 35 formulations; the 2008 NTRS abstract says 31 medications." }
+      },
+      "kits": {
+        "value": 4, "unit": "kits", "kind": "measured", "sourceIds": ["du2011"],
+        "note": { "zh": "4 套相同藥盒上太空，地面另有 4 套對照放在 JSC 溫濕度控制箱。", "en": "Four identical kits flown; four matched kits kept as ground controls in JSC temperature- and humidity-controlled chambers." }
+      },
+      "returnDays": {
+        "value": [13, 353, 596, 880], "unit": "day", "kind": "measured", "sourceIds": ["du2011"],
+        "note": { "zh": "4 次取回的天數：太空梭上的一套 13 天就回來，站上三套在 353、596、880 天。", "en": "Days at each of the four returns: the shuttle kit at 13 days, the three station kits at 353, 596 and 880 days." }
+      },
+      "plannedIntervalMonths": {
+        "value": 6, "unit": "months", "kind": "official", "sourceIds": ["ntrs-20080014099"],
+        "note": { "zh": "原本計畫每 6 個月搭指定的太空梭帶回一套。實際間隔是 353、243、284 天。", "en": "Planned: one kit back every six months on a designated shuttle flight. Actual intervals: 353, 243 and 284 days." }
+      },
+      "massKg": {
+        "value": null, "unit": "kg", "gapKind": "notFound", "sourceIds": ["du2011", "ntrs-20080014099"],
+        "why": { "zh": "論文與摘要都沒寫藥盒重量。", "en": "Neither the paper nor the abstract gives kit mass." },
+        "note": { "zh": "一套藥盒的重量。", "en": "Mass of one kit." }
+      },
+      "crewHours": {
+        "value": null, "unit": "h", "gapKind": "notFound", "sourceIds": ["du2011", "ntrs-20080014099"],
+        "why": { "zh": "論文與摘要都沒寫用了多少太空人時間。", "en": "Neither the paper nor the abstract gives crew time used." },
+        "note": { "zh": "整個實驗用的太空人時數。", "en": "Crew hours for the whole study." }
+      },
+      "costUSD": {
+        "value": null, "unit": "USD", "currency": "USD", "year": null, "gapKind": "notFound",
+        "sourceIds": ["du2011", "ntrs-20080014099"],
+        "why": { "zh": "沒有公開費用。", "en": "No published cost." },
+        "note": { "zh": "這個實驗的花費。", "en": "Cost of this study." }
+      }
+    },
+    "wotring2015": {
+      "medications": {
+        "value": 9, "unit": "medications", "kind": "measured", "sourceIds": ["wotring2015"],
+        "note": { "zh": "9 種藥，取自站上沒用完的醫療用品。", "en": "Nine medications taken from unused station medical supplies." }
+      },
+      "daysOnOrbit": {
+        "value": 550, "unit": "day", "kind": "measured", "sourceIds": ["wotring2015"],
+        "note": { "zh": "在站上放了 550 天，搭龍飛船回來。", "en": "Stored 550 days on the station; returned on a Dragon." }
+      },
+      "timePoints": {
+        "value": 1, "unit": "time points", "kind": "measured", "sourceIds": ["wotring2015"],
+        "note": { "zh": "每種藥只有一個時間點，也沒有地面對照。", "en": "One time point per medication, and no ground controls." }
+      },
+      "costUSD": {
+        "value": null, "unit": "USD", "currency": "USD", "year": null, "gapKind": "notFound",
+        "sourceIds": ["wotring2015"],
+        "why": { "zh": "沒有公開費用。", "en": "No published cost." },
+        "note": { "zh": "這個實驗的花費。", "en": "Cost of this study." }
+      }
+    },
+    "reichert2019": {
+      "daysInMerlin": {
+        "value": 18, "unit": "day", "kind": "measured", "sourceIds": ["reichert2019"],
+        "note": { "zh": "默克的抗體結晶實驗在站上 MERLIN 培養箱放 18 天。這是結晶，不是安定性試驗。", "en": "Merck antibody crystallization: 18 days in the MERLIN incubator on station. Crystallization, not a stability test." }
+      },
+      "launchToReturnDays": {
+        "value": 28, "unit": "day", "kind": "derived", "sourceIds": ["reichert2019"],
+        "note": { "zh": "2017-02-19 上去、2017-03-19 回來 ＝ 28 天，同一艘 SpaceX-10。", "en": "Launched 2017-02-19, returned 2017-03-19 = 28 days, same SpaceX-10 vehicle." }
+      },
+      "costUSD": {
+        "value": null, "unit": "USD", "currency": "USD", "year": null, "gapKind": "notFound",
+        "sourceIds": ["reichert2019"],
+        "why": { "zh": "沒有公開費用。", "en": "No published cost." },
+        "note": { "zh": "這個實驗的花費。", "en": "Cost of this study." }
+      }
+    },
+    "pilbox": {
+      "experimentsPerUnit": {
+        "value": 10, "unit": "experiments", "kind": "reported", "sourceIds": ["issnl-pilbox-2023"],
+        "note": { "zh": "Redwire PIL-BOX 一次可放 10 個實驗（新聞稿）。國家實驗室 2025 年報提到必治妥用它研究小分子藥物的安定性。", "en": "Redwire PIL-BOX supports 10 experiments at a time (press release). The FY25 National Lab report mentions Bristol Myers Squibb using it to study small-molecule drug stability." }
+      },
+      "costUSD": {
+        "value": null, "unit": "USD", "currency": "USD", "year": null, "gapKind": "notFound",
+        "sourceIds": ["issnl-pilbox-2023", "issnl-fy25"],
+        "why": { "zh": "沒有公開費用。", "en": "No published cost." },
+        "note": { "zh": "一個 PIL-BOX 實驗的花費。", "en": "Cost of one PIL-BOX experiment." }
+      }
+    }
+  },
+
+  "ground": {
+    "ichStudyCostUSD": {
+      "value": null, "unit": "USD", "currency": "USD", "year": null, "gapKind": "notFound", "sourceIds": [],
+      "why": { "zh": "沒找到寫明一套 ICH 安定性試驗花多少錢的公開來源。找到的唯一數字是另一種試驗（USP <797> 調劑）的業界估計，不拿來頂替。", "en": "No public source states the cost of an ICH stability program. The only figure found was an industry estimate for a different study type (USP <797> compounding), not used." },
+      "note": { "zh": "地面一套 ICH 安定性試驗的花費。", "en": "Cost of one ICH stability program on the ground." }
+    }
+  }
+}

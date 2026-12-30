@@ -68,6 +68,8 @@ function stabilityErrors(st, add) {
 // ── 反應速率常數：查實測，查不到就類推 ──
 const SOURCE = 'Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8';
 const OWN_DATA = '使用者自己填的安定性數據（不是文獻值）';
+// 自己配的藥水，哪一軸都不能說「沒人量過」：太空裡量過的藥有幾十種，這一份有沒有在裡面沒把握，一律算我沒查到
+const NOT_FOUND = { gapKind: 'notFound', why: bi('自己配的配方：這一軸沒查到這個配方的數字；有沒有人量過沒把握，一律算我沒查到。', 'A formulation entered by hand: no number was found for this axis, and whether anyone has measured it is not certain, so it counts as not found.') };
 
 // 使用者填不出安定性數據時，不留空，退到同類的文獻先驗（data/prior.json）。
 // 退到先驗不等於編造：先驗本身有一手出處，而且這條路一律標成「理」、拿不到「文」。
@@ -228,7 +230,7 @@ export function buildMix(mix, lib, template, opts = {}) {
   const json = {
     id: `mix-${slug(mix.name)}`, name: bi(mix.name, mix.name), limitPct: mix.limitPct,
     generatedBy: bi('使用者自己配的配方，由 src/mix.js 組出來', 'A formulation entered by hand, assembled by src/mix.js'),
-    grades: structuredClone(template.grades), axes: structuredClone(template.axes),
+    grades: structuredClone(template.grades), axes: template.axes.map(a => ({ ...structuredClone(a), gap: NOT_FOUND })),
     parts,
     // residues 只有拆解蛋白質時才用得上。這裡的有效成分不一定是蛋白質，所以只放它自己一列，整分子的速率常數寫在 proteinKOH.measured
     residues: [{ name: bi(mix.active.name, mix.active.name), abbr: bi('—', '—'), count: 1, positions: [],

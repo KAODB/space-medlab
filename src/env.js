@@ -35,30 +35,36 @@ const NUMBERS = {
   spaceWeather: ['protons', 'kp', 'scaleR', 'scaleS', 'scaleG', 's1Threshold'],
 };
 
-export function loadEnv(json) {
-  need(json && typeof json === 'object', '資料不是物件');
-  const e = structuredClone(json);
-  need(isText(e.fetchedAt) && Number.isFinite(utcMs(e.fetchedAt)), 'fetchedAt 不是時間');
-  need(Array.isArray(e.sources) && e.sources.length > 0, 'sources 是空的');
+/** 有出處的資料檔共用的檢查：抓取時間、sources（文獻要有原文與位置）、每一個帶 kind 的數值（種類、單位、出處、中英文說明）。
+ *  loadEnv 與 plan.js 的 loadTrip（data/trip.json）都照這一套；ok 換掉的話，錯誤訊息改由呼叫端加開頭 */
+export function checkCited(e, ok = need) {
+  ok(isText(e.fetchedAt) && Number.isFinite(utcMs(e.fetchedAt)), 'fetchedAt 不是時間');
+  ok(Array.isArray(e.sources) && e.sources.length > 0, 'sources 是空的');
   const ids = new Set();
   for (const s of e.sources) {
-    need(isText(s.id) && !ids.has(s.id), `sources 的代號空白或重複：${s.id}`); ids.add(s.id);
-    need(isText(s.org) && isText(s.title) && /^https?:\/\//.test(s.url) && isText(s.license) && Number.isFinite(utcMs(s.fetchedAt ?? '')), `sources 的 ${s.id} 缺機構、標題、網址、授權或抓取時間`);
-    need(s.type !== 'literature' || (isText(s.quote) && isText(s.quoteLocation)), `sources 的 ${s.id} 是文獻，缺原文或位置`);
+    ok(isText(s.id) && !ids.has(s.id), `sources 的代號空白或重複：${s.id}`); ids.add(s.id);
+    ok(isText(s.org) && isText(s.title) && /^https?:\/\//.test(s.url) && isText(s.license) && Number.isFinite(utcMs(s.fetchedAt ?? '')), `sources 的 ${s.id} 缺機構、標題、網址、授權或抓取時間`);
+    ok(s.type !== 'literature' || (isText(s.quote) && isText(s.quoteLocation)), `sources 的 ${s.id} 是文獻，缺原文或位置`);
   }
   // 走過每一個帶 kind 的物件
   (function walk(o, path) {
     if (!o || typeof o !== 'object') return;
     if ('kind' in o || ('value' in o && 'unit' in o)) {
-      need(KINDS.includes(o.kind), `${path} 的 kind 不對：${o.kind}`);
-      need('value' in o && typeof o.unit === 'string', `${path} 缺 value 或 unit`);
-      need(Array.isArray(o.sourceIds) && o.sourceIds.every(i => ids.has(i)), `${path} 的 sourceIds 對不到 sources`);
-      need(o.sourceIds.length > 0 || o.kind === 'assumed' || o.value === null, `${path} 沒有出處`);
-      need(isText(o.note?.zh) && isText(o.note?.en), `${path} 缺中文或英文說明`);
+      ok(KINDS.includes(o.kind), `${path} 的 kind 不對：${o.kind}`);
+      ok('value' in o && typeof o.unit === 'string', `${path} 缺 value 或 unit`);
+      ok(Array.isArray(o.sourceIds) && o.sourceIds.every(i => ids.has(i)), `${path} 的 sourceIds 對不到 sources`);
+      ok(o.sourceIds.length > 0 || o.kind === 'assumed' || o.value === null, `${path} 沒有出處`);
+      ok(isText(o.note?.zh) && isText(o.note?.en), `${path} 缺中文或英文說明`);
       return;
     }
     for (const [k, v] of Object.entries(o)) walk(v, path ? `${path}.${k}` : k);
   })({ ...e, sources: null }, '');
+}
+
+export function loadEnv(json) {
+  need(json && typeof json === 'object', '資料不是物件');
+  const e = structuredClone(json);
+  checkCited(e);
   for (const [group, keys] of Object.entries(NUMBERS)) for (const k of keys) need(Number.isFinite(e[group]?.[k]?.value), `${group}.${k} 不是數字`);
   need(Number.isFinite(utcMs(e.orbit.epoch?.value ?? '')) && Number.isFinite(utcMs(e.orbit.fetchedAt ?? '')), 'orbit.epoch 或 orbit.fetchedAt 不是時間');
   const { meanMotion: n, eccentricity: ec, inclination: inc } = e.orbit;

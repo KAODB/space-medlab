@@ -31,7 +31,7 @@ const PLACES = ALTS.slice(0, 3); // 篩選表的三個地方：艙內、冷藏�
 const BLANK_MIX = () => ({ name: '', active: null, others: [], limitPct: 95, stability: null, seeking: null, msg: null, picks: null, priorClass: '' }); // 使用者正在配的那一份
 const S = { step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
 let findMod = null; const getFind = async () => (findMod ??= await import('./find.js'));
-let product, env, finishes, raw, tiers, stage = null, vec = null, chart = null, world = null, T = UI.zh;
+let product, env, finishes, raw, tiers, stage = null, board = null, vec = null, chart = null, world = null, T = UI.zh;
 
 // ── 字與數字的寫法 ──
 const L = x => (x && typeof x === 'object' ? x[S.lang] ?? x.zh : S.lang === 'en' ? EN[x] ?? x : ZH[x] ?? x); // 資料裡的中英對照；只有中文的句子查 text.js
@@ -47,13 +47,20 @@ const utc = (s, sec) => `${new Date(s * 1000).toISOString().slice(0, sec ? 19 : 
 const unit = u => String(u ?? '').replace(/\^2/g, '²').replace('mGy/day', T.mGyDay);
 const ago = s => T.wx.ago(dur(Math.max(60, s))), href = u => (/^https:\/\//.test(u) ? esc(u) : '#'), wall = t => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 const flare = v => { const e = Math.min(4, Math.max(0, Math.floor(Math.log10(v)) + 8)); return `${'ABCMX'[e]}${(v / 10 ** (e - 8)).toFixed(1)}`; }; // NOAA 的閃焰等級：A 從 10⁻⁸ W/m² 起，每級十倍
+// 沒有數字的地方分兩種，資料檔裡每一個空都寫了是哪一種（gap.gapKind）：unmeasured＝公開資料確定沒有人量過（附出處）、notFound＝我沒查到。
+// 記號與顏色見 index.html 的 .gap，不用白、粉、紅：那是虛實光譜的顏色
+const GAP_KINDS = ['unmeasured', 'notFound'];
+const gapTag = (k, cls = '') => `<span class="gap ${k}${cls}">${esc(T.gapName[k])}</span>`;
+const gapKey = () => `<p class="why">${GAP_KINDS.map(k => `${gapTag(k)}${esc(T.colon + T.gapKey[k])}`).join(esc(T.semi))}</p>`; // 一行圖例
+const leftGap = f => (f.loss.heatPct === null ? f.axes.temperature : f.axes.radiation).gap.gapKind; // 剩餘含量算不出來：跟著算不出來的那一軸（先看溫度）
+const axesGap = (f, ids) => ids.filter(a => f.axes[a].grade !== '—').map(a => `${axisShort(a)}${T.paren(T.gapName[f.axes[a].gap.gapKind])}`).join(T.sep); // 「微重力（◆ 沒人量過）、光（◇ 我沒查到）」；不適用的軸不算空
 const latlon = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
 
 // ── 成分與設計 ──
 const part = id => product.parts.find(p => p.id === id), short = id => L(SHORT[id]), tierOf = id => tiers.indexOf(part(id).layer.zh);
 const axisShort = id => AXS[S.lang][product.axes.findIndex(a => a.id === id)];
 const canon = p => ({ ...p, startUnixS: S.t0, ...(p.where === 'outside' ? {} : { finish: 'white', insulationMm: 0 }) }); // 開始時間都用同一個；艙內與冷藏用不到外表材質與隔熱
-const keyOf = p => { const c = canon(p); return [c.parts.join(','), c.where, c.container, c.finish, c.insulationMm, c.days, c.sealed, c.startUnixS].join('|'); };
+const keyOf = p => { const c = canon(p); const r = c.returnTrip; return [c.parts.join(','), c.where, c.container, c.finish, c.insulationMm, c.days, c.sealed, c.startUnixS, r ? `${r.mode}:${r.flightHours ?? ''}:${r.deliveryHours ?? ''}` : ''].join('|'); }; // 回程也算進去：不同的運法結果不同，不能當成同一個
 const baseDiffers = () => !!S.base && keyOf({ ...S.base.plan, days: S.plan.days }) !== keyOf(S.plan); // 基準是一種設計（放哪裡、外表、隔熱、成分），天數跟著現在的設計：同樣的天數才比得起來，圖上的基準線也才畫得到最後一天
 const startS = () => S.t0;
 const srcLink = label => { const s = product.sources.find(x => x.text === label); return s ? `<a href="${href(s.url)}" target="_blank" rel="noopener">${esc(L(label))}</a>` : esc(L(label)); };
@@ -279,9 +286,11 @@ function tickWx() { // 跟著時間走的部分：資料多舊、圖上的游標
 // 換上比較新的環境資料：地圖、天氣、畫面馬上換；太空站的軌道根數變了才需要重算
 function adoptEnv(next) {
   const orbit = next.orbit.epoch.value !== env.orbit.epoch.value;
-  env = next; raw = { ...raw, env: JSON.parse(JSON.stringify(next)) }; ahead = { from: 0, until: 0 }; stage?.setEnv(env); world?.setEnv(env); steady(() => { renderWx(); moved(true); if (!orbit && S.result) renderEnv(); });
+  env = next; raw = { ...raw, env: JSON.parse(JSON.stringify(next)) }; board?.reset(raw); ahead = { from: 0, until: 0 }; stage?.setEnv(env); world?.setEnv(env); steady(() => { renderWx(); moved(true); if (!orbit && S.result) renderEnv(); });
   if (!orbit) return null;
-  cache.clear(); queue.length = 0; worker?.postMessage({ init: raw }); if (S.base) S.base.result = null; return recompute();
+  cache.clear(); queue.length = 0;
+  if (worker) { worker.postMessage({ init: raw }); for (const [id, p] of others) worker.postMessage({ addProduct: { id, json: p.json } }); } // init 會把候選配方清掉：一起重送，不然之後算出來的其實是原廠的
+  if (S.base) S.base.result = null; return recompute();
 }
 const msgText = () => (S.msg ? { wait: () => T.refreshing, ok: n => T.refreshOk(n), some: (n, m) => T.refreshSome(n, m), no: () => T.refreshNo, same: () => T.refreshSame }[S.msg[0]](...S.msg.slice(1)) : ''); // 存的是代號，換語言時跟著換
 let pulling = false;
@@ -303,10 +312,12 @@ async function fromDb() { // 線上版連不到外面：改讀這一頁自己的
 
 // ── 左邊：畫面 ──
 let whereTok = 0;
+let whereGo = null; // 正在切去哪裡（還沒到）。拿它比，不然遮罩那 260 毫秒之間再點一次會被當成「已經在那裡了」
 async function showWhere() {
-  if (!stage) return; const want = S.plan.where === 'outside' ? 'outside' : 'cabin'; if (stage.mode === want) return;
-  const my = ++whereTok, veil = $('veil'); veil.classList.add('on'); await new Promise(r => setTimeout(r, CALM ? 0 : 260));
-  try { await stage.show(want, S.plan.finish); } finally { if (my === whereTok) veil.classList.remove('on'); }
+  if (!stage) return; const want = S.plan.where === 'outside' ? 'outside' : 'inside'; if ((whereGo ?? stage.mode) === want) return;
+  const my = ++whereTok; whereGo = want; const veil = $('veil'); veil.classList.add('on'); await new Promise(r => setTimeout(r, CALM ? 0 : 260));
+  if (my !== whereTok) return; // 這段期間又換了一次：那一次會接手（遮罩留著給它）
+  try { await stage.show(want, S.plan.finish); } finally { if (my === whereTok) { whereGo = null; veil.classList.remove('on'); } }
 }
 const vialTags = () => S.cands.map((c, i) => ({ text: (c.label.en || `CANDIDATE ${i + 1}`).toUpperCase(), sub: c.spec.unitsPerMl === null ? `${sig(c.spec.mgPerMl, 3)} mg/mL` : `${sig(c.spec.unitsPerMl, 3)} U/mL` })); // 瓶子上的標籤：候選配方的名字與濃度（實物標籤是英文的）
 function tipVial(i, x, y) {
@@ -314,15 +325,27 @@ function tipVial(i, x, y) {
   const b = $('stage').getBoundingClientRect(); el.innerHTML = `<b>${esc(L(c.label))}</b><br>${esc(i === S.pick ? T.candNow : T.clickCand)}`;
   el.hidden = false; el.style.left = `${Math.max(4, Math.min(x - b.left + 14, b.width - el.offsetWidth - 4))}px`; el.style.top = `${Math.min(y - b.top + 16, b.height - el.offsetHeight - 4)}px`;
 }
+const PLACE_DATA = ['iss', 'modules', 'field', 'budget', 'trip', 'ops']; // 實驗室看板要的資料
+const getJson = async n => { const res = await fetch(new URL(`../data/${n}.json`, import.meta.url)); if (!res.ok) throw new Error(`${n}.json ${res.status}`); return res.json(); };
 async function bootStage() {
-  const box = $('busy'); box.hidden = false; box.textContent = T.loadingCabin;
+  const box = $('busy'); box.hidden = false; box.textContent = T.loadingStation;
   try {
-    const { createStage } = await import('./stage.js');
-    stage = await createStage($('gl'), { env, onHover: tipVial, onState: s => { box.hidden = !s.loading; box.textContent = T.loading; },
-      onPick: i => { if (i !== S.pick) useCand(i); } });
+    const [{ createStage }, modules] = await Promise.all([import('./stage.js'), getJson('modules')]);
+    stage = await createStage($('gl'), { env, modules, onHover: tipVial, onState: s => { box.hidden = !s.loading; box.textContent = T.loading; },
+      onPick: i => { if (i !== S.pick) useCand(i); }, onInsidePick: h => board?.pick(h), onInsideHover: (h, x, y) => board?.hover(h, x, y) });
     box.hidden = true; stage.setSamples(vialTags()); reframe(); moved(true); await showWhere(); moved(true);
+    bootBoard(modules).catch(err => console.error('實驗室的看板開不起來', err));
     if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => stage.preload().catch(() => {}), 1200); // 桌機：先在背景把艙外載好
   } catch (err) { console.error(err); box.hidden = false; box.textContent = T.noGl; }
+}
+
+// 實驗室的看板：太空站裡點到的地方都可以放實驗，很多個一起算（board.js）
+async function bootBoard(modules) {
+  const [{ createBoard }, { loadField }, { loadTrip }, iss, fj, budget, tripJson, opsJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('iss'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops')]);
+  raw = { ...raw, trip: tripJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
+  worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ops: opsJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap, seen, verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
+    setWhere: w => { if ((w === 'outside') !== (S.plan.where === 'outside')) setPlan({ where: w }); } } });
+  if (new URLSearchParams(location.search).has('debug')) window.__lab = { stage, board }; // 測試用：網址加 ?debug 才掛出來
 }
 
 // 艙外的樣品座要讓開疊在畫面上的面板（左上角的時間與位置、右上角的地圖與天氣），落在剩下那一塊的中央
@@ -367,13 +390,13 @@ function chartOf(tab) { // 某一個分頁的圖要畫什麼、圖例寫什麼�
           series: [...(fb && bIce === Infinity ? [{ color: COL.base, xs: fb.t, ys: fb.left, width: 1.6 }] : []), { color: COL.cur, xs: fr.t, ys: fr.left }], refs: [{ y: product.limitPct, color: COL.crit }],
           tip: x => { const v = interp(fr.t, fr.left, x), w = fb && x <= b.plan.days ? interp(fb.t, fb.left, x) : null; return `${who(r, T.cur, v === null ? null : `${v.toFixed(2)}%`)}${who(b, T.base, x >= bIce ? T.frozen : w === null ? null : `${w.toFixed(2)}%`)}${esc(T.dayN(+x.toFixed(1)))}`; } };
       }
-    }
+    } else note = `${esc(T.cLeft + T.colon)}${gapTag(leftGap(r.final))}`;
   } else {
     const fr = fine(r), fb = b ? fine(b) : null, ser = { radiation: 'rad', temperature: 'heat' }, lines = [['radiation', COL.rad], ['temperature', COL.heat]].filter(([a]) => fr[ser[a]].some(v => v !== null));
     if (lines.length) {
       const top = Math.max(...lines.flatMap(([a]) => [...fr[ser[a]], ...(fb ? fb[ser[a]] : [])]).filter(v => v !== null)) > 1 ? 10 : 1, ice = r.events.filter(e => e.type === 'freeze').map(e => e.tDays);
       for (const [a, c] of lines) key(c, axisShort(a)); key(COL.crit, T.fullLine, 'dash'); if (b) keys.push(`<span class="key">${esc(T.dashBase)}</span>`); if (ice.length) key('', `${T.frozen}`, 'tick');
-      if (r.final.unknownAxes.length) keys.push(`<span class="key">${esc(T.unknownAx(r.final.unknownAxes.map(axisShort).join(T.sep)))}</span>`);
+      const gaps = axesGap(r.final, r.final.unknownAxes); if (gaps) keys.push(`<span class="key">${esc(T.unknownAx(gaps))}</span>`);
       cfg = { x: xDays, y: { min: 1e-6, max: top, log: true, title: T.pctAllow, ticks: [1e-6, 1e-4, 1e-2, 1, ...(top > 1 ? [10] : [])].map(v => ({ v, label: `${sig(v * 100, 1)}%` })) }, marks: ice, onPick: x => scrub(x * DAY),
         series: lines.flatMap(([a, c]) => [...(fb && fb[ser[a]].some(v => v !== null) ? [{ color: c, xs: fb.t, ys: fb[ser[a]], width: 1.4, dash: '4 3' }] : []), { color: c, xs: fr.t, ys: fr[ser[a]], label: axisShort(a) }]),
         refs: [{ y: 1, color: COL.crit }],
@@ -435,7 +458,7 @@ function setPulls(text) {
 function renderVerdictLine() { // 現在這一格（選中的配方 × 地方）的一句話結論
   const r = S.result, f = r.final, left = f.remainingPct;
   const say = iced(r) ? T.screenIce(dur(iceAt(r) * DAY))
-    : left === null ? T.screenNone(haveOf(f) || T.noNum)
+    : left === null ? T.screenNone(haveOf(f), T.gapName[leftGap(f)])
     : T.screenLeft(r.plan.days, left.toFixed(2), verdictText(f));
   $('verdictLine').textContent = T.pScreen(say);
 }
@@ -443,12 +466,13 @@ function renderVerdictLine() { // 現在這一格（選中的配方 × 地方）
 // 取樣日那幾天的預測值：從引擎算好的 241 點內插，不另外再算一次
 function renderPullTable() {
   const r = S.result, list = pullList().filter(d => d <= r.plan.days), rad = r.axes.radiation.used, live = r.remainingPct[0] !== null; // live：這一欄的剩餘含量算不算得出來（算不出來時引擎整欄都是 null，第 0 天也不能寫死 100%，不然整欄對不起來）
-  const doseEnd = rad[rad.length - 1], dose = d => { const u = grid(r.t, rad, d); return u === null || doseEnd === null || doseEnd === 0 ? null : r.final.doseGy * u / doseEnd; }; // 流失與劑量成正比（assay.js 的 radPct），所以用比例換算
-  const cell = v => (v === null ? '<td class="num">—</td>' : `<td class="num">${esc(v)}</td>`);
+  const doseEnd = rad[rad.length - 1], dose = d => (doseEnd ? r.final.doseGy * grid(r.t, rad, d) / doseEnd : 0); // 流失與劑量成正比（assay.js 的 radPct），所以用比例換算；總劑量是 0 就每天都是 0
+  const hasDose = doseEnd > 0 || r.final.doseGy === 0; // ponytail: 這張表的劑量是從輻射那一軸換算的；選的成分算不出輻射（或流失是 0、換算不了）時整欄不畫，劑量本身照樣有
+  const td = h => `<td class="num">${h}</td>`;
   $('pullTable').innerHTML = `<table><caption class="why" style="caption-side:bottom;text-align:left;padding-top:4px">${esc(T.pullsLine(list.join(T.sep), list.length))}</caption>
-    <thead><tr><th>${esc(T.cPullDay)}</th><th>${esc(T.cPullDate)}</th><th class="num">${esc(T.cPullLeft)}</th><th class="num">${esc(T.cPullDose)}</th></tr></thead><tbody>${list.map(d => {
-    const left = d === 0 ? (live ? 100 : null) : grid(r.t, r.remainingPct, d), g = d === 0 ? 0 : dose(d);
-    return `<tr><td>${esc(T.dayN(d))}</td><td class="num">${esc(dateOf(startS(), d))}</td>${cell(left === null ? null : `${left.toFixed(2)}%`)}${cell(g === null ? null : `${fix(g * 1000, 1)} ${esc(T.mGy)}`)}</tr>`;
+    <thead><tr><th>${esc(T.cPullDay)}</th><th>${esc(T.cPullDate)}</th><th class="num">${esc(T.cPullLeft)}</th>${hasDose ? `<th class="num">${esc(T.cPullDose)}</th>` : ''}</tr></thead><tbody>${list.map(d => {
+    const left = d === 0 ? (live ? 100 : null) : grid(r.t, r.remainingPct, d);
+    return `<tr><td>${esc(T.dayN(d))}</td><td class="num">${esc(dateOf(startS(), d))}</td>${td(left === null ? gapTag(leftGap(r.final)) : esc(`${left.toFixed(2)}%`))}${hasDose ? td(esc(`${fix(dose(d) * 1000, 1)} ${T.mGy}`)) : ''}</tr>`;
   }).join('')}</tbody></table>`;
 }
 
@@ -478,7 +502,7 @@ function useCand(i, recalc = true) { // 換配方：主執行緒與背景執行�
   steady(() => { $('sub').textContent = T.sub(L(product.name)); renderPartsBoxes(); syncForm(); renderCands(); renderLimitNote(); renderMixForm(); renderAkin(); renderSpectrum(); }); // 抬頭、下限與成分數都是跟著配方的，換配方就要重畫
 }
 function renderCands() {
-  stage?.setSamples(vialTags());
+  stage?.setSamples(vialTags()); board?.draw(true);
   $('cands').innerHTML = S.cands.map((c, i) => {
     const s = c.spec, ex = Object.entries(s.excipients), from = c.cand.dataSource;
     const chips = c.cand.provenance
@@ -491,7 +515,7 @@ function renderCands() {
 }
 // ── 自由配方：任何藥 ──
 // 使用者填藥名 → PubChem 查結構與描述符 → mix.js 組成產品。查不到實測速率常數的成分，koh.js 會向最像的化合物類推。
-const kohChip = prov => { const k = prov.map(x => x.kind); return `${T.cData}${T.colon}${T.mixKoh[k.includes('readAcross') ? 'readAcross' : k.every(x => x === 'measured') ? 'measured' : 'none']}`; };
+const kohChip = prov => { const k = prov.map(x => x.kind); return `${T.cData}${T.colon}${k.includes('readAcross') ? T.mixKoh.readAcross : k.every(x => x === 'measured') ? T.mixKoh.measured : T.gapName.notFound}`; };
 
 function makeMixCand(mix) {
   const built = buildMix(mix, S.koh, raw.product, { priors: S.priors });
@@ -512,7 +536,7 @@ function renderMixForm() {
   const m = S.mix, keep = Object.fromEntries(MIX_FIELDS.map(id => [id, $(`m-${id}`)?.value]));
   const keepSeek = keep.seek ?? '', keepOther = keep.oseek ?? '';
   const inp = (id, label, type, val = '') => `<div><label for="m-${id}">${esc(label)}</label><input id="m-${id}" type="${type}" value="${esc(String(val ?? ''))}"${type === 'number' ? ' step="any" inputmode="decimal"' : ''}></div>`;
-  const got = a => `<div class="got"><b>${esc(a.matchedName ?? a.name)}</b> · ${esc(a.formula ?? '—')} · ${esc(sig(a.mw, 5))} g/mol${a.cid ? ` · ${esc(T.mixCid(a.cid))}` : ''}${a.matchedName && a.matchedName !== a.name ? `<br><span class="why">${esc(T.mixSwapped(a.name, a.matchedName))}</span>` : ''}${a.d ? '' : `<br><span class="why">${esc(T.mixNoDesc((a.missing ?? []).join(T.sep) || '—'))}</span>`}</div>`;
+  const got = a => `<div class="got"><b>${esc(a.matchedName ?? a.name)}</b> · ${esc(a.formula ?? '—')} · ${esc(sig(a.mw, 5))} g/mol${a.cid ? ` · ${esc(T.mixCid(a.cid))}` : ''}${a.matchedName && a.matchedName !== a.name ? `<br><span class="why">${esc(T.mixSwapped(a.name, a.matchedName))}</span>` : ''}${a.d ? '' : `<br><span class="why">${esc(T.mixNoDesc((a.missing ?? []).join(T.sep) || '—', T.gapName.notFound))}</span>`}</div>`;
   const picks = w => (S.mix.picks?.which === w && S.mix.picks.list.length
     ? `<div class="got"><span class="why">${esc(T.mixPickOne)}</span><div class="row2" style="margin-top:5px;gap:4px">${S.mix.picks.list.map(n => `<button class="btn" type="button" data-pick="${esc(n)}" data-which="${w}">${esc(n)}</button>`).join('')}</div></div>`
     : '');
@@ -522,7 +546,7 @@ function renderMixForm() {
     ${m.active ? got(m.active) : ''}${picks('active')}
     ${m.active ? `<div class="pair">${inp('conc', T.mixConc, 'number', m.active.mgPerMl ?? '')}${inp('limitPct', T.fLimit, 'number', m.limitPct)}</div>` : ''}
     <h4>${esc(T.mixOthers)}</h4><p class="why" style="margin:0">${esc(T.mixOthersN)}</p>
-    <ul class="ings">${m.others.length ? m.others.map((o, i) => `<li><div><b>${esc(o.name)}</b> · ${esc(sig(o.mgPerMl, 3))} ${esc(T.mixConc.replace(/（.*|\(.*/, '').trim())}<div class="why">${esc(T.mixRole[o.role])}${o.d ? '' : ` · ${esc(T.mixKoh.none)}`}</div></div><button type="button" class="btn" data-drop="${i}">${esc(T.mixDrop)}</button></li>`).join('') : `<li><span class="why">${esc(T.mixEmpty)}</span></li>`}</ul>
+    <ul class="ings">${m.others.length ? m.others.map((o, i) => `<li><div><b>${esc(o.name)}</b> · ${esc(sig(o.mgPerMl, 3))} ${esc(T.mixConc.replace(/（.*|\(.*/, '').trim())}<div class="why">${esc(T.mixRole[o.role])}${o.d ? '' : ` · ${esc(T.gapName.notFound)}`}</div></div><button type="button" class="btn" data-drop="${i}">${esc(T.mixDrop)}</button></li>`).join('') : `<li><span class="why">${esc(T.mixEmpty)}</span></li>`}</ul>
     <div class="seek"><input id="m-oseek" type="text" placeholder="${esc(T.mixFind)}" value="${esc(keepOther)}" autocomplete="off"><button type="button" class="btn" id="mixSeekO">${esc(T.mixGo)}</button></div>
     <div class="pair">${inp('oconc', T.mixConc, 'number')}<div><label for="m-orole">${esc(T.mixOthers)}</label><select id="m-orole">${Object.entries(T.mixRole).filter(([k]) => k !== 'active').map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div></div>
     <button type="button" class="btn" id="mixAddOther"${m.pending ? '' : ' disabled'}>${esc(T.mixAddOther)}</button>
@@ -533,7 +557,7 @@ function renderMixForm() {
     ${inp('name', T.fName, 'text', m.name)}
     <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button type="button" class="btn solid" id="mixMake">${esc(T.mixMake)}</button><span id="mixErr" class="why" role="status">${esc(m.msg ? L(m.msg) : '')}</span></div>
     <p class="why" style="margin:7px 0 4px">${esc(T.mixClassLead)}</p>
-    <select id="m-priorClass"><option value="">${esc(T.mixClassNone)}</option>${(S.priors?.classes ?? []).map(c => `<option value="${esc(c.id)}"${m.priorClass === c.id ? ' selected' : ''}>${esc(L(c.name))}${c.refRatePerMonth?.value === null ? T.mixClassNoRate : ''}</option>`).join('')}</select>
+    <select id="m-priorClass"><option value="">${esc(T.mixClassNone(T.gapName.notFound))}</option>${(S.priors?.classes ?? []).map(c => `<option value="${esc(c.id)}"${m.priorClass === c.id ? ' selected' : ''}>${esc(L(c.name))}${c.refRatePerMonth?.value === null ? esc(T.mixClassNoRate(T.gapName[c.refRatePerMonth.gapKind])) : ''}</option>`).join('')}</select>
     <p class="why" style="margin:0">${esc(T.mixHowGood)}</p>`;
   for (const id of MIX_FIELDS) { const el = $(`m-${id}`); if (el && keep[id] !== undefined && keep[id] !== '') el.value = keep[id]; }
 }
@@ -603,7 +627,7 @@ function renderSpectrum() {
   const m = lambdaOfResult({ limitingAxis: run?.limitingAxis ?? null, provenance: prov, built: c });
   const sp = spectrum(m.lambda);
   box.innerHTML = sp.pct === null
-    ? `<p class="says why">${esc(T.specNone)}</p>`
+    ? `<p class="says why">${gapTag('notFound')} ${esc(T.specNone)}</p>`
     : `<div class="bar"><span class="pin" style="left:calc(${sp.pct}% - 1px)"></span></div>
        <div class="ends"><span>${esc(T.specPred)}</span><span>${esc(T.specReal)}</span></div>
        <p class="says why">${esc(T.specSays(sp.pct, m.from === 'worst' ? null : axisShort(m.from)))}</p>
@@ -617,14 +641,14 @@ function renderAkin() {
   blk.hidden = false;
   const ex = explainMix(prov);
   const chk = c => T.aChk[c] ?? c;
-  $('akin').innerHTML = `<p class="note" style="margin:0">${esc(L(ex.headline))}${T.gap}${esc(L(ex.confidence.text))}</p>` + ex.items.map((it, i) => `
-    <div class="ing" style="box-shadow:inset 5px 0 0 ${spectrum(lambdaOfIngredient(prov[i]).lambda).css}"><span class="frac">${esc(spectrum(lambdaOfIngredient(prov[i]).lambda).pct === null ? '—' : T.specFrac(spectrum(lambdaOfIngredient(prov[i]).lambda).pct))}</span><h3>${esc(it.name)}</h3><span class="kind ${it.grade === '文' ? 'm' : it.grade === '空' ? 'n' : ''}">${esc(L(it.roleName))}</span>
+  $('akin').innerHTML = `<p class="note" style="margin:0">${esc(L(ex.headline))}${T.gap}${esc(L(ex.confidence.text))}</p>` + ex.items.map((it, i) => { const sp = spectrum(lambdaOfIngredient(prov[i]).lambda); return `
+    <div class="ing" style="box-shadow:inset 5px 0 0 ${sp.css}"><span class="frac">${sp.pct === null ? gapTag('notFound') : esc(T.specFrac(sp.pct))}</span><h3>${esc(it.name)}</h3><span class="kind ${it.grade === '文' ? 'm' : it.grade === '空' ? 'n' : ''}">${esc(L(it.roleName))}</span>
       <p>${esc(L(it.headline))}</p>
       <div class="val">${esc(L(it.value.text))}</div>
       ${it.borrowed.length ? `<p class="why" style="margin:7px 0 2px"><b>${esc(T.aLent)}</b></p><ol class="lent">${it.borrowed.map(b => `<li><b>${esc(b.name)}</b><span class="near">${esc(L(b.likeness))}</span><span class="num">${esc(sig(b.k, 2))}</span>${T.gap}${esc(chk(b.chk))}</li>`).join('')}</ol>` : ''}
       ${it.spread ? `<p class="why" style="margin-top:4px">${esc(L(it.spread.text))}</p>` : ''}
       ${it.caveats.map(c => `<p class="cav">${esc(L(c))}</p>`).join('')}
-    </div>`).join('');
+    </div>`; }).join('');
 }
 
 const NEW_FIELDS = [['name', 'fName', 'text'], ['unitsPerMl', 'fUnits', 'number'], ...EXCIPIENT_IDS.map(id => [`ex-${id}`, null, 'number']), ['limitPct', 'fLimit', 'number'],
@@ -662,18 +686,19 @@ function screenCells() {
 function renderScreen() {
   if (!S.cands.length) return;
   const now = keyOf(canon({ ...S.plan, parts: S.cands[S.pick]?.cand.parts ?? S.plan.parts }));
-  const n = { ok: 0, out: 0, no: 0 }; let all = 0; // 三類分開數：算不出來的不能混進「沒撐過」（九格裡有幾格是候選配方缺安定性數據，根本沒有數字）
+  const n = { ok: 0, out: 0, no: 0 }; let all = 0, gap = false; // 三類分開數：算不出來的不能混進「沒撐過」（九格裡有幾格是候選配方缺安定性數據，根本沒有數字）
   const cell = (i, j, plan) => {
     const x = S.screen.get(cellKey(i, j)), here = i === S.pick && keyOf(plan) === now;
     if (!x) return `<td class="cell num"><span class="why" style="padding:7px 9px;display:block">${esc(T.calc)}</span></td>`;
     all++; const left = x.final.remainingPct, ice = iced(x); // 結冰是環境的事，沒有安定性數據照樣看得出來
     n[ice || seen(x.final) === 'out' ? 'out' : left === null || seen(x.final) !== 'within' ? 'no' : 'ok']++; // 跟這一格顯示的一致：結冰或判定超出＝超出；沒有剩餘含量、或核心軸缺數字（partial）＝算不出來
-    const body = ice ? `<span class="ice">${esc(T.frozen)}</span>` : left === null ? `<span class="why">${esc(T.cellNo)}</span>` : `${glued(mark(x.final), `${left.toFixed(2)}%`)}`;
+    gap ||= !ice && left === null;
+    const body = ice ? `<span class="ice">${esc(T.frozen)}</span>` : left === null ? gapTag(leftGap(x.final)) : `${glued(mark(x.final), `${left.toFixed(2)}%`)}`;
     return `<td class="cell num${here ? ' now' : ''}"><button type="button" data-cell="${cellKey(i, j)}"${here ? ` aria-current="true" title="${esc(T.screenNowCell)}"` : ''}>${body}</button></td>`;
   };
   const cells = screenCells(), body = S.cands.map((c, i) => `<tr><td>${esc(L(c.label))}<div class="why">${esc(T.cData)}${T.colon}${esc(T.candFrom[c.cand.dataSource])}</div></td>${
     PLACES.map((pl, j) => cell(i, j, cells.find(q => q.i === i && q.j === j).plan)).join('')}</tr>`).join('');
-  $('screen').innerHTML = `<table><thead><tr><th>${esc(T.cCand)}</th>${PLACES.map(pl => `<th class="num">${esc(planName(canon({ ...S.plan, ...pl })))}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  $('screen').innerHTML = `<table><thead><tr><th>${esc(T.cCand)}</th>${PLACES.map(pl => `<th class="num">${esc(planName(canon({ ...S.plan, ...pl })))}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>${gap ? gapKey() : ''}`;
   const sum = [n.ok && T.screenOk(n.ok), n.out && T.screenOut(n.out), n.no && T.screenNo(n.no)].filter(Boolean).join(T.sep); // 0 格的那一類不寫出來
   $('pScreen').textContent = `${all ? `${T.screenSum(all, sum)}${T.period}` : ''}${T.screenPick}`;
 }
@@ -696,14 +721,14 @@ function drillBody() {
   const go = (to, label) => `<button type="button" class="go" data-lv="${to}" aria-label="${esc(label)}">${esc(T.dDeeper)} ›</button>`;
   if (lv === 0) {
     const rows = [], none = d.top.axes.filter(a => a.kind === 'none');
-    const order = { number: 0, zero: 1, na: 2 }; // 用掉最多的排前面，算出來沒事的、不適用的往後；沒有數字的收在最後一列
+    const order = { number: 0, zero: 1, na: 2 }; // 用掉最多的排前面，算出來沒事的、不適用的往後；沒有數字的排在最後，一軸一列、寫是哪一種空
     for (const a of [...d.top.axes].filter(x => x.kind !== 'none').sort((x, y) => order[x.kind] - order[y.kind] || (y.usedFrac ?? 0) - (x.usedFrac ?? 0))) {
       const name = axisShort(a.id), num = a.lostPct === null ? '' : `<span class="num">${esc(fix(a.lostPct, a.lostPct < 0.1 ? 3 : 2))}</span> ${esc(T.dPts(''))}`;
       const used = a.usedFrac === null ? '' : `<em>${esc(T.dUsed(pct(a.usedFrac)))}</em>`;
       const body = a.kind === 'zero' ? `<span>${esc(T.dNo)}</span>` : a.kind === 'na' ? `<em>${esc(L(a.text))}</em>` : `<span>${num}${num && used ? '<br>' : ''}${used}</span>`;
       rows.push(`<div class="r${a.kind === 'na' ? ' off' : ''}"><b>${esc(name)}</b>${body}<span>${a.canDrill ? go(1, name) : ''}</span></div>`);
     }
-    if (none.length) rows.push(`<div class="r off"><b>${esc(none.map(a => axisShort(a.id)).join(T.sep))}</b><span>${esc(T.dOther)}</span><span></span></div>`);
+    for (const a of none) rows.push(`<div class="r"><b>${esc(axisShort(a.id))}</b><span>${gapTag(r.final.axes[a.id].gap.gapKind)}</span><span></span></div>`);
     $('drill').innerHTML = `<h3 class="sub" style="margin-top:0">${esc(d.top.remainingPct === null ? (S.cands[S.pick]?.cand?.dataSource === 'none' ? T.dLostCand(d.top.days) : T.dLostNone(d.top.days)) : T.dLost(d.top.days, fix(d.top.lostPct, 2)))}</h3>
       <div class="rows" style="margin-top:8px">${rows.join('')}</div><p class="why">${esc(T.dAllowNote(d.top.allowancePct, d.top.limitPct))}</p>`;
   } else if (lv === 1) {
@@ -718,9 +743,9 @@ function drillBody() {
       }).join('')}</div>`;
   } else {
     const top = d.residues.slice(0, 5), total = d.residueTop.share;
-    const bar = s => (s === null ? `<span class="meter none" role="img" aria-label="${esc(T.noNum)}"></span>` : `<span class="meter" role="img" aria-label="${esc(pct(s))}"><i style="width:${(s * 100).toFixed(1)}%"></i></span>`); // 沒有數字的佔比不能畫成 0 長的長條，也不能讓螢幕報讀念成 0%：換成跟六個軸那張表一樣的斜線底
+    const bar = s => (s === null ? `<span class="meter none" role="img" aria-label="${esc(T.gapName.notFound)}"></span>` : `<span class="meter" role="img" aria-label="${esc(pct(s))}"><i style="width:${(s * 100).toFixed(1)}%"></i></span>`); // 沒有數字的佔比不能畫成 0 長的長條，也不能讓螢幕報讀念成 0%：換成跟六個軸那張表一樣的斜線底
     $('drill').innerHTML = `<h3 class="sub" style="margin-top:0">${esc(T.dResH)}</h3>
-      <div class="rows" style="margin-top:8px">${top.map(x => `<div class="r"><b>${esc(L(x.name))}</b>${bar(x.share)}<span class="num">${esc(x.share === null ? T.noNum : pct(x.share))}</span></div>`).join('')}</div>
+      <div class="rows" style="margin-top:8px">${top.map(x => `<div class="r"><b>${esc(L(x.name))}</b>${bar(x.share)}${x.share === null ? gapTag('notFound') : `<span class="num">${esc(pct(x.share))}</span>`}</div>`).join('')}</div>
       <p class="why">${esc(total === null ? '' : T.dResLine(d.residueTop.count, pct(total)))} ${esc(T.dResNote)}</p>`;
   }
 }
@@ -732,17 +757,17 @@ const haveOf = f => product.axes.map(a => a.id).filter(a => f.axes[a].used !== n
 function renderSummary() {
   const r = S.result, f = r.final, left = f.remainingPct, b = baseDiffers() ? S.base.result : null, notes = [], ice = iced(r);
   // 最先出事的是結冰：結冰就是主結論。化學流失的百分比還照液態在算，退到下面當參考
-  $('big').innerHTML = ice ? `<span class="word">${esc(T.frozen)}</span>` : left === null ? '—' : `${left.toFixed(2)}<small>%</small>`;
+  $('big').innerHTML = ice ? `<span class="word">${esc(T.frozen)}</span>` : left === null ? gapTag(leftGap(f), ' word') : `${left.toFixed(2)}<small>%</small>`;
   $('sumlab').textContent = ice ? T.freezeIn(dur(iceAt(r) * DAY)) : T.sumlab(r.plan.days, product.limitPct);
   $('verdict').innerHTML = mark(f, true);
-  if (ice) notes.push(left === null ? noLeftWhy() : T.iceNote(r.plan.days, left.toFixed(2))); // 結冰又算不出剩餘含量（缺安定性數據）：那一句也要寫，不然取樣表整欄的「—」沒有交代
+  if (ice) notes.push(left === null ? noLeftWhy() : T.iceNote(r.plan.days, left.toFixed(2))); // 結冰又算不出剩餘含量（缺安定性數據）：那一句也要寫，不然取樣表整欄的「我沒查到」沒有交代
   else {
     if (left === null) notes.push(noLeftWhy());
     if (r.daysToLimit !== null) notes.push(T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY))));
     else if (S.long && S.long !== r) notes.push(S.long.daysToLimit !== null ? T.keepGoing(Math.round(S.long.daysToLimit), axisShort(S.long.limitingAxis)) : seen(f) === 'partial' ? T.keepGoing3Only(haveOf(f)) : T.keepGoing3);
   }
   if (!ice && b && left !== null && b.final.remainingPct !== null && Math.abs(left - b.final.remainingPct) >= .005) notes.push(T.vsBase(left > b.final.remainingPct ? T.more : T.less, Math.abs(left - b.final.remainingPct).toFixed(2)));
-  if (f.unknownAxes.length) notes.push(T.unknownAx(f.unknownAxes.map(axisShort).join(T.sep)));
+  const gaps = axesGap(f, f.unknownAxes); if (gaps) notes.push(T.unknownAx(gaps));
   $('sumnote').textContent = notes.join(T.gap);
 }
 const gradeOf = (r, id) => { const a = r.final.axes[id]; return id === 'freezing' && a.grade !== '—' && a.used !== null && r.thermal.model !== 'ambient' ? '算' : a.grade; }; // 艙外會不會結冰是熱模型算的；「不能結冰」這條界線才是文獻寫的
@@ -758,15 +783,17 @@ function renderAxes() {
   const rows = product.axes.map(ax => {
     const a = r.final.axes[ax.id], na = a.grade === '—', bu = b?.final.axes[ax.id].used ?? null, slope = r.slopes[ax.id].perDay;
     const g = gradeOf(r, ax.id);
-    const val = na ? L(product.grades['—'].name) : a.used === null ? T.noNum : ax.id === 'freezing' ? (a.used ? T.frozen : T.notFrozen) : `${pct(a.used)}${a.used >= 1 ? ` ${T.over}` : ''}`;
+    const val = a.used === null && !na ? gapTag(a.gap.gapKind) : esc(na ? L(product.grades['—'].name) : ax.id === 'freezing' ? (a.used ? T.frozen : T.notFrozen) : `${pct(a.used)}${a.used >= 1 ? ` ${T.over}` : ''}`);
     const tick = bu === null || na ? '' : `<b style="left:calc(${Math.min(100, bu * 100).toFixed(2)}% - 1px)" title="${esc(T.base)}"></b>`;
     const meter = a.used === null || na ? '<div class="meter none"></div>' : `<div class="meter${a.used >= 1 ? ' full' : ''}">${a.used > 0 ? `<i style="width:${Math.min(100, a.used * 100).toFixed(2)}%"></i>` : ''}${tick}</div>`;
-    const why = `${esc(L(a.why))}${a.sources.length ? `<br>${esc(T.src)}${a.sources.map(srcLink).join(esc(T.sep))}` : ''}`;
+    const cite = list => (list?.length ? `<br>${esc(T.src)}${list.map(srcLink).join(esc(T.sep))}` : '');
+    const said = g === '空' ? '' : `${esc(L(a.why))}${cite(a.sources)}`; // 「空」那幾格的原文就是「沒查到」，會跟「沒人量過」打架：沒有數字的列改由 gap 說是哪一種空、附出處
+    const why = a.used === null && !na ? `${esc(L(a.gap.why))}${cite(a.gap.sources)}${said && `<br>${said}`}` : said;
     const body = a.used === null ? `<details><summary>${esc(T.whyNone)}</summary><div class="why">${why}</div></details>` : `<div class="why">${why}</div>`;
     const per = slope === null || na || ax.id === 'freezing' ? '' : `${slope < 0 ? '−' : '+'}${sig(Math.abs(slope) * 100, 2)}%`;
-    return `<tr class="top"><td><b>${esc(L(ax.name))}</b></td><td class="num">${esc(val)}${meter}</td><td class="num">${esc(per)}</td><td><span class="g ${GRADE[g].cls}" title="${esc(L(product.grades[g].text))}">${esc(L(product.grades[g].name))}</span></td></tr><tr class="sub"><td colspan="4">${body}</td></tr>`;
+    return `<tr class="top"><td><b>${esc(L(ax.name))}</b></td><td class="num">${val}${meter}</td><td class="num">${esc(per)}</td><td>${g === '空' ? '' : `<span class="g ${GRADE[g].cls}" title="${esc(L(product.grades[g].text))}">${esc(L(product.grades[g].name))}</span>`}</td></tr><tr class="sub"><td colspan="4">${body}</td></tr>`;
   });
-  $('axes').innerHTML = `<table><thead><tr><th>${esc(T.cAxis)}</th><th class="num">${esc(T.cUsed)}</th><th class="num">${esc(T.cDay)}</th><th>${esc(T.cGrade)}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${b ? `<p class="why">${esc(T.baseTick)}</p>` : ''}`;
+  $('axes').innerHTML = `<table><thead><tr><th>${esc(T.cAxis)}</th><th class="num">${esc(T.cUsed)}</th><th class="num">${esc(T.cDay)}</th><th>${esc(T.cGrade)}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${r.final.unknownAxes.length ? gapKey() : ''}${b ? `<p class="why">${esc(T.baseTick)}</p>` : ''}`;
 }
 let vecPid = null; // 界線面是拿哪一個候選的 product 算的
 function ensureVector() { // 換了候選配方，安定性常數與下限都跟著換，界線面要用新的 product 重算；沒有自己的安定性數據就整張不畫——那張圖的高度就是等效溫度，畫出來等於拿原廠的數據講這個配方
@@ -800,8 +827,8 @@ function renderVector() {
   vec.set({ designs, others, aria: T.vAria(`${T.cur}${T.colon}${ends(r)}`, b ? `${T.base}${T.colon}${ends(b)}` : ''),
     labels: { time: T.vx, dose: T.vy, temp: T.vz, ice: T.vIce(fix(FREEZE, 2)), move: T.vMove, wallTip: (c, gy, m) => esc(T.vWall(fix(c, 1), sig(gy, 2), +m.toFixed(1), product.limitPct)) } });
   vec.cursor(S.cursor / DAY / dpm);
-  const none = r.final.unknownAxes.filter(a => a !== 'radiation' && a !== 'temperature' && a !== 'freezing').map(axisShort), line = t => `<span class="key" style="flex-basis:100%">${esc(t)}</span>`;
-  $('vecKey').innerHTML = `<span class="key"><i style="--c:${COL.cur}"></i>${esc(T.cur)}</span>${b ? `<span class="key"><i style="--c:${COL.base}"></i>${esc(T.base)}</span>` : ''}${designs[0].ext ? `<span class="key"><i style="--c:${COL.cur};border-top-style:dashed"></i>${esc(T.vExt)}</span>` : ''}${others.length ? `<span class="key">○ ${esc(T.others)}</span>` : ''}<span class="key">✕ ${esc(T.used1)}</span>${r.thermal.maxC - r.thermal.minC > 1 ? `<span class="key">${esc(T.range)}</span>` : ''}<span class="key"><i class="box" style="--c:#8f959b"></i>${esc(T.vLimit(product.limitPct))}</span><span class="key"><i class="box" style="--c:${COL.ice}"></i>${esc(T.vIcePlane(fix(FREEZE, 2)))}</span><button type="button" class="btn" id="vecReset">${esc(T.reset)}</button>${line(T.vNote(sig((100 - product.limitPct) / radLossPct(product, 1), 2)))}${r.plan.parts.includes('solution') ? '' : line(T.vWallWhole)}${none.length ? line(T.notOnPlot(none.join(T.sep))) : ''}`;
+  const none = axesGap(r.final, r.final.unknownAxes.filter(a => !CORE.includes(a))), line = t => `<span class="key" style="flex-basis:100%">${esc(t)}</span>`;
+  $('vecKey').innerHTML = `<span class="key"><i style="--c:${COL.cur}"></i>${esc(T.cur)}</span>${b ? `<span class="key"><i style="--c:${COL.base}"></i>${esc(T.base)}</span>` : ''}${designs[0].ext ? `<span class="key"><i style="--c:${COL.cur};border-top-style:dashed"></i>${esc(T.vExt)}</span>` : ''}${others.length ? `<span class="key">○ ${esc(T.others)}</span>` : ''}<span class="key">✕ ${esc(T.used1)}</span>${r.thermal.maxC - r.thermal.minC > 1 ? `<span class="key">${esc(T.range)}</span>` : ''}<span class="key"><i class="box" style="--c:#8f959b"></i>${esc(T.vLimit(product.limitPct))}</span><span class="key"><i class="box" style="--c:${COL.ice}"></i>${esc(T.vIcePlane(fix(FREEZE, 2)))}</span><button type="button" class="btn" id="vecReset">${esc(T.reset)}</button>${line(T.vNote(sig((100 - product.limitPct) / radLossPct(product, 1), 2)))}${r.plan.parts.includes('solution') ? '' : line(T.vWallWhole)}${none ? line(T.notOnPlot(none)) : ''}`;
 }
 const glued = (icon, text) => { const i = text.search(/[ ,，]/); return `<span style="white-space:nowrap">${icon} ${esc(i < 0 ? text : text.slice(0, i))}</span>${i < 0 ? '' : esc(text.slice(i))}`; }; // 記號跟後面第一個詞綁在一起：欄位窄的時候記號不會自己掉在一行（記號是獨立的小方塊，不換行空格綁不住它）
 function renderAlts() {
@@ -810,7 +837,7 @@ function renderAlts() {
     const left = x.final.remainingPct, v = seen(x.final), ice = iced(x), iceD = ice ? iceAt(x) : Infinity, lim = x.daysToLimit ?? Infinity, when = Math.min(lim, iceD); // 結冰可能早於算得出來的那幾軸（lim），也可能是唯一看得出來的一件事
     const first = when < Infinity ? `${axisShort(iceD < lim ? 'freezing' : x.limitingAxis)}${T.comma}${T.after(dur(when * DAY))}` : v === 'within' ? T.never : v === 'partial' ? T.onlyNum(haveOf(x.final)) : T.verdict[x.final.verdict]; // 沒有數字的軸不能當成沒事
     const range = `${fix(x.thermal.minC, 0)}${T.to}${fix(x.thermal.maxC, 0)}\u00a0°C`; // 欄位夠寬就自己一欄，不夠寬就寫在放法底下（index.html 的 .wo、.wn）
-    return `${tr}<td>${esc(name)}<div class="wn">${range}</div></td><td class="num">${ice ? esc(T.frozen) : left === null ? '—' : `${left.toFixed(2)}%`}</td><td class="num wo">${range}</td><td>${glued(mark(x.final), first)}</td><td>${me ? `<span class="kind m">${esc(T.nowUsing)}</span>` : `<button type="button" class="btn" data-apply="${i}">${esc(T.apply)}</button>`}</td></tr>`;
+    return `${tr}<td>${esc(name)}<div class="wn">${range}</div></td><td class="num">${ice ? esc(T.frozen) : left === null ? gapTag(leftGap(x.final)) : `${left.toFixed(2)}%`}</td><td class="num wo">${range}</td><td>${glued(mark(x.final), first)}</td><td>${me ? `<span class="kind m">${esc(T.nowUsing)}</span>` : `<button type="button" class="btn" data-apply="${i}">${esc(T.apply)}</button>`}</td></tr>`;
   });
   $('alts').innerHTML = `<table><thead><tr><th>${esc(T.cDesign)}<div class="wn">${esc(T.cTemp)}</div></th><th class="num">${esc(T.cLeft)}</th><th class="num wo">${esc(T.cTemp)}</th><th>${esc(T.cFirst)}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
@@ -874,16 +901,20 @@ function reportText() {
   line(T.where, planName(r.plan)); line(T.days, r.plan.days); line(T.sealed, r.plan.sealed ? T.sealedYes : T.sealedNo); line(T.start, utc(r.plan.startUnixS));
   const froze = iced(r); o.push('', `[${T.rResult}]`); // 最先出事的是結冰：跟畫面上的摘要一樣先寫結冰，化學流失的百分比退到後面當參考
   if (froze) { o.push(`  ${T.frozen}${T.colon}${T.freezeIn(dur(iceAt(r) * DAY))}`); if (f.remainingPct !== null) o.push(`  ${T.iceNote(r.plan.days, f.remainingPct.toFixed(2))}`); }
-  else line(T.sumlab(r.plan.days, product.limitPct), f.remainingPct === null ? noLeftWhy() : `${f.remainingPct.toFixed(2)}%`);
+  else line(T.sumlab(r.plan.days, product.limitPct), f.remainingPct === null ? `${T.gapName[leftGap(f)]}${T.paren(noLeftWhy())}` : `${f.remainingPct.toFixed(2)}%`);
   line(T.rVerdict, verdictText(f)); if (!froze && r.daysToLimit !== null) o.push(`  ${T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY)))}`);
   line(T.eDoseTotal, `${sig(f.doseGy, 3)} Gy`); if (r.plan.where === 'outside') line(T.eThermal, `${fix(r.thermal.minC, 1)}${T.to}${fix(r.thermal.maxC, 1)} °C`);
   o.push('', `[${T.rAxes}]`);
-  for (const ax of product.axes) { const a = f.axes[ax.id], v = a.grade === '—' ? L(product.grades['—'].name) : a.used === null ? T.noNum : ax.id === 'freezing' ? (a.used ? T.frozen : T.notFrozen) : pct(a.used); o.push(`  ${L(ax.name)}${T.colon}${v}${T.paren(L(product.grades[gradeOf(r, ax.id)].name))}`, `      ${L(a.why)}`); }
-  if (b) { o.push('', `[${T.rBase}]`); line(T.base, `${planName(b.plan)}${T.comma}${b.plan.days} ${T.dayU}${T.comma}${partsName(b.plan.parts)}`); line(T.cLeft, `${b.final.remainingPct === null ? '—' : `${b.final.remainingPct.toFixed(2)}%`} → ${iced ? T.frozen : f.remainingPct === null ? '—' : `${f.remainingPct.toFixed(2)}%`}`); }
+  for (const ax of product.axes) { // 沒有數字的軸寫是哪一種空與理由；「空」那一格的原文就是「沒查到」，不再並列
+    const a = f.axes[ax.id], g = gradeOf(r, ax.id), none = a.used === null && a.grade !== '—', v = a.grade === '—' ? L(product.grades['—'].name) : none ? T.gapName[a.gap.gapKind] : ax.id === 'freezing' ? (a.used ? T.frozen : T.notFrozen) : pct(a.used);
+    o.push(`  ${L(ax.name)}${T.colon}${v}${g === '空' ? '' : T.paren(L(product.grades[g].name))}`, ...(none ? [`      ${L(a.gap.why)}`] : []), ...(g === '空' ? [] : [`      ${L(a.why)}`]));
+  }
+  if (axesGap(f, f.unknownAxes)) o.push(`  ${GAP_KINDS.map(k => `${T.gapName[k]}${T.colon}${T.gapKey[k]}`).join(T.semi)}`);
+  if (b) { o.push('', `[${T.rBase}]`); line(T.base, `${planName(b.plan)}${T.comma}${b.plan.days} ${T.dayU}${T.comma}${partsName(b.plan.parts)}`); line(T.cLeft, `${b.final.remainingPct === null ? T.gapName[leftGap(b.final)] : `${b.final.remainingPct.toFixed(2)}%`} → ${froze ? T.frozen : f.remainingPct === null ? T.gapName[leftGap(f)] : `${f.remainingPct.toFixed(2)}%`}`); }
   o.push('', `[${T.rEnv}]`); for (const [k, q] of [[T.eDose, E.doseRatePerDay], [T.eTemp, E.tempC], [T.ePress, E.pressurePa], [T.eG, E.g], [T.eUv, E.uvWm2]]) line(k, `${qv(q)}${T.paren(T.kind[q.kind])}`);
   o.push(`  ${T.snap(utc(utcMs(env.fetchedAt) / 1000))}`);
   const sh = f.radicals; if (sh.complete && sh.shares.length > 1) { o.push('', `[${T.rMix}]`); for (const s of sh.shares) line(s.solute === product.model.protein ? T.insulin : short(s.id), pct(s.share)); }
-  o.push('', `[${T.rSrc}]`, ...[...new Set(product.axes.flatMap(ax => f.axes[ax.id].sources))].map(s => `  - ${L(s)}`), `  - ${T.credits}`, '', `[${T.rAssume}]`, ...assumptions(r).map(a => `  - ${a}`));
+  o.push('', `[${T.rSrc}]`, ...[...new Set(product.axes.flatMap(ax => [...f.axes[ax.id].sources, ...(f.axes[ax.id].gap?.sources ?? [])]))].map(s => `  - ${L(s)}`), `  - ${T.credits}`, '', `[${T.rAssume}]`, ...assumptions(r).map(a => `  - ${a}`));
   return o.join('\n');
 }
 function renderReport() { $('reportText').textContent = reportText(); $('copied').textContent = ''; }
@@ -950,7 +981,7 @@ function wire() {
   // 視窗矮的時候圖表在畫面外：左欄底下貼一條「圖表在下面」，圖露出一半以上就收起來
   $('more').addEventListener('click', () => { $('time').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('tabs').querySelector('[aria-selected="true"]')?.focus({ preventScroll: true }); });
   if ('IntersectionObserver' in window) { const seen = new Map(), io = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.intersectionRatio); $('more').hidden = S.step !== 3 || Math.max(...seen.values()) >= .5; }, { root: $('view'), threshold: [0, .25, .5, .75, 1] }); io.observe($('chart')); io.observe($('wx')); } // 太空天氣那一頁的圖在 #wx，其他分頁在 #chart，沒顯示的那一個算 0
-  $('lang').addEventListener('click', () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lab-lang', S.lang); } catch { /* 存不了就算了 */ } steady(() => { renderStatic(); renderWx(); if (S.result) { renderResults(); renderAlts(); tele = ''; moved(true); } }); });
+  $('lang').addEventListener('click', () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lab-lang', S.lang); } catch { /* 存不了就算了 */ } steady(() => { renderStatic(); renderWx(); board?.draw(true); if (S.result) { renderResults(); renderAlts(); tele = ''; moved(true); } }); });
   $('tabs').addEventListener('click', e => { const k = e.target.dataset.tab; if (!k) return; S.tab = k; for (const el of $('tabs').children) el.setAttribute('aria-selected', el.dataset.tab === k); e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); renderChart(); });
   $('play').addEventListener('click', () => setPlaying(!S.playing)); $('now').addEventListener('click', goNow);
   $('mapBtn').addEventListener('click', () => { const big = $('side').classList.toggle('big'); $('mapBtn').setAttribute('aria-expanded', big); $('mapKey').hidden = !big; }); $('speed').addEventListener('change', e => { S.speed = +e.target.value; });

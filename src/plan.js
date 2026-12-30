@@ -1,8 +1,8 @@
-// 測試計畫模組：一份設計（放哪裡、外表材質、隔熱、放多久）→ 每一軸隨時間用掉多少。純計算，不碰畫面；資料由呼叫端傳進來。
+// 測試計畫模組：一份設計（放哪裡、外表材質、隔熱、放多久，艙內與冷藏可以給升降溫程序，最後可以接一段回程）→ 每一軸隨時間用掉多少。純計算，不碰畫面；資料由呼叫端傳進來。
 // 做法：第一天（最長十天）照實一步一步算溫度。之後每隔幾天取一天（日照變得快的那幾天、最高最低點、整圈日照開始與結束的那一刻再多取），算出「那一圈的日照一直照下去」會穩定在幾度；
 // 兩個取樣日之間內插，再補上「溫度慢半拍」（一階延遲，慢多久是拿同一個熱模型量的，結冰與融化另外量）。跟整段都照實算的對照：見 test/plan.test.mjs 與 介面約定.md。
 import { kAt, startRun } from './assay.js';
-import { orbitAt, sample, sunAt, lighting, utcMs } from './env.js';
+import { orbitAt, sample, sunAt, lighting, utcMs, checkCited } from './env.js';
 import { createVialThermal, createPenThermal, absorbedFlux, VIAL, SIGMA, K0, PHASE } from './thermal.js';
 import { P } from './params.js';
 
@@ -13,6 +13,13 @@ const FINE_S = 20, STEP_S = 60, FINE_DAYS = 10; // 第一天一步 20 秒，之�
  *  ponytail: 5 毫米以上碰到冰點仍用整塊的簡化算法（單獨一格最多差 8 度，整段 0.5 度以內）。把 THIN_MM 調大可以更準，三年的計算會從 4 秒變 10 秒 */
 const THIN_MM = 5, SKIP_LAPS = 12, SKIP_J = 3;
 const NODE_TOL = 1, SHADE_K = 200, EDGE = [1 / 16, 1 / 8, 1 / 4, 1 / 2], PEAK = .2; // 補取樣日的門檻，見 simulate() 裡「取樣日」那一段。NODE_TOL（K）：超過 400 天用兩倍；SHADE_K：地球影子佔一圈的比例乘上它再跟 NODE_TOL 比；EDGE：整圈日照開始、結束那一刻的前後再補的取樣點（天）；PEAK：最高最低點彎得比這個急（K）就再找是哪一刻
+/** 升降溫程序（plan.tempProfile）：最多 PROFILE_MAX 點，溫度在 PROFILE_C 之間（最冷到液態氮附近、最熱到水沸騰），兩點最少隔一分鐘；斜坡一步最多變 RAMP_C 度（反應速率用梯形加總：照胰島素的活化能，25 °C 時差約萬分之一、−20 °C 時約萬分之二）。
+ *  回程（plan.returnTrip）：LEGS 兩段（飛行、落地到交付），各分 LEG_N 格記一點；HOURS＝每一段最多幾小時（飛行 10 天、落地到交付 30 天） */
+const PROFILE_MAX = 64, PROFILE_C = [-200, 100], RAMP_C = .25, LEGS = ['flight', 'ground'], LEG_N = 24, HOURS = { flightHours: 240, deliveryHours: 720 }, LEG_HOURS = { flight: 'flightHours', ground: 'deliveryHours' };
+const EXTRA = ['tempProfile', 'returnTrip']; // 不放進 DEFAULT_PLAN：沒填（或填 null）的時候，plan 與結果跟加這兩格以前一模一樣
+const iceOf = C => Math.max(0, Math.min(1, (PHASE.liquid - K0 - C) / (PHASE.liquid - PHASE.solid))); // 固定或照程序變的溫度：結冰多少直接看溫度落在冰點範圍的哪裡
+/** 升降溫程序第 d 天的溫度與斜率（°C／天）：分段直線，最後一點之後維持最後一點的溫度 */
+const onProfile = (prof, d) => { let k = 0; while (k < prof.length - 1 && prof[k + 1].day <= d) k++; const a = prof[k], b = prof[k + 1], slope = b ? (b.c - a.c) / (b.day - a.day) : 0; return { c: a.c + slope * (d - a.day), slope }; };
 const fail = msg => { throw new Error(`plan：${msg}`); };
 const need = (ok, msg) => { if (!ok) fail(msg); };
 const bi = (zh, en) => ({ zh, en });
@@ -41,11 +48,44 @@ export function loadFinishes(json) {
   return f;
 }
 
-export function normalizePlan(plan, { product, env, finishes } = {}) {
+/** 回程（data/trip.json）：每一種回程每一段的溫度（value 是算的那個、range 是出處寫的範圍）、飛行與落地到交付的預設時數。格式照 env.js 的 loadEnv（checkCited） */
+const trips = new WeakSet();
+export function loadTrip(json) {
+  need(json && typeof json === 'object', 'trip 不是物件');
+  const r = structuredClone(json), ok = (x, msg) => need(x, `trip 的 ${msg}`), hours = (v, path, max) => ok(v?.unit === 'h' && Number.isFinite(v.value) && v.value >= 1 && v.value <= max, `${path} 要是 1 到 ${max} 小時，收到 ${v?.value}`);
+  checkCited(r, ok);
+  for (const [k, max] of Object.entries(HOURS)) hours(r[k], k, max);
+  for (const [k, v] of Object.entries(r.deliveryExamples ?? {})) hours(v, `deliveryExamples.${k}`, HOURS.deliveryHours);
+  ok(r.modes && typeof r.modes === 'object' && Object.keys(r.modes).length > 0, 'modes 是空的');
+  for (const [id, m] of Object.entries(r.modes)) {
+    ok(isText(m?.name?.zh) && isText(m.name.en), `modes.${id} 缺中文或英文名稱`);
+    for (const leg of LEGS) { const v = m[leg], [lo, hi] = Array.isArray(v?.range) && v.range.length === 2 ? v.range : []; ok(v?.unit === '°C' && [lo, v.value, hi].every(Number.isFinite) && PROFILE_C[0] <= lo && lo <= v.value && v.value <= hi && hi <= PROFILE_C[1], `modes.${id}.${leg} 要是 ${PROFILE_C[0]} 到 ${PROFILE_C[1]} °C、落在 range 裡的溫度`); }
+  }
+  trips.add(freeze(r));
+  return r;
+}
+
+function profileOf(list, where) {
+  need(where !== 'outside', 'tempProfile 只用在艙內或冷藏：艙外的溫度由熱模型算');
+  need(Array.isArray(list) && list.length >= 1 && list.length <= PROFILE_MAX, `tempProfile 要是 1 到 ${PROFILE_MAX} 個 { day, c } 的點，收到 ${Array.isArray(list) ? `${list.length} 個` : list}`);
+  list.forEach((x, i) => need(x && typeof x === 'object' && Object.keys(x).every(k => k === 'day' || k === 'c') && Number.isFinite(x.day) && Number.isFinite(x.c) && x.c >= PROFILE_C[0] && x.c <= PROFILE_C[1] && (i === 0 ? x.day === 0 : x.day >= list[i - 1].day + 1 / 1440 && x.day <= 1095),
+    `tempProfile 第 ${i + 1} 點不對：要是 { day, c }，第一點 day 是 0，之後每一點至少晚一分鐘、最多到第 1095 天，c 在 ${PROFILE_C[0]} 到 ${PROFILE_C[1]} °C；收到 day ${x?.day}、c ${x?.c}`));
+  return list.map(({ day, c }) => ({ day, c }));
+}
+function tripOf(r, trip) {
+  need(trips.has(trip), 'trip 要是 loadTrip() 的回傳值（有 returnTrip 才要）');
+  need(r && typeof r === 'object' && !Array.isArray(r), 'returnTrip 要是 { mode, flightHours, deliveryHours }');
+  for (const k of Object.keys(r)) need(k === 'mode' || Object.hasOwn(HOURS, k), `returnTrip 沒有 ${k} 這一格`);
+  need(Object.hasOwn(trip.modes, r.mode), `returnTrip.mode 要是 ${Object.keys(trip.modes).join('、')}，收到 ${r.mode}`);
+  const hours = k => { const v = r[k] ?? trip[k].value; need(Number.isFinite(v) && v >= 1 && v <= HOURS[k], `returnTrip.${k} 要是 1 到 ${HOURS[k]} 小時，收到 ${v}`); return v; }; // 沒填就用 trip.json 的預設
+  return { mode: r.mode, flightHours: hours('flightHours'), deliveryHours: hours('deliveryHours') };
+}
+
+export function normalizePlan(plan, { product, env, finishes, trip } = {}) {
   need(plan && typeof plan === 'object' && !Array.isArray(plan), 'plan 要是物件');
   need(loaded.has(finishes), 'finishes 要是 loadFinishes() 的回傳值');
-  for (const k of Object.keys(plan)) need(Object.hasOwn(DEFAULT_PLAN, k), `plan 沒有 ${k} 這一格`);
-  const p = { ...DEFAULT_PLAN, ...Object.fromEntries(Object.entries(plan).filter(([, v]) => v !== undefined)) };
+  for (const k of Object.keys(plan)) need(Object.hasOwn(DEFAULT_PLAN, k) || EXTRA.includes(k), `plan 沒有 ${k} 這一格`);
+  const p = { ...DEFAULT_PLAN, ...Object.fromEntries(Object.entries(plan).filter(([k, v]) => v !== undefined && !(v === null && EXTRA.includes(k)))) };
   need(Array.isArray(product?.parts), 'product 要是 loadProduct() 的回傳值'); need(isText(env?.fetchedAt) && env.outside?.solarWm2?.value > 0, 'env 要是 loadEnv() 的回傳值，而且要有 outside.solarWm2');
   p.startUnixS ??= Math.floor(utcMs(env.fetchedAt) / 1000);
   need(Array.isArray(p.parts) && p.parts.length > 0 && p.parts.every(id => product.parts.some(q => q.id === id)), `parts 要是一個以上認得的成分代號，收到 ${JSON.stringify(p.parts)}`);
@@ -55,6 +95,8 @@ export function normalizePlan(plan, { product, env, finishes } = {}) {
   range('insulationMm', 0, 20); range('days', 1, 1095);
   const epoch = utcMs(env.orbit.epoch.value) / 1000; range('startUnixS', Math.floor(epoch - 1096 * DAY), Math.ceil(epoch + 1096 * DAY)); // 離軌道根數太遠，日照的季節就對不上了
   p.parts = [...new Set(p.parts)];
+  if (p.tempProfile !== undefined) p.tempProfile = profileOf(p.tempProfile, p.where);
+  if (p.returnTrip !== undefined) p.returnTrip = tripOf(p.returnTrip, trip);
   return freeze(p);
 }
 
@@ -149,10 +191,11 @@ function freezeSeconds(model) {
 
 // ── 主要計算 ──
 /** 第二個參數只給測試用：fineDays＝前面幾天照實一步一步算 */
-export function simulate({ product, env, finishes, plan } = {}, { fineDays = null } = {}) {
-  plan = normalizePlan(plan ?? {}, { product, env, finishes });
+export function simulate({ product, env, finishes, plan, trip } = {}, { fineDays = null } = {}) {
+  plan = normalizePlan(plan ?? {}, { product, env, finishes, trip });
   const { where, days, startUnixS, sealed } = plan, out = where === 'outside', run = startRun(product, { parts: plan.parts }), end = days * DAY, grid = Array.from({ length: N + 1 }, (_, i) => end * i / N);
   const place = out ? env.outside : env.cabin, dose = out ? derivedDose(env.outside) : env.cabin.dosePerDay, ambient = where === 'cold' ? env.cold.tempC : place.tempC, rate = dose.value / 1000 / DAY;
+  const prof = plan.tempProfile, Tat = d => (prof ? onProfile(prof, d).c : ambient.value); // 艙內與冷藏第 d 天的溫度：有升降溫程序就照程序，沒有就是固定的環境溫度
   const model = out ? setup(plan, env, finishes) : null, fe = model?.create(false), total = meter(product);
   const res = { t: grid.map(x => x / DAY), tempC: { min: [], mean: [], max: [], mkt: [] }, remainingPct: [], axes: Object.fromEntries(AXES.map(a => [a, { used: [] }])) }, firstDay = { tS: [], tempC: [], frozen: [], sunlit: [], inSAA: [], remainingPct: [], used: { radiation: [], temperature: [] } };
   const record = T => { const s = run.snapshot(); for (const k of ['min', 'mean', 'max', 'mkt']) res.tempC[k].push(T[k]); res.remainingPct.push(s.remainingPct); for (const a of AXES) res.axes[a].used.push(s.axes[a].used); };
@@ -190,6 +233,11 @@ export function simulate({ product, env, finishes, plan } = {}, { fineDays = nul
       } }
     nodes.splice(0, nodes.length, ...[...new Set(nodes)].sort((x, y) => x - y));
   }
+  if (prof) { // 升降溫程序：每個轉折點、往下穿過冰點的那一刻（再晚 1 秒，結冰才記得到是哪一刻）都要走到；斜坡另外在下面「之後每一格」那裡切小步
+    const f = PHASE.liquid - K0;
+    prof.forEach((b, k) => { const a = prof[k - 1], x = a && a.c >= f && b.c < f ? a.day + (b.day - a.day) * (a.c - f) / (a.c - b.c) + 1 / DAY : null; for (const d of [b.day, x]) if (d !== null && d > 0 && d < days) nodes.push(d); });
+    nodes.splice(0, nodes.length, ...[...new Set(nodes)].sort((x, y) => x - y));
+  }
   // 溫度慢半拍：整個東西當成一塊，隔著一個熱阻追「那一圈的日照一直照下去」的溫度。熱阻是拿同一個熱模型量的（加熱 1 度看多久散掉），量兩個溫度、中間照 a ＋ b ÷ T³ 內插；熱容量分水、冰、結冰中三種（結冰中要把結冰放的熱也算進去，所以慢很多）
   let tauAt = () => 60;
   if (out && days > FINE_DAYS) {
@@ -204,20 +252,23 @@ export function simulate({ product, env, finishes, plan } = {}, { fineDays = nul
   const steadyAt = d => { const [a, b, w] = between(d), A = steadyOf(a), there = w > 1e-9 ? steadyOf(b) : A, B = w > 1e-9 ? there.arrive ?? there : A, mix = k => A[k] + (B[k] - A[k]) * w; return { min: mix('min'), max: mix('max'), mean: mix('mean'), mkt: mix('mkt'), k: kAt(product, mix('mkt')), frozen: A.frozen || B.frozen, slow: !!(A.slow || B.slow), arrive: w > 1e-9 ? undefined : A.arrive }; }; // 走到的取樣日（arrive）：往它走的那一段用實際走到的狀態，從它出發的那一段用它記的穩定狀態
 
   // 一、照實一步一步算
-  let t = 0, i = 1, freezeS = null;
-  const T0 = out ? P.cabinT.v : ambient.value;
+  const T0 = out ? P.cabinT.v : Tat(0);
+  // 艙內與冷藏是固定溫度：設定在冰點以下（例如 −80 °C 的冷凍櫃），整段都是冰。有升降溫程序的話每一步照當時的溫度看（iceOf）。艙外的結冰由熱模型算
+  const ICE0 = out ? 0 : iceOf(T0);
+  let t = 0, i = 1, freezeS = ICE0 > 0 ? 0 : null;
   const push = (T, frozen, s) => run.push({ t, tempC: T, doseRateGyPerS: s?.doseRateGyPerS.value ?? rate, frozen, sealed, uvWm2: s?.uvWm2.value ?? 0, g: place.g.value });
   const here = () => { const tUnixS = startUnixS + t, light = lighting(env, tUnixS); return { light, s: sample(env, { where, tUnixS, sunlit: light.sunlit > .5 }) }; };
   const show = (T, frozen, light) => { const p = run.peek(); firstDay.tS.push(t); firstDay.tempC.push(T); firstDay.frozen.push(frozen); firstDay.sunlit.push(light.sunlit); firstDay.inSAA.push(light.inSAA); firstDay.remainingPct.push(p.remainingPct); firstDay.used.radiation.push(p.radiation); firstDay.used.temperature.push(p.temperature); };
-  { const { light, s } = here(); push(T0, 0, s); record({ min: T0, mean: T0, max: T0, mkt: T0 }); show(T0, 0, light); }
+  { const { light, s } = here(); push(T0, ICE0, s); record({ min: T0, mean: T0, max: T0, mkt: T0 }); show(T0, ICE0, light); }
   let seg = meter(product), k0 = kAt(product, T0), Tm = T0, fineEnd = null, behind = 0;
   const recent = []; // 最近一圈的平均溫度，用來看是不是已經穩定
   let lit = out ? lighting(env, startUnixS) : null; // 這一步開頭那一刻的日照
   while (i <= N) {
     const step = t < DAY ? (out ? FINE_S : STEP_S) : STEP_S, next = Math.min((Math.floor(t / step + 1e-9) + 1) * step, grid[i]), end = out ? lighting(env, startUnixS + next) : null;
     for (const [to, light] of out ? pieces(env, startUnixS + t, lit, startUnixS + next, end) : [[startUnixS + next]]) {
-    const stop = to === startUnixS + next ? next : to - startUnixS, dt = stop - t; let lo = T0, hi = T0, T = T0, ice = 0;
+    const stop = to === startUnixS + next ? next : to - startUnixS, dt = stop - t; let lo = T0, hi = T0, T = T0, ice = ICE0;
     if (out) { fe.step(dt, { flux: model.flux(light, startUnixS + t + dt / 2), eps: model.eps }); T = fe.drug() - K0; lo = fe.drugMin() - K0; hi = fe.drugMax() - K0; ice = fe.ice(); }
+    else if (prof) { T = lo = hi = Tat(stop / DAY); ice = iceOf(T); }
     t = stop; if (ice > 0) freezeS ??= t;
     const k = kAt(product, T); for (const m of [seg, total]) m.add(dt, Math.min(lo, Tm), Math.max(hi, Tm), (T + Tm) / 2, (k + k0) / 2); k0 = k; Tm = T;
     if (t <= DAY) { const { light, s } = here(); push(T, ice, s); if (t % 60 === 0) show(T, ice, light); } else push(T, ice);
@@ -246,11 +297,12 @@ export function simulate({ product, env, finishes, plan } = {}, { fineDays = nul
   }
   // 二、之後每一格：取樣日之間內插，再補上「溫度慢半拍」。D＝實際的溫度減「那一圈的日照一直照下去」的溫度；日照照直線變的時候，D(s) = −rτ + (D₀ + rτ)·e^(−s/τ)
   if (fineEnd !== null) {
-    const at = d => out ? steadyAt(d) : { min: T0, max: T0, mean: T0, mkt: T0, k: k0, frozen: false };
-    const icy = C => out && C < PHASE.liquid - K0, edges = [PHASE.solid - K0, PHASE.liquid - K0];
+    const at = d => { if (out) return steadyAt(d); const T = Tat(d); return { min: T, max: T, mean: T, mkt: T, k: kAt(product, T), frozen: false }; };
+    const icy = C => (out || !!prof) && C < PHASE.liquid - K0, edges = [PHASE.solid - K0, PHASE.liquid - K0];
     let a = at(t / DAY), from = t, D = behind; t += Math.min(1, (grid[i] - t) / 2); push(a.mkt + D, icy(a.min + D) ? 1 : 0); if (icy(a.min + D)) freezeS ??= t;
     for (; i <= N; i++) {
-      const target = () => { const d = nodes.find(d => d * DAY > from + 1e-6 && d * DAY < grid[i] - 1e-6); return d === undefined ? grid[i] : d * DAY; }; // 兩格之間夾著取樣日的話，那一天也要走到：不然它的最高最低溫會被跳過
+      // 兩格之間夾著取樣日的話，那一天也要走到：不然它的最高最低溫會被跳過。升降溫程序的斜坡：一步最多變 RAMP_C 度（在轉折點上看的是後面那一段的斜率）
+      const target = () => { const d = nodes.find(d => d * DAY > from + 1e-6 && d * DAY < grid[i] - 1e-6), s = d === undefined ? grid[i] : d * DAY; return prof ? Math.min(s, from + RAMP_C / Math.abs(onProfile(prof, from / DAY + 1e-9).slope) * DAY) : s; };
       for (let stuck = 0; from < grid[i] - 1e-6;) {
         let stop = target(), b = at(stop / DAY); if (target() < stop) { stop = target(); b = at(stop / DAY); } // 算那個取樣日的時候可能照實走了一段、中間多出取樣日：先走到最近的那一個
         let e = b.arrive ?? b, lo = Math.min(a.min, e.min), hi = Math.max(a.max, e.max), next = 0, whole = true; // e：這一段走到的狀態。照實走到的取樣日用實際走到的，其他就是 b
@@ -276,18 +328,32 @@ export function simulate({ product, env, finishes, plan } = {}, { fineDays = nul
     }
   }
 
-  // 三、整理
+  // 三、回程（plan.returnTrip）：接在在軌的最後一刻後面，飛行、落地到交付兩段。每一段溫度固定（data/trip.json 的 modes），換段時多 1 秒換過去（跟上面換成粗算法時一樣），每段分 LEG_N 格記一點。
+  // 結冰照溫度看（iceOf）。劑量：飛行中照艙內的每日劑量，落地之後不算。容器怎麼慢慢跟上新的溫度，沒有算
+  const R = plan.returnTrip, mode = R && trip.modes[R.mode], marks = [end]; // marks：開始回程、落地、交付那一刻（秒）
+  for (const leg of R ? LEGS : []) {
+    const T = mode[leg].value, k = kAt(product, T), ice = iceOf(T), air = leg === 'flight', from = marks.at(-1), step = R[LEG_HOURS[leg]] * 3600 / LEG_N;
+    const go = s => { t = s; run.push({ t, tempC: T, doseRateGyPerS: air ? env.cabin.dosePerDay.value / 1000 / DAY : 0, frozen: ice, sealed, uvWm2: 0, g: air ? env.cabin.g.value : 1 }); if (ice > 0) freezeS ??= t; };
+    go(from + 1);
+    for (let j = 1; j <= LEG_N; j++) { for (const m of [seg, total]) m.add(step, T, T, T, k); go(from + step * j); record(seg.read()); seg = meter(product); res.t.push(t / DAY); }
+    marks.push(t);
+  }
+
+  // 四、整理
   const final = run.snapshot(), all = total.read(), used = a => res.axes[a].used, back = Math.max(1, Math.ceil(DAY / grid[1] - 1e-9)), limit = firstLimit(final, freezeS === null ? null : freezeS / DAY);
   if (out) for (let d = 0; ; d = Math.min(days, d === 0 ? 1 : d + every)) { lightOf(d); if (d === days) break; }
   const shades = out ? [...lights.values()].map(l => l.shade) : null, walked = [...steadies.values()].some(s => s.slow);
+  const L = res.t.length - 1, past = L > N ? Math.min(L - 1, res.t.findLastIndex(x => res.t[L] - x >= 1 - 1e-9)) : N - back; // slopes 看最後一天（至少一整天）。有回程時後面的格子不等距，往回找
+  const events = [...final.events.map(e => ({ tDays: e.type === 'limit' && limit ? limit.day : e.t / DAY, type: e.type, text: e.text })), ...(R ? marks.map((s, j) => ({ tDays: s / DAY, ...TRIP_EVENTS[j] })) : [])];
+  if (R) events.sort((a, b) => a.tDays - b.tDays); // 回程的三件事插在發生的那一刻
   return freeze({
     plan, ...res,
-    slopes: Object.fromEntries(AXES.map(a => { const y = used(a).at(-1), x = used(a)[N - back]; return [a, { perDay: y === null || x === null ? null : (y - x) / (res.t[N] - res.t[N - back]) }]; })),
-    final, daysToLimit: limit?.day ?? null, limitingAxis: limit?.axis ?? final.limitingAxis,
-    events: final.events.map(e => ({ tDays: e.type === 'limit' && limit ? limit.day : e.t / DAY, type: e.type, text: e.text })),
-    environment: { doseRatePerDay: dose, tempC: ambient, pressurePa: place.pressurePa, g: place.g, uvWm2: place.uvWm2 },
+    slopes: Object.fromEntries(AXES.map(a => { const y = used(a).at(-1), x = used(a)[past]; return [a, { perDay: y === null || x === null ? null : (y - x) / (res.t[L] - res.t[past]) }]; })),
+    final, daysToLimit: limit?.day ?? null, limitingAxis: limit?.axis ?? final.limitingAxis, events,
+    environment: { doseRatePerDay: dose, tempC: prof ? PROFILE_TEMP : ambient, pressurePa: place.pressurePa, g: place.g, uvWm2: place.uvWm2 },
     thermal: { model: out ? plan.container : 'ambient', minC: all.min, maxC: all.max, meanC: all.mean, mktC: all.mkt, minutesToFreeze: freezeS === null ? null : freezeS / 60, eclipseFraction: { min: shades && Math.min(...shades), max: shades && Math.max(...shades) }, note: thermalNote(plan, fineEnd, walked) },
-    firstDay, assumptions: assumptions({ plan, env, all, freezeS, walked, unsettled: [...steadies.values()].some(s => !s.settled) }),
+    ...(R && { returnTrip: { ...R, name: mode.name, startDays: marks[0] / DAY, landingDays: marks[1] / DAY, deliveryDays: marks[2] / DAY, flight: mode.flight, ground: mode.ground } }), // 沒有回程就沒有這一格
+    firstDay, assumptions: [...assumptions({ plan, env, all, freezeS, walked, unsettled: [...steadies.values()].some(s => !s.settled) }), ...tripNotes(R, mode, trip, env)],
   });
 }
 
@@ -304,8 +370,9 @@ function firstLimit(final, freezeDay) {
   return hits.sort((x, y) => x.day - y.day)[0] ?? null;
 }
 
-function thermalNote({ where, container }, fineEnd, walked) {
-  if (where !== 'outside') return bi('溫度等於環境溫度，當成固定不變；沒有算開關冰箱或搬動。', 'The temperature equals the surroundings and is held constant; opening the refrigerator or moving the sample is not modelled.');
+function thermalNote({ where, container, tempProfile }, fineEnd, walked) {
+  if (where !== 'outside') return tempProfile ? bi('溫度照升降溫程序走（分段直線），每一刻就等於程序的溫度；沒有算樣品跟上設定溫度要多久，也沒有算開關門或搬動。', 'The temperature follows the programmed profile (piecewise linear) and equals it at every moment; how long the sample takes to follow the set temperature, opening the door and moving the sample are not modelled.')
+    : bi('溫度等於環境溫度，當成固定不變；沒有算開關冰箱或搬動。', 'The temperature equals the surroundings and is held constant; opening the refrigerator or moving the sample is not modelled.');
   const d = fineEnd === null ? null : +(fineEnd / DAY).toFixed(1), what = container === 'pen' ? bi('注射筆', 'injection pen') : bi('小瓶', 'vial');
   return d === null ? bi(`有限元素熱模型（${what.zh}），整段照實一步一步算。`, `Finite element thermal model (${what.en}), stepped through the whole run.`)
     : bi(`有限元素熱模型（${what.zh}）。前 ${d} 天照實一步一步算；之後每隔幾天取一天，算那一圈的日照一直照下去會到幾度，中間內插，再補上溫度跟不上日照的延遲。${walked ? '藥水碰到冰點的那幾天改成照實一圈一圈算。' : ''}`, `Finite element thermal model (${what.en}). The first ${d === 1 ? 'day is' : `${d} days are`} stepped through; after that one day every few days is solved until each orbit repeats, interpolated in between and corrected for the delay with which the temperature follows the sunlight.${walked ? ' The days on which the solution touches its freezing point are stepped orbit by orbit.' : ''}`);
@@ -321,7 +388,11 @@ function assumptions({ plan, env, all, freezeS, walked, unsettled }) {
   const list = [], add = (zh, en) => list.push(bi(zh, en)), out = plan.where === 'outside', far = Math.max(...[plan.startUnixS, plan.startUnixS + plan.days * DAY].map(t => Math.abs(orbitAt(env, t).elementsAgeDays)));
   add('每日劑量整段時間都用同一個值，沒有算太陽活動的變化與太陽質子事件。', 'The daily dose is held constant for the whole run; changes in solar activity and solar proton events are not included.');
   add('第一天的劑量照經過南大西洋異常區的時間分配，之後平均分到整天。', 'On the first day the dose follows the passes through the South Atlantic Anomaly; after that it is spread evenly.');
-  if (!out) { add('艙內與冷藏的溫度固定不變；容器、外表材質、隔熱只影響艙外，這裡沒有用到。', 'Cabin and refrigerator temperatures are constant; container, finish and insulation only matter outside and are not used here.'); return list; }
+  if (!out) {
+    if (plan.tempProfile) add('艙內與冷藏的溫度照升降溫程序（分段直線）走，藥水的溫度就等於程序的溫度，碰到冰點就算結冰、沒有算過冷；容器、外表材質、隔熱只影響艙外，這裡沒有用到。', 'Cabin and refrigerator temperatures follow the programmed profile (piecewise linear) and the solution is taken to be at that temperature, freezing as soon as it reaches the freezing point, without supercooling; container, finish and insulation only matter outside and are not used here.');
+    else add('艙內與冷藏的溫度固定不變；容器、外表材質、隔熱只影響艙外，這裡沒有用到。', 'Cabin and refrigerator temperatures are constant; container, finish and insulation only matter outside and are not used here.');
+    return list;
+  }
   add('每一瓶各自受熱：沒有算樣品座的熱容量，也沒有算瓶子之間互相遮蔽。', 'Each container is heated on its own; the heat capacity of the holder and shading between containers are not included.');
   add('一直翻滾，每一面平均受熱。固定一面朝太陽的話，冷熱差會更大。', 'It tumbles continuously, so every side is heated equally. With one side fixed toward the Sun the differences would be larger.');
   add('外表材質用新品的數值；在太空久了，紫外線與原子氧會讓白色表面變黃、吸熱變多，沒有算。', 'Finish values are for new material; in space, ultraviolet light and atomic oxygen darken white surfaces over time, which is not included.');
@@ -341,6 +412,20 @@ function assumptions({ plan, env, all, freezeS, walked, unsettled }) {
   if (all.max > 100) add('最高溫超過 100 °C：密封瓶裡的壓力、沸騰、膠塞失效都沒有算，熱流失是遠超出數據範圍的外推。', 'The peak exceeds 100 °C: pressure in the sealed vial, boiling and stopper failure are not modelled, and the heat loss is extrapolated far beyond the data.');
   if (!plan.sealed) add('沒有密封時，水在真空裡會蒸發並帶走熱，沒有算。', 'If unsealed, water would evaporate in vacuum and carry heat away; this is not included.');
   if (unsettled) add('有些取樣日的藥水每一圈都在結冰與融化之間，算了十幾圈還沒完全穩定。', 'On some sampled days the solution keeps freezing and melting and had not fully settled after more than ten orbits.');
+  return list;
+}
+
+const PROFILE_TEMP = { value: null, unit: '°C', kind: 'assumed', sourceIds: [], note: bi('溫度照設定的升降溫程序隨時間變，沒有單一的值。', 'The temperature follows the programmed profile over time and has no single value.') }; // 有升降溫程序時的 environment.tempC
+const TRIP_EVENTS = [{ type: 'return', text: bi('離開太空站，開始回程', 'Leaves the station; the return trip begins') }, { type: 'landing', text: bi('落地（落海）', 'Lands (splashdown)') }, { type: 'delivery', text: bi('交到研究者手上', 'Handed over to the researchers') }];
+
+/** 回程的說明：怎麼算的兩句，加上這一種回程每一段溫度的出處說明（trip.json 的 note）；時數用的是預設值的話，也附上那一格的說明 */
+function tripNotes(R, mode, trip, env) {
+  if (!R) return [];
+  const d = env.cabin.dosePerDay, list = [
+    bi(`回程：在軌之後接 ${R.flightHours} 小時的飛行、${R.deliveryHours} 小時從落地到交付（${mode.name.zh}）。每一段的溫度整段不變，換段的那一刻直接跳過去，沒有算容器慢慢變熱或變冷；結冰照溫度看，沒有算過冷。`, `Return trip: after the time in orbit, ${R.flightHours} h of flight and ${R.deliveryHours} h from landing to hand-over (${mode.name.en}). Each leg is held at one temperature, which jumps at the change of leg without the container warming or cooling gradually; freezing follows the temperature, without supercooling.`),
+    bi(`回程飛行中的劑量照艙內的每日劑量（${d.value} ${d.unit}）算，太空船的屏蔽跟太空站不同，沒有算；落地之後不算輻射。`, `In flight the dose follows the cabin daily dose (${d.value} ${d.unit}); the spacecraft's shielding differs from the station's and is not included. After landing no radiation is counted.`),
+    mode.flight.note, mode.ground.note];
+  for (const k of Object.keys(HOURS)) if (R[k] === trip[k].value) list.push(trip[k].note);
   return list;
 }
 

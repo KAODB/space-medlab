@@ -1,0 +1,2849 @@
+{
+ "schema": "modules/1",
+ "what": {
+  "zh": "太空站各艙的艙內模型怎麼拼在一起：每一艙的檔名、在全站座標的位置與方向、艙口在哪、真實的長度與直徑（附出處）。位置與艙口是從模型量的；真實尺寸與「接在哪一艙、哪一面」是從 NASA、JAXA 的文件抄的。AI 做的，沒有人核對過。",
+  "en": "How the interior models of the station modules fit together: each module's file, position and orientation in station coordinates, where its hatches are, and its real length and diameter (with sources). Positions and hatches are measured from the models; real dimensions and which module joins which side are transcribed from NASA and JAXA documents. Made by AI; not checked by a person."
+ },
+ "fetchedAt": "2026-12-30T08:40:00Z",
+ "frame": {
+  "axes": {
+   "zh": "跟介面約定一樣：+X 左舷（希望號那一邊）、+Y 離開地球、+Z 前進方向。單位公尺。",
+   "en": "As in the interface agreement: +X port (the Kibo side), +Y away from Earth, +Z direction of travel. Metres."
+  },
+  "origin": {
+   "zh": "跟艙外模型 assets/iss.glb 同一個原點。艙內模型整組平移，讓節點二中心落在 iss.glb 的節點二中心 (0, 0, 16.215)。",
+   "en": "The same origin as the exterior model assets/iss.glb. The interior set is translated as a whole so that the Node 2 centre lands on the Node 2 centre of iss.glb, (0, 0, 16.215)."
+  },
+  "fromSourceFbx": {
+   "zh": "全站座標 ＝ (FBX 的 Y, FBX 的 Z, FBX 的 X) × 0.1 ＋ T。FBX 的軸是 +X 前進、+Y 左舷、+Z 離開地球，幾何 0.1 公尺一單位（根節點另外放大 100 倍，轉檔時拿掉）。",
+   "en": "station = (FBX y, FBX z, FBX x) x 0.1 + T. The FBX axes are +X forward, +Y port, +Z away from Earth, with geometry in units of 0.1 m (the root node carries an extra x100 scale, removed in conversion)."
+  },
+  "T": [
+   -3.38,
+   0.013,
+   1.16
+  ],
+  "faces": {
+   "P": "+X port",
+   "S": "-X starboard",
+   "O": "+Y overhead (zenith)",
+   "D": "-Y deck (nadir)",
+   "F": "+Z forward",
+   "A": "-Z aft"
+  },
+  "howToPlace": {
+   "zh": "每一艙：把 file 載進來，quaternion 當方向、position 當位置。GLB 的頂點已經是全站的軸，所以 quaternion 都是 (0, 0, 0, 1)。",
+   "en": "For each module: load file, use quaternion as the orientation and position as the position. The GLB vertices are already in station axes, so every quaternion is (0, 0, 0, 1)."
+  }
+ },
+ "modules": [
+  {
+   "id": "node2",
+   "name": {
+    "zh": "節點二「和諧號」",
+    "en": "Node 2 Harmony"
+   },
+   "file": "assets/node2-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Node2",
+    "extraMeshes": [
+     "Module_Connect005",
+     "Module_Connect008"
+    ],
+    "droppedMeshes": [
+     "Node2_Int_Metal_Hatch_Zenith"
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    16.215
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "節點二中心：六個艙口軸線的交點",
+    "en": "Node 2 centre: where the axes of its six ports cross"
+   },
+   "dims": {
+    "length": {
+     "value": 6.7,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 6.7 m (22 ft)",
+     "quoteLocation": "printed p. 31 (PDF p. 32), Node 2 Harmony",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.3,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Width (diameter) 4.3 m (14 ft)",
+     "quoteLocation": "printed p. 31 (PDF p. 32), Node 2 Harmony",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "A",
+     "to": "destiny",
+     "state": "open",
+     "at": [
+      0.001,
+      0.0,
+      11.803
+     ],
+     "atLocal": [
+      0.001,
+      0.0,
+      -4.412
+     ],
+     "how": "model vestibule Module_Connect003",
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "face": "P",
+     "to": "kibo",
+     "state": "open",
+     "at": [
+      2.001,
+      0.0,
+      16.214
+     ],
+     "atLocal": [
+      2.001,
+      0.0,
+      -0.001
+     ],
+     "how": "model vestibule Module_Connect005",
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "S",
+     "to": "columbus",
+     "state": "open",
+     "at": [
+      -2.001,
+      0.0,
+      16.216
+     ],
+     "atLocal": [
+      -2.001,
+      0.0,
+      0.001
+     ],
+     "how": "model vestibule Module_Connect004",
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "F",
+     "to": null,
+     "state": "closed",
+     "at": [
+      0.0,
+      -0.002,
+      17.916
+     ],
+     "atLocal": [
+      0,
+      -0.002,
+      1.701
+     ],
+     "how": "model hatch Node2_Int_Metal_Hatch_Fwd_Closed",
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "face": "O",
+     "to": null,
+     "state": "closed",
+     "at": [
+      -0.015,
+      1.685,
+      16.22
+     ],
+     "atLocal": [
+      -0.015,
+      1.685,
+      0.005
+     ],
+     "how": "model hatch Node2_Int_Metal_Hatch_Zenith_Closed",
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "face": "D",
+     "to": null,
+     "state": "closed",
+     "at": [
+      -0.002,
+      -1.727,
+      16.215
+     ],
+     "atLocal": [
+      -0.002,
+      -1.727,
+      0
+     ],
+     "how": "model hatch Node2_Int_Metal_Hatch_Nadir_Closed",
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "Node2_Int_Metal_Hatch_Fwd_Closed",
+     "closed": true,
+     "centreLocal": [
+      0,
+      -0.002,
+      1.701
+     ],
+     "size": [
+      1.343,
+      1.344,
+      0.18
+     ]
+    },
+    {
+     "name": "Node2_Int_Metal_Hatch_Zenith_Closed",
+     "closed": true,
+     "centreLocal": [
+      -0.015,
+      1.685,
+      0.005
+     ],
+     "size": [
+      1.344,
+      0.18,
+      1.343
+     ]
+    },
+    {
+     "name": "Node2_Int_Metal_Hatch_Stbd",
+     "closed": false,
+     "centreLocal": [
+      -1.159,
+      1.137,
+      0
+     ],
+     "size": [
+      0.987,
+      0.929,
+      1.343
+     ]
+    },
+    {
+     "name": "Node2_Int_Metal_Hatch_Nadir_Closed",
+     "closed": true,
+     "centreLocal": [
+      -0.002,
+      -1.727,
+      0
+     ],
+     "size": [
+      1.344,
+      0.271,
+      1.343
+     ]
+    },
+    {
+     "name": "Node2_Int_Metal_Hatch_Port",
+     "closed": false,
+     "centreLocal": [
+      1.158,
+      -1.165,
+      0
+     ],
+     "size": [
+      0.947,
+      0.97,
+      1.343
+     ]
+    },
+    {
+     "name": "Node2_Int_Metal_Hatch_Aft",
+     "closed": false,
+     "centreLocal": [
+      -0.002,
+      1.31,
+      -3.822
+     ],
+     "size": [
+      1.343,
+      1.32,
+      0.274
+     ]
+    }
+   ],
+   "notes": [],
+   "bytes": 3682680,
+   "triangles": 44709,
+   "modelBox": {
+    "min": [
+     -1.879,
+     -1.879,
+     -4.292
+    ],
+    "max": [
+     1.88,
+     2.113,
+     1.889
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "destiny",
+   "name": {
+    "zh": "美國實驗艙「命運號」",
+    "en": "US Laboratory Destiny"
+   },
+   "file": "assets/destiny-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "US_Lab",
+    "extraMeshes": [
+     "Module_Connect002",
+     "Module_Connect003"
+    ],
+    "droppedMeshes": []
+   },
+   "position": [
+    0.0,
+    0.006,
+    7.493
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "命運號兩端艙口中間的點（艙的中心）",
+    "en": "Midway between the two end hatches of Destiny (module centre)"
+   },
+   "dims": {
+    "length": {
+     "value": 8.5,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 8.5 m (28 ft)",
+     "quoteLocation": "printed p. 26 (PDF p. 27), U.S. Laboratory Module Destiny",
+     "note": {
+      "zh": "全長（不含兩端的對接機構）",
+      "en": "Length (without the berthing mechanisms)"
+     }
+    },
+    "lengthWithCbm": {
+     "value": 9.2,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length with attached Common Berthing Mechanism (CBM) 9.2 m (30.2 ft )",
+     "quoteLocation": "printed p. 26 (PDF p. 27)",
+     "note": {
+      "zh": "含兩端對接機構（CBM）的全長",
+      "en": "Length including the attached Common Berthing Mechanisms"
+     }
+    },
+    "diameter": {
+     "value": 4.3,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Width 4.3 m diameter (14 ft)",
+     "quoteLocation": "printed p. 26 (PDF p. 27)",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "F",
+     "to": "node2",
+     "state": "open",
+     "at": [
+      0.001,
+      0.0,
+      11.803
+     ],
+     "atLocal": [
+      0.001,
+      -0.006,
+      4.31
+     ],
+     "how": "model vestibule Module_Connect003",
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "face": "A",
+     "to": "node1",
+     "state": "open",
+     "at": [
+      -0.002,
+      0.013,
+      3.183
+     ],
+     "atLocal": [
+      -0.002,
+      0.007,
+      -4.31
+     ],
+     "how": "model vestibule Module_Connect002",
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "hatchMeshes": [],
+   "notes": [],
+   "bytes": 7447996,
+   "triangles": 67266,
+   "modelBox": {
+    "min": [
+     -1.304,
+     -2.109,
+     -4.193
+    ],
+    "max": [
+     1.512,
+     1.693,
+     4.191
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "columbus",
+   "name": {
+    "zh": "歐洲實驗艙「哥倫布號」",
+    "en": "European laboratory Columbus"
+   },
+   "file": "assets/columbus-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Columbus",
+    "extraMeshes": [
+     "Module_Connect004"
+    ],
+    "droppedMeshes": []
+   },
+   "position": [
+    -5.126,
+    0.0,
+    16.216
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "哥倫布號內部外框的中心（沿艙軸）",
+    "en": "Centre of the Columbus interior along its axis"
+   },
+   "dims": {
+    "length": {
+     "value": 6.9,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 6.9 m (22.6 ft)",
+     "quoteLocation": "printed p. 27 (PDF p. 28), European Research Laboratory Columbus",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.5,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Diameter 4.5 m (14.7 ft)",
+     "quoteLocation": "printed p. 27 (PDF p. 28)",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "P",
+     "to": "node2",
+     "state": "open",
+     "at": [
+      -2.001,
+      0.0,
+      16.216
+     ],
+     "atLocal": [
+      3.125,
+      0.0,
+      0.0
+     ],
+     "how": "model vestibule Module_Connect004",
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "Columbus_Hatch_Port",
+     "closed": false,
+     "centreLocal": [
+      2.436,
+      1.296,
+      -0.008
+     ],
+     "size": [
+      0.279,
+      1.319,
+      1.343
+     ]
+    }
+   ],
+   "notes": [],
+   "bytes": 5511944,
+   "triangles": 25524,
+   "modelBox": {
+    "min": [
+     -3.002,
+     -1.675,
+     -2.086
+    ],
+    "max": [
+     3.002,
+     2.102,
+     1.867
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "node1",
+   "name": {
+    "zh": "節點一「團結號」",
+    "en": "Node 1 Unity"
+   },
+   "file": "assets/node1-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Node1",
+    "extraMeshes": [],
+    "droppedMeshes": []
+   },
+   "position": [
+    0.001,
+    0.012,
+    1.16
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "節點一中心：四個側面艙口軸線的交點",
+    "en": "Node 1 centre: where the axes of its radial ports cross"
+   },
+   "dims": {
+    "length": {
+     "value": 5.5,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 5.5 m (18 ft)",
+     "quoteLocation": "printed p. 30 (PDF p. 31), Node 1 Unity",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.3,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Width (diameter) 4.3 m (14 ft)",
+     "quoteLocation": "printed p. 30 (PDF p. 31)",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "F",
+     "to": "destiny",
+     "state": "open",
+     "at": [
+      -0.002,
+      0.013,
+      3.183
+     ],
+     "atLocal": [
+      -0.003,
+      0.001,
+      2.023
+     ],
+     "how": "model vestibule Module_Connect002",
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "face": "S",
+     "to": "quest",
+     "state": "open",
+     "at": [
+      -2.004,
+      0.012,
+      1.162
+     ],
+     "atLocal": [
+      -2.005,
+      0.0,
+      0.002
+     ],
+     "how": "model vestibule Module_Connect000",
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "P",
+     "to": "node3",
+     "state": "open",
+     "at": [
+      2.007,
+      0.013,
+      1.159
+     ],
+     "atLocal": [
+      2.006,
+      0.001,
+      -0.001
+     ],
+     "how": "model vestibule Module_Connect001",
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "A",
+     "to": null,
+     "state": "closed",
+     "at": [
+      -0.003,
+      -0.002,
+      -1.69
+     ],
+     "atLocal": [
+      -0.004,
+      -0.014,
+      -2.85
+     ],
+     "how": "model hatch Node1_Int_Metal_Hatch_Aft_Closed",
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "face": "O",
+     "to": null,
+     "state": "closed",
+     "at": [
+      -0.015,
+      1.702,
+      1.16
+     ],
+     "atLocal": [
+      -0.016,
+      1.69,
+      0
+     ],
+     "how": "model hatch Node1_Int_Metal_Hatch_Zenith_Closed",
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "face": "D",
+     "to": null,
+     "state": "closed",
+     "at": [
+      0.012,
+      -1.671,
+      1.16
+     ],
+     "atLocal": [
+      0.011,
+      -1.683,
+      0
+     ],
+     "how": "model hatch Node1_Int_Metal_Hatch_Nadir_Closed",
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "Node1_Int_Metal_Hatch_Zenith_Closed",
+     "closed": true,
+     "centreLocal": [
+      -0.016,
+      1.69,
+      0
+     ],
+     "size": [
+      1.344,
+      0.172,
+      1.343
+     ]
+    },
+    {
+     "name": "Node1_Int_Metal_Hatch_Fwd",
+     "closed": false,
+     "centreLocal": [
+      -0.003,
+      1.311,
+      1.438
+     ],
+     "size": [
+      1.343,
+      1.32,
+      0.274
+     ]
+    },
+    {
+     "name": "Node1_Int_Metal_Hatch_Stbd",
+     "closed": false,
+     "centreLocal": [
+      -1.118,
+      1.193,
+      0
+     ],
+     "size": [
+      0.986,
+      0.93,
+      1.343
+     ]
+    },
+    {
+     "name": "Node1_Int_Metal_Hatch_Port",
+     "closed": false,
+     "centreLocal": [
+      1.114,
+      -1.187,
+      0
+     ],
+     "size": [
+      0.936,
+      0.98,
+      1.343
+     ]
+    },
+    {
+     "name": "Node1_Int_Metal_Hatch_Aft_Closed",
+     "closed": true,
+     "centreLocal": [
+      -0.004,
+      -0.014,
+      -2.85
+     ],
+     "size": [
+      1.343,
+      1.344,
+      0.18
+     ]
+    },
+    {
+     "name": "Node1_Int_Metal_Hatch_Nadir_Closed",
+     "closed": true,
+     "centreLocal": [
+      0.011,
+      -1.683,
+      0
+     ],
+     "size": [
+      1.344,
+      0.172,
+      1.343
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "zh": "原檔裡節點一的艙壁（Node1_Int_Bulkhead）與機架面板（Node1_Int_Rack）兩個材質沒有接任何貼圖，畫出來是灰白的素面。",
+     "en": "In the source file the Node 1 bulkhead (Node1_Int_Bulkhead) and rack panel (Node1_Int_Rack) materials have no textures, so they render as plain grey-white."
+    }
+   ],
+   "bytes": 4218876,
+   "triangles": 52864,
+   "modelBox": {
+    "min": [
+     -1.882,
+     -1.862,
+     -3.053
+    ],
+    "max": [
+     1.877,
+     2.114,
+     1.905
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "node3",
+   "name": {
+    "zh": "節點三「寧靜號」",
+    "en": "Node 3 Tranquility"
+   },
+   "file": "assets/node3-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Node3",
+    "extraMeshes": [
+     "Module_Connect001"
+    ],
+    "droppedMeshes": []
+   },
+   "position": [
+    6.427,
+    0.013,
+    1.16
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "節點三中心：天頂、天底、前、後四個艙口軸線的交點（不在艙的正中間，靠左舷那一端）",
+    "en": "Node 3 centre: where the axes of its zenith, nadir, forward and aft ports cross (towards the port end, not mid-length)"
+   },
+   "dims": {
+    "length": {
+     "value": 6.7,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 6.7 m (22 ft)",
+     "quoteLocation": "printed p. 32 (PDF p. 33), Node 3 Tranquility",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.3,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Width (diameter) 4.3 m (14 ft)",
+     "quoteLocation": "printed p. 32 (PDF p. 33)",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "S",
+     "to": "node1",
+     "state": "open",
+     "at": [
+      2.007,
+      0.013,
+      1.159
+     ],
+     "atLocal": [
+      -4.42,
+      0.0,
+      -0.001
+     ],
+     "how": "model vestibule Module_Connect001",
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "F",
+     "to": "pmm",
+     "state": "open",
+     "at": [
+      6.429,
+      0.013,
+      3.159
+     ],
+     "atLocal": [
+      0.002,
+      0.0,
+      1.999
+     ],
+     "how": "model vestibule Module_Connect007",
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "face": "D",
+     "to": "cupola",
+     "state": "open",
+     "at": [
+      6.427,
+      -1.841,
+      1.16
+     ],
+     "atLocal": [
+      0.0,
+      -1.854,
+      0.0
+     ],
+     "how": "estimated",
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "face": "A",
+     "to": "beam",
+     "state": "open",
+     "at": [
+      6.427,
+      0.013,
+      -0.614
+     ],
+     "atLocal": [
+      0.0,
+      0.0,
+      -1.774
+     ],
+     "how": "estimated",
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "face": "P",
+     "to": "bishop",
+     "state": "closed",
+     "at": [
+      8.11,
+      0.015,
+      1.161
+     ],
+     "atLocal": [
+      1.683,
+      0.002,
+      0.001
+     ],
+     "how": "model hatch Node3_Int_Metal_Hatch_Port_Closed",
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "O",
+     "to": null,
+     "state": "closed",
+     "at": [
+      6.424,
+      1.693,
+      1.154
+     ],
+     "atLocal": [
+      -0.003,
+      1.68,
+      -0.006
+     ],
+     "how": "model hatch Node3_Int_Metal_Hatch_Zenith_Closed",
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "Node3_Int_Metal_Hatch_Zenith_Closed",
+     "closed": true,
+     "centreLocal": [
+      -0.003,
+      1.68,
+      -0.006
+     ],
+     "size": [
+      1.343,
+      0.181,
+      1.344
+     ]
+    },
+    {
+     "name": "Node3_Int_Metal_Hatch_Aft",
+     "closed": false,
+     "centreLocal": [
+      -0.003,
+      -1.165,
+      -1.151
+     ],
+     "size": [
+      1.343,
+      0.978,
+      0.939
+     ]
+    },
+    {
+     "name": "Node3_Int_Metal_Hatch_Port_Closed",
+     "closed": true,
+     "centreLocal": [
+      1.683,
+      0.002,
+      0.001
+     ],
+     "size": [
+      0.18,
+      1.344,
+      1.343
+     ]
+    },
+    {
+     "name": "Node3_Int_Metal_Hatch_Stbd",
+     "closed": false,
+     "centreLocal": [
+      -3.838,
+      0,
+      1.31
+     ],
+     "size": [
+      0.274,
+      1.343,
+      1.32
+     ]
+    },
+    {
+     "name": "Node3_Int_Metal_Hatch_Nadir",
+     "closed": false,
+     "centreLocal": [
+      -0.003,
+      -1.151,
+      1.165
+     ],
+     "size": [
+      1.343,
+      0.939,
+      0.978
+     ]
+    },
+    {
+     "name": "Node3_Int_Metal_Hatch_Fwd",
+     "closed": false,
+     "centreLocal": [
+      -0.003,
+      1.165,
+      1.151
+     ],
+     "size": [
+      1.343,
+      0.978,
+      0.939
+     ]
+    }
+   ],
+   "notes": [],
+   "bytes": 3511016,
+   "triangles": 46749,
+   "modelBox": {
+    "min": [
+     -4.292,
+     -1.88,
+     -1.777
+    ],
+    "max": [
+     1.803,
+     2.113,
+     2.106
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "cupola",
+   "name": {
+    "zh": "觀測窗「穹頂艙」",
+    "en": "Cupola"
+   },
+   "file": "assets/cupola-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Cupola",
+    "extraMeshes": [],
+    "droppedMeshes": []
+   },
+   "position": [
+    6.427,
+    -2.61,
+    1.16
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "穹頂艙內部外框的中心",
+    "en": "Centre of the Cupola interior"
+   },
+   "dims": {
+    "height": {
+     "value": 1.5,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Height 1.5 m (4.7 ft)",
+     "quoteLocation": "printed p. 34 (PDF p. 35), Cupola",
+     "note": {
+      "zh": "高",
+      "en": "Height"
+     }
+    },
+    "diameter": {
+     "value": 3,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Diameter 3 m (9.8 ft)",
+     "quoteLocation": "printed p. 34 (PDF p. 35)",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "O",
+     "to": "node3",
+     "state": "open",
+     "at": [
+      6.427,
+      -1.841,
+      1.16
+     ],
+     "atLocal": [
+      0.0,
+      0.769,
+      0.0
+     ],
+     "how": "estimated",
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [],
+   "notes": [
+    {
+     "zh": "窗外的七片防護窗蓋（Cupola_WC_01–07）在模型裡是關著的，從裡面看出去看不到地球。",
+     "en": "The seven window shutters (Cupola_WC_01 to 07) are closed in the model, so Earth is not visible from inside."
+    }
+   ],
+   "bytes": 2033968,
+   "triangles": 31102,
+   "modelBox": {
+    "min": [
+     -1.162,
+     -0.794,
+     -1.087
+    ],
+    "max": [
+     1.162,
+     0.794,
+     1.068
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "pmm",
+   "name": {
+    "zh": "永久多用途艙「李奧納多」",
+    "en": "Permanent Multipurpose Module (PMM) Leonardo"
+   },
+   "file": "assets/pmm-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "PMM",
+    "extraMeshes": [
+     "Module_Connect007"
+    ],
+    "droppedMeshes": []
+   },
+   "position": [
+    6.429,
+    0.013,
+    6.281
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "永久多用途艙內部外框的中心",
+    "en": "Centre of the PMM interior"
+   },
+   "dims": {
+    "length": {
+     "value": 6.67,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 6.67 m (21.7 ft)",
+     "quoteLocation": "printed p. 35 (PDF p. 36), Permanent Multipurpose Module (PMM)",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.5,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Diameter Exterior 4.5 m (14.76 ft)",
+     "quoteLocation": "printed p. 35 (PDF p. 36)",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    },
+    "innerDiameter": {
+     "value": 4.21,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Interior 4.21 m (13.81 ft)",
+     "quoteLocation": "printed p. 35 (PDF p. 36)",
+     "note": {
+      "zh": "內徑",
+      "en": "Inner diameter"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "A",
+     "to": "node3",
+     "state": "open",
+     "at": [
+      6.429,
+      0.013,
+      3.159
+     ],
+     "atLocal": [
+      0.0,
+      0.0,
+      -3.122
+     ],
+     "how": "model vestibule Module_Connect007",
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "PMMHatchAft",
+     "closed": false,
+     "centreLocal": [
+      -0.001,
+      -1.279,
+      -2.505
+     ],
+     "size": [
+      1.343,
+      1.31,
+      0.321
+     ]
+    }
+   ],
+   "notes": [],
+   "bytes": 2071608,
+   "triangles": 23419,
+   "modelBox": {
+    "min": [
+     -2.173,
+     -2.175,
+     -3.002
+    ],
+    "max": [
+     2.18,
+     2.177,
+     3.002
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "jlp",
+   "name": {
+    "zh": "希望號實驗品保管室（ELM-PS）",
+    "en": "Kibo Experiment Logistics Module - Pressurized Section (ELM-PS)"
+   },
+   "file": "assets/jlp-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "JLP",
+    "extraMeshes": [
+     "Module_Connect006"
+    ],
+    "droppedMeshes": [
+     "JLP_Metal_Hatch_Nadir_Closed"
+    ]
+   },
+   "position": [
+    9.748,
+    3.625,
+    16.212
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "保管室的艙軸上、內部外框高度的中間",
+    "en": "On the module axis, at mid-height of the interior box"
+   },
+   "dims": {
+    "length": {
+     "value": 4.2,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "jaxa-jlp"
+     ],
+     "quote": "Length 4.2m",
+     "quoteLocation": "Specifications table",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.4,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "jaxa-jlp"
+     ],
+     "quote": "Outer 4.4m",
+     "quoteLocation": "Specifications table, Diameter",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    },
+    "innerDiameter": {
+     "value": 4.2,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "jaxa-jlp"
+     ],
+     "quote": "Inner 4.2m",
+     "quoteLocation": "Specifications table, Diameter",
+     "note": {
+      "zh": "內徑",
+      "en": "Inner diameter"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "D",
+     "to": "kibo",
+     "state": "open",
+     "at": [
+      9.748,
+      1.992,
+      16.211
+     ],
+     "atLocal": [
+      0.0,
+      -1.633,
+      -0.001
+     ],
+     "how": "model vestibule Module_Connect006",
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "JLP_Metal_Hatch_Nadir",
+     "closed": false,
+     "centreLocal": [
+      1.311,
+      -1.05,
+      -0.016
+     ],
+     "size": [
+      1.321,
+      0.272,
+      1.343
+     ]
+    }
+   ],
+   "notes": [],
+   "bytes": 1222236,
+   "triangles": 9174,
+   "modelBox": {
+    "min": [
+     -2.074,
+     -1.512,
+     -2.07
+    ],
+    "max": [
+     2.103,
+     1.509,
+     2.075
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "quest",
+   "name": {
+    "zh": "氣閘艙「探索號」",
+    "en": "Joint Airlock Quest"
+   },
+   "file": "assets/quest-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Airlock_Int_Sys",
+    "extraMeshes": [
+     "Module_Connect000"
+    ],
+    "droppedMeshes": []
+   },
+   "position": [
+    -4.685,
+    0.012,
+    1.162
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "氣閘艙內部外框的中心",
+    "en": "Centre of the Quest interior"
+   },
+   "dims": {
+    "length": {
+     "value": 5.5,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Length 5.5 m (18 ft)",
+     "quoteLocation": "printed p. 33 (PDF p. 34), Joint Airlock Quest",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "width": {
+     "value": 4.0,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Width 4.0 m (13.1 ft)",
+     "quoteLocation": "printed p. 33 (PDF p. 34)",
+     "note": {
+      "zh": "寬（原文寫 Width，不是直徑）",
+      "en": "Width (the source says width, not diameter)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "P",
+     "to": "node1",
+     "state": "open",
+     "at": [
+      -2.004,
+      0.012,
+      1.162
+     ],
+     "atLocal": [
+      2.681,
+      0.0,
+      0.0
+     ],
+     "how": "model vestibule Module_Connect000",
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [
+    {
+     "name": "Airlock_Int_Hatch_Stbd",
+     "closed": false,
+     "centreLocal": [
+      0.689,
+      1.336,
+      -0.002
+     ],
+     "size": [
+      0.308,
+      1.313,
+      1.343
+     ]
+    }
+   ],
+   "notes": [],
+   "bytes": 2912936,
+   "triangles": 32851,
+   "modelBox": {
+    "min": [
+     -2.559,
+     -2.101,
+     -2.104
+    ],
+    "max": [
+     2.559,
+     2.103,
+     2.1
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "beam",
+   "name": {
+    "zh": "充氣式實驗艙 BEAM",
+    "en": "Bigelow Expandable Activity Module (BEAM)"
+   },
+   "file": "assets/beam-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "BEAM_Empty",
+    "extraMeshes": [],
+    "droppedMeshes": []
+   },
+   "position": [
+    6.427,
+    0.013,
+    -2.495
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "BEAM 內部外框的中心",
+    "en": "Centre of the BEAM interior"
+   },
+   "dims": {
+    "length": {
+     "value": 4.011,
+     "unit": "m",
+     "kind": "derived",
+     "sourceIds": [
+      "nasa-beam-2016"
+     ],
+     "quote": "the BEAM will measure 13.16 feet long and 10.5 feet in diameter",
+     "quoteLocation": "Quick facts, deployed configuration",
+     "note": {
+      "zh": "展開後的長度：13.16 ft × 0.3048 = 4.011 m（原文用英尺）",
+      "en": "Deployed length: 13.16 ft x 0.3048 = 4.011 m (the source gives feet)"
+     }
+    },
+    "diameter": {
+     "value": 3.2,
+     "unit": "m",
+     "kind": "derived",
+     "sourceIds": [
+      "nasa-beam-2016"
+     ],
+     "quote": "the BEAM will measure 13.16 feet long and 10.5 feet in diameter",
+     "quoteLocation": "Quick facts, deployed configuration",
+     "note": {
+      "zh": "展開後的外徑：10.5 ft × 0.3048 = 3.2 m（原文用英尺）",
+      "en": "Deployed outer diameter: 10.5 ft x 0.3048 = 3.2 m (the source gives feet)"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "F",
+     "to": "node3",
+     "state": "open",
+     "at": [
+      6.427,
+      0.013,
+      -0.614
+     ],
+     "atLocal": [
+      0.0,
+      0.0,
+      1.881
+     ],
+     "how": "estimated",
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "hatchMeshes": [],
+   "notes": [
+    {
+     "zh": "模型的內部直徑約 3.38 公尺，比 NASA 寫的展開後外徑 3.20 公尺還大；照原樣保留，沒有縮放。",
+     "en": "The interior model is about 3.38 m across, larger than the 3.20 m deployed outer diameter NASA gives; kept as is, not rescaled."
+    }
+   ],
+   "bytes": 1968244,
+   "triangles": 53237,
+   "modelBox": {
+    "min": [
+     -1.69,
+     -1.69,
+     -1.883
+    ],
+    "max": [
+     1.689,
+     1.69,
+     1.884
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "bishop",
+   "name": {
+    "zh": "商用氣閘艙 Bishop",
+    "en": "Nanoracks Bishop Airlock"
+   },
+   "file": "assets/bishop-shell.glb",
+   "from": {
+    "sourceId": "nasa3d-iss-internal",
+    "group": "Bishop_Empty",
+    "extraMeshes": [],
+    "droppedMeshes": []
+   },
+   "position": [
+    8.998,
+    0.015,
+    1.163
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "Bishop 內部外框的中心",
+    "en": "Centre of the Bishop interior"
+   },
+   "dims": {
+    "length": {
+     "value": null,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "沒查到一手數字：Nanoracks 的介面文件（Bishop Airlock IDD）網址連不上（憑證錯誤），Voyager 的官方頁只寫酬載尺寸；維基百科與 Spaceflight Now 寫的 1.8 公尺是二手，不採用。",
+      "en": "No first-hand number found: the Nanoracks interface document (Bishop Airlock IDD) could not be fetched (certificate error) and the Voyager product page gives only payload envelopes; the 1.8 m in Wikipedia and Spaceflight Now is second-hand and not used."
+     },
+     "note": {
+      "zh": "沒有數字，不能畫成 0。",
+      "en": "No number; never draw it as 0."
+     }
+    },
+    "diameter": {
+     "value": null,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "沒查到一手數字（原因同上）；二手資料寫約 2 公尺，不採用。",
+      "en": "No first-hand number found (same reason as above); second-hand sources say about 2 m, not used."
+     },
+     "note": {
+      "zh": "沒有數字，不能畫成 0。",
+      "en": "No number; never draw it as 0."
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "S",
+     "to": "node3",
+     "state": "closed",
+     "at": [
+      8.11,
+      0.015,
+      1.161
+     ],
+     "atLocal": [
+      -0.888,
+      0.0,
+      -0.002
+     ],
+     "how": "model hatch Node3_Int_Metal_Hatch_Port_Closed (on the Node 3 side)",
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [],
+   "notes": [
+    {
+     "zh": "節點三通往 Bishop 的艙門在模型裡是關著的（Node3_Int_Metal_Hatch_Port_Closed）；要飛進去，程式得把那片艙門藏起來。",
+     "en": "The Node 3 hatch to Bishop is closed in the model (Node3_Int_Metal_Hatch_Port_Closed); to fly in, the program has to hide that hatch panel."
+    }
+   ],
+   "bytes": 2248988,
+   "triangles": 57277,
+   "modelBox": {
+    "min": [
+     -0.799,
+     -0.81,
+     -0.81
+    ],
+    "max": [
+     0.799,
+     0.81,
+     0.81
+    ],
+    "note": {
+     "zh": "這個 GLB 自己座標裡的外框（公尺，不含一起放進來的艙間通道）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres, excluding the vestibules packed with it). It is the interior model (inner walls and racks), not the outer hull."
+    }
+   }
+  },
+  {
+   "id": "kibo",
+   "name": {
+    "zh": "日本實驗艙「希望號」（現在用的版本）",
+    "en": "Japanese Experiment Module Kibo, pressurized module (version in use)"
+   },
+   "file": "assets/kibo-shell.glb",
+   "from": {
+    "sourceId": "astrobee-media",
+    "group": "astrobee_iss/meshes/jpm.dae"
+   },
+   "position": [
+    2.125,
+    -0.012,
+    16.212
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "localOrigin": {
+    "zh": "kibo-shell 自己的原點：靠節點二那一端（x＝0），+X 朝氣閘、+Y 朝上；三個軸跟全站一樣，只需要平移",
+    "en": "kibo-shell's own origin: the Node 2 end (x = 0), +X towards the airlock, +Y up; its axes already match the station axes, so only a translation is needed"
+   },
+   "dims": {
+    "length": {
+     "value": 11.2,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "jaxa-jpm"
+     ],
+     "quote": "Length 11.2m",
+     "quoteLocation": "Specifications table",
+     "note": {
+      "zh": "全長",
+      "en": "Length"
+     }
+    },
+    "diameter": {
+     "value": 4.4,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "jaxa-jpm"
+     ],
+     "quote": "Outer 4.4m",
+     "quoteLocation": "Specifications table, Diameter",
+     "note": {
+      "zh": "外徑（艙外）",
+      "en": "outer (exterior)"
+     }
+    },
+    "innerDiameter": {
+     "value": 4.2,
+     "unit": "m",
+     "kind": "spec",
+     "sourceIds": [
+      "jaxa-jpm"
+     ],
+     "quote": "Inner 4.2m",
+     "quoteLocation": "Specifications table, Diameter",
+     "note": {
+      "zh": "內徑",
+      "en": "Inner diameter"
+     }
+    }
+   },
+   "ports": [
+    {
+     "face": "S",
+     "to": "node2",
+     "state": "open",
+     "at": [
+      2.001,
+      0.0,
+      16.214
+     ],
+     "atLocal": [
+      -0.124,
+      0.012,
+      0.002
+     ],
+     "how": "model vestibule Module_Connect005",
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "face": "O",
+     "to": "jlp",
+     "state": "open",
+     "at": [
+      9.748,
+      1.992,
+      16.211
+     ],
+     "atLocal": [
+      7.623,
+      2.004,
+      -0.001
+     ],
+     "how": "model vestibule Module_Connect006",
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "hatchMeshes": [],
+   "notes": [],
+   "alignment": {
+    "method": {
+     "zh": "只平移、不旋轉：用 ICP（最近點反覆對齊）把 kibo-shell 的頂點對到 FBX 裡的希望號（astrobee_media 的 readme 把這套艙內模型記為 IGOAL 的 ISS Interior；FBX 是新版），分三段各對一次，取靠節點二的兩段。",
+     "en": "Translation only, no rotation: ICP (iterative closest point) between kibo-shell vertices and the Kibo in the FBX (the astrobee_media readme credits this interior model to IGOAL; the FBX is a newer version), run on three sections; the two sections nearest Node 2 are used."
+    },
+    "translationInFbx": [
+     5.505,
+     -0.025,
+     15.052
+    ],
+    "medianResidualM": {
+     "node2End": 0.01,
+     "middle": 0.014,
+     "airlockEnd": 0.029
+    },
+    "note": {
+     "zh": "position ＝ translationInFbx ＋ frame.T。三段的中位殘差：靠節點二 1.0 公分、中段 1.4 公分、氣閘那一端 2.9 公分；接縫在節點二那一端。",
+     "en": "position = translationInFbx + frame.T. Median residuals of the three sections: 1.0 cm at the Node 2 end, 1.4 cm in the middle, 2.9 cm at the airlock end; the seam that matters is the Node 2 end."
+    }
+   },
+   "bytes": 3162860,
+   "triangles": 20458,
+   "modelBox": {
+    "min": [
+     -0.001,
+     -1.195,
+     -1.432
+    ],
+    "max": [
+     10.174,
+     1.883,
+     1.429
+    ],
+    "note": {
+     "zh": "kibo-shell 自己座標裡的外框（公尺）。",
+     "en": "Bounding box in kibo-shell's own coordinates (metres)."
+    }
+   },
+   "alternative": {
+    "file": "assets/kibo-shell-2024.glb",
+    "position": [
+     7.29,
+     0.0,
+     16.214
+    ],
+    "quaternion": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "bytes": 4920016,
+    "triangles": 26525,
+    "from": {
+     "sourceId": "nasa3d-iss-internal",
+     "group": "JPM",
+     "droppedMeshes": [
+      "JPM_Hatch_Nadir_Closed"
+     ]
+    },
+    "localOrigin": {
+     "zh": "希望號內部外框的中心",
+     "en": "Centre of the Kibo interior"
+    },
+    "modelBox": {
+     "min": [
+      -5.167,
+      -2.072,
+      -2.075
+     ],
+     "max": [
+      5.167,
+      2.105,
+      2.071
+     ]
+    },
+    "hatchMeshes": [
+     {
+      "name": "JPM_Hatch_Stbd",
+      "closed": false,
+      "centreLocal": [
+       -4.731,
+       1.338,
+       -0.002
+      ],
+      "size": [
+       0.198,
+       1.336,
+       1.343
+      ]
+     },
+     {
+      "name": "JPM_Hatch_Nadir",
+      "closed": false,
+      "centreLocal": [
+       3.831,
+       1.392,
+       -0.002
+      ],
+      "size": [
+       1.343,
+       0.185,
+       1.343
+      ]
+     }
+    ],
+    "note": {
+     "zh": "同一個 FBX 轉出來的希望號（有法線貼圖，跟其他艙同一套燈光材質）。程式現在用的是 kibo-shell.glb，這份只是備用，沒有接進任何程式。",
+     "en": "Kibo converted from the same FBX (with normal maps, same material set as the other modules). The program uses kibo-shell.glb; this one is an unused alternative."
+    }
+   }
+  }
+ ],
+ "connections": [
+  {
+   "a": {
+    "module": "node2",
+    "face": "A"
+   },
+   "b": {
+    "module": "destiny",
+    "face": "F"
+   },
+   "state": "open",
+   "at": [
+    0.001,
+    0.0,
+    11.803
+   ],
+   "size": [
+    1.279,
+    1.271,
+    0.239
+   ],
+   "how": "model vestibule Module_Connect003",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "Node 2 is attached to the forward end of the U.S. laboratory",
+    "quoteLocation": "printed p. 31 (PDF p. 32)",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "節點二接在命運號的前端。",
+     "en": "Node 2 is on the forward end of Destiny."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node2",
+    "face": "P"
+   },
+   "b": {
+    "module": "kibo",
+    "face": "S"
+   },
+   "state": "open",
+   "at": [
+    2.001,
+    0.0,
+    16.214
+   ],
+   "size": [
+    0.242,
+    1.271,
+    1.277
+   ],
+   "how": "model vestibule Module_Connect005",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015",
+     "jaxa-jpm"
+    ],
+    "quote": "Kibo, the Japanese laboratory, on the port side",
+    "quoteLocation": "printed p. 31 (PDF p. 32)",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "希望號在節點二的左舷；JAXA 也寫希望號端蓋右舷的被動對接環接節點二左舷的主動對接環。",
+     "en": "Kibo is on the port side of Node 2; JAXA also states the passive CBM on the starboard side of the PM endcone mates with the active CBM on the port side of Node 2."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node2",
+    "face": "S"
+   },
+   "b": {
+    "module": "columbus",
+    "face": "P"
+   },
+   "state": "open",
+   "at": [
+    -2.001,
+    0.0,
+    16.216
+   ],
+   "size": [
+    0.245,
+    1.271,
+    1.28
+   ],
+   "how": "model vestibule Module_Connect004",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "connects Columbus, the European laboratory, on the starboard side",
+    "quoteLocation": "printed p. 31 (PDF p. 32)",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "哥倫布號在節點二的右舷。",
+     "en": "Columbus is on the starboard side of Node 2."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node1",
+    "face": "F"
+   },
+   "b": {
+    "module": "destiny",
+    "face": "A"
+   },
+   "state": "open",
+   "at": [
+    -0.002,
+    0.013,
+    3.183
+   ],
+   "size": [
+    1.279,
+    1.271,
+    0.235
+   ],
+   "how": "model vestibule Module_Connect002",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "the U.S. Laboratory to the left (fore)",
+    "quoteLocation": "printed p. 30 (PDF p. 31), photo caption",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "命運號在節點一的前方（照片說明）。",
+     "en": "Destiny is forward of Node 1 (photo caption)."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node1",
+    "face": "S"
+   },
+   "b": {
+    "module": "quest",
+    "face": "P"
+   },
+   "state": "open",
+   "at": [
+    -2.004,
+    0.012,
+    1.162
+   ],
+   "size": [
+    0.245,
+    1.277,
+    1.277
+   ],
+   "how": "model vestibule Module_Connect000",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "the U.S. Airlock at the bottom (starboard)",
+    "quoteLocation": "printed p. 30 (PDF p. 31), photo caption",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "探索號氣閘艙在節點一的右舷（照片說明）。",
+     "en": "The Quest airlock is on the starboard side of Node 1 (photo caption)."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node1",
+    "face": "P"
+   },
+   "b": {
+    "module": "node3",
+    "face": "S"
+   },
+   "state": "open",
+   "at": [
+    2.007,
+    0.013,
+    1.159
+   ],
+   "size": [
+    0.257,
+    1.271,
+    1.278
+   ],
+   "how": "model vestibule Module_Connect001",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "Node 3 is attached to the port side of Node 1",
+    "quoteLocation": "printed p. 32 (PDF p. 33)",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "節點三在節點一的左舷。",
+     "en": "Node 3 is on the port side of Node 1."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node3",
+    "face": "F"
+   },
+   "b": {
+    "module": "pmm",
+    "face": "A"
+   },
+   "state": "open",
+   "at": [
+    6.429,
+    0.013,
+    3.159
+   ],
+   "size": [
+    1.279,
+    1.271,
+    0.239
+   ],
+   "how": "model vestibule Module_Connect007",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015",
+     "nasa-pmm-2015"
+    ],
+    "quote": "the PMM will be relocated from the Node 1 nadir port to the Node 3 forward port",
+    "quoteLocation": "printed p. 32 (PDF p. 33)",
+    "asOf": "2015-05-27",
+    "note": {
+     "zh": "2015 年的計畫寫要搬到節點三前方；NASA 2015-05-27 的部落格寫已經從團結號搬到寧靜號（沒寫哪一個艙口）。",
+     "en": "The 2015 plan moves it to the Node 3 forward port; NASA's 2015-05-27 blog says it was relocated from Unity to Tranquility (port not named)."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "kibo",
+    "face": "O"
+   },
+   "b": {
+    "module": "jlp",
+    "face": "D"
+   },
+   "state": "open",
+   "at": [
+    9.748,
+    1.992,
+    16.211
+   ],
+   "size": [
+    1.271,
+    0.245,
+    1.277
+   ],
+   "how": "model vestibule Module_Connect006",
+   "real": {
+    "sourceIds": [
+     "jaxa-jlp"
+    ],
+    "quote": "The ELM-PS was relocated to the zenith side of the PM, its final position on June 7, 2008",
+    "quoteLocation": "ELM-PS page, Outline",
+    "asOf": "2008-06-07",
+    "note": {
+     "zh": "保管室在希望號的天頂。",
+     "en": "The ELM-PS is on the zenith side of the Kibo pressurized module."
+    }
+   }
+  },
+  {
+   "a": {
+    "module": "node3",
+    "face": "D"
+   },
+   "b": {
+    "module": "cupola",
+    "face": "O"
+   },
+   "state": "open",
+   "at": [
+    6.427,
+    -1.841,
+    1.16
+   ],
+   "size": null,
+   "how": "estimated",
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "the Cupola is berthed on its nadir (Earth facing) port",
+    "quoteLocation": "printed p. 32 (PDF p. 33)",
+    "asOf": "2015-09",
+    "note": {
+     "zh": "穹頂艙在節點三的天底。",
+     "en": "The Cupola is on the nadir port of Node 3."
+    }
+   },
+   "estimated": {
+    "zh": "模型沒有這一段艙間通道。位置＝節點三艙軸上、穹頂艙頂面（y＝-1.816）與節點三底面（y＝-1.867）的中間。兩個模型在這裡重疊約 5 公分。",
+    "en": "The model has no vestibule here. at = on the Node 3 axis, midway between the Cupola top (y = -1.816) and the Node 3 bottom (y = -1.867). The two models overlap by about 5 cm here."
+   }
+  },
+  {
+   "a": {
+    "module": "node3",
+    "face": "A"
+   },
+   "b": {
+    "module": "beam",
+    "face": "F"
+   },
+   "state": "open",
+   "at": [
+    6.427,
+    0.013,
+    -0.614
+   ],
+   "size": null,
+   "how": "estimated",
+   "real": {
+    "sourceIds": [
+     "nasa-beam-2016"
+    ],
+    "quote": "attach it to the aft section of the Tranquility Node",
+    "quoteLocation": "Quick facts",
+    "asOf": "2016-03",
+    "note": {
+     "zh": "BEAM 接在寧靜號（節點三）的後方。",
+     "en": "BEAM attaches to the aft of Tranquility (Node 3)."
+    }
+   },
+   "estimated": {
+    "zh": "模型沒有這一段艙間通道。位置＝節點三艙軸上、BEAM 前端（z＝-0.611）與節點三後面（z＝-0.617）的中間。",
+    "en": "The model has no vestibule here. at = on the Node 3 axis, midway between the BEAM front (z = -0.611) and the Node 3 aft face (z = -0.617)."
+   }
+  },
+  {
+   "a": {
+    "module": "node3",
+    "face": "P"
+   },
+   "b": {
+    "module": "bishop",
+    "face": "S"
+   },
+   "state": "closed",
+   "at": [
+    8.11,
+    0.015,
+    1.161
+   ],
+   "size": [
+    0.18,
+    1.344,
+    1.343
+   ],
+   "how": "model hatch Node3_Int_Metal_Hatch_Port_Closed (closed)",
+   "real": {
+    "sourceIds": [
+     "nasa-bishop-2020"
+    ],
+    "quote": "the port side of the Tranquility module",
+    "quoteLocation": "photo caption, Dec. 20, 2020",
+    "asOf": "2020-12-20",
+    "note": {
+     "zh": "Bishop 在寧靜號（節點三）的左舷。",
+     "en": "Bishop is on the port side of Tranquility (Node 3)."
+    }
+   }
+  }
+ ],
+ "closedPortsWithoutModule": [
+  {
+   "module": "node2",
+   "face": "F",
+   "hatch": "Node2_Int_Metal_Hatch_Fwd_Closed",
+   "at": [
+    0.0,
+    -0.002,
+    17.916
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "the Pressurized Mating Adaptor 2 (PMA-2) on the forward side",
+    "quoteLocation": "printed p. 31 (PDF p. 32)",
+    "note": {
+     "zh": "真實是第二加壓對接轉接器（PMA-2）。",
+     "en": "In reality Pressurized Mating Adapter 2 (PMA-2)."
+    }
+   }
+  },
+  {
+   "module": "node2",
+   "face": "O",
+   "hatch": "Node2_Int_Metal_Hatch_Zenith_Closed",
+   "at": [
+    -0.015,
+    1.685,
+    16.22
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-pma3-2017"
+    ],
+    "quote": "complete the PMA-3 attachment work on the Harmony's space-facing port",
+    "quoteLocation": "blog post, March 27, 2017",
+    "note": {
+     "zh": "真實是 PMA-3（2017-03-26 從節點三搬來）。",
+     "en": "In reality PMA-3 (moved here from Node 3 on 2017-03-26)."
+    }
+   }
+  },
+  {
+   "module": "node2",
+   "face": "D",
+   "hatch": "Node2_Int_Metal_Hatch_Nadir_Closed",
+   "at": [
+    -0.002,
+    -1.727,
+    16.215
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "On the nadir (Earth-facing) side, Node 2 provides a berthing port for the H-II Transfer Vehicle (HTV)",
+    "quoteLocation": "printed p. 31 (PDF p. 32)",
+    "note": {
+     "zh": "真實是來訪貨運船的停靠口；模型在門外留了一段艙間通道（Module_Connect008）。",
+     "en": "In reality a berthing port for visiting cargo vehicles; the model keeps a vestibule outside the hatch (Module_Connect008)."
+    }
+   }
+  },
+  {
+   "module": "node1",
+   "face": "A",
+   "hatch": "Node1_Int_Metal_Hatch_Aft_Closed",
+   "at": [
+    -0.003,
+    -0.002,
+    -1.69
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "the Russian segment FGB to the right (aft)",
+    "quoteLocation": "printed p. 30 (PDF p. 31), photo caption",
+    "note": {
+     "zh": "真實往後是 PMA-1 與俄羅斯段（曙光號 FGB）；整個俄羅斯段沒有艙內模型。",
+     "en": "In reality PMA-1 and the Russian segment (FGB Zarya) are aft; there is no interior model of the Russian segment."
+    }
+   }
+  },
+  {
+   "module": "node1",
+   "face": "O",
+   "hatch": "Node1_Int_Metal_Hatch_Zenith_Closed",
+   "at": [
+    -0.015,
+    1.702,
+    1.16
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "Node 1's six ports provide berthing connections to the Z1 Truss",
+    "quoteLocation": "printed p. 30 (PDF p. 31)",
+    "note": {
+     "zh": "真實是 Z1 桁架（不是加壓艙）。",
+     "en": "In reality the Z1 truss (not a pressurized module)."
+    }
+   }
+  },
+  {
+   "module": "node1",
+   "face": "D",
+   "hatch": "Node1_Int_Metal_Hatch_Nadir_Closed",
+   "at": [
+    0.012,
+    -1.671,
+    1.16
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "the Node 1 nadir port will be available as a second berthing port",
+    "quoteLocation": "printed p. 30 (PDF p. 31)",
+    "note": {
+     "zh": "真實是 2015 年起給來訪貨運船的停靠口。",
+     "en": "In reality a berthing port for visiting cargo vehicles from 2015."
+    }
+   }
+  },
+  {
+   "module": "node3",
+   "face": "O",
+   "hatch": "Node3_Int_Metal_Hatch_Zenith_Closed",
+   "at": [
+    6.424,
+    1.693,
+    1.154
+   ],
+   "real": {
+    "sourceIds": [
+     "nasa-iss-guide-2015"
+    ],
+    "quote": "The zenith port has been inhibited and modified to become the parking location for the Special Purpose Dexterous Manipulator",
+    "quoteLocation": "printed p. 32 (PDF p. 33)",
+    "note": {
+     "zh": "真實這個艙口不用，改成機械手 SPDM 的停放處。",
+     "en": "In reality this port is inhibited and used as a parking place for the SPDM robot."
+    }
+   }
+  }
+ ],
+ "discrepancies": [
+  {
+   "id": "hub-spacing",
+   "what": {
+    "zh": "節點一中心到節點二中心的距離：艙內模型 15.055 公尺；艙外模型 iss.glb 約 16.215 公尺；Astrobee 的 URDF 是 15.437 公尺。沒有查到一手公開的真實值。",
+    "en": "Distance from the Node 1 centre to the Node 2 centre: 15.055 m in the interior model, about 16.215 m in the exterior model iss.glb, 15.437 m in the Astrobee URDF. No first-hand published real value was found."
+   },
+   "value": {
+    "value": null,
+    "unit": "m",
+    "kind": "spec",
+    "sourceIds": [],
+    "gapKind": "notFound",
+    "why": {
+     "zh": "NASA 的參考手冊只給各艙長度，沒有給節點中心之間的距離；用各艙長度相加是推算，不是一手數字。",
+     "en": "The NASA reference guide gives module lengths only, not the distance between node centres; adding module lengths would be an estimate, not a first-hand number."
+    },
+    "note": {
+     "zh": "真實的距離。",
+     "en": "The real distance."
+    }
+   },
+   "consequence": {
+    "zh": "因為對齊的是節點二，艙內的節點一比艙外模型的節點一往前約 1.16 公尺，接在節點一上的各艙（節點三、探索號、穹頂艙、永久多用途艙、BEAM、Bishop）跟著整組往前；命運號夾在中間，跟艙外模型差多少沒有量。同時顯示艙外模型時，這幾艙的牆會跟艙外的殼對不齊。",
+    "en": "Because Node 2 is the anchor, the interior Node 1 sits about 1.16 m forward of the Node 1 of the exterior model, and the modules attached to it (Node 3, Quest, Cupola, PMM, BEAM, Bishop) move forward with it; Destiny lies in between and its offset from the exterior model was not measured. Shown together with the exterior model, their walls do not line up with its hull."
+   },
+   "sourceIds": [
+    "nasa3d-iss-internal",
+    "iss-glb",
+    "astrobee-media"
+   ]
+  },
+  {
+   "id": "exterior-config",
+   "what": {
+    "zh": "艙外模型 iss.glb 是比較舊的配置：永久多用途艙還在節點一下方、PMA-3 還在節點三左舷，沒有 BEAM 與 Bishop。艙內模型（2024 年版）是 2020 年 12 月以後的配置：永久多用途艙在節點三前方、BEAM 在節點三後方、Bishop 在節點三左舷。",
+    "en": "The exterior model iss.glb shows an older configuration: PMM below Node 1 and PMA-3 on the port side of Node 3, no BEAM and no Bishop. The interior model (2024 version) shows the configuration after December 2020: PMM forward of Node 3, BEAM aft of Node 3, Bishop on the port side of Node 3."
+   },
+   "sourceIds": [
+    "iss-glb",
+    "nasa3d-iss-internal",
+    "nasa-pmm-2015",
+    "nasa-beam-2016",
+    "nasa-bishop-2020"
+   ]
+  },
+  {
+   "id": "joins-match",
+   "what": {
+    "zh": "艙內模型各艙接在哪一艙、哪一面，跟上面 connections 每一筆引的真實配置一致；沒有找到接錯的。",
+    "en": "Which module each interior module joins, and on which side, agrees with the real configuration cited for each entry in connections; no wrong join was found."
+   },
+   "sourceIds": [
+    "nasa-iss-guide-2015",
+    "jaxa-jpm",
+    "jaxa-jlp",
+    "nasa-beam-2016",
+    "nasa-bishop-2020"
+   ]
+  },
+  {
+   "id": "interior-vs-hull",
+   "what": {
+    "zh": "各艙 modelBox 是艙內模型（內壁、機架），比 dims 裡的真實外部尺寸小，這是正常的；例外是 BEAM（模型內徑約 3.38 公尺，比真實外徑 3.20 公尺大）與永久多用途艙（模型約 4.35 公尺，比真實內徑 4.21 公尺大）。",
+    "en": "Each modelBox is the interior model (inner walls and racks) and is smaller than the real exterior dims, as expected; the exceptions are BEAM (model about 3.38 m across, larger than the real 3.20 m outer diameter) and the PMM (model about 4.35 m, larger than the real 4.21 m inner diameter)."
+   },
+   "sourceIds": [
+    "nasa3d-iss-internal",
+    "nasa-iss-guide-2015",
+    "nasa-beam-2016"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "nasa3d-iss-internal",
+   "type": "web",
+   "org": "NASA (NASA 3D Resources)",
+   "title": "International Space Station (ISS) (E) (Internal), FBX, ISS_Interior_PBR_24.05_revA",
+   "url": "https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/3D%20Models",
+   "license": "These assets are free and without copyright. (README); NASA Media Usage Guidelines apply",
+   "fetchedAt": "2026-12-30T08:08:24Z",
+   "note": {
+    "zh": "原檔在 素材原始檔/nasa3d_iss_e_internal_11ebb4e/（7z 分割檔 8 個），解開的 FBX 在 素材原始檔/nasa3d_iss_e_internal_11ebb4e_extracted/。",
+    "en": "Raw files in 素材原始檔/nasa3d_iss_e_internal_11ebb4e/ (8 split 7z parts); the extracted FBX is in 素材原始檔/nasa3d_iss_e_internal_11ebb4e_extracted/."
+   }
+  },
+  {
+   "id": "astrobee-media",
+   "type": "web",
+   "org": "NASA (Astrobee project)",
+   "title": "nasa/astrobee_media, astrobee_iss (meshes and urdf/model.urdf)",
+   "url": "https://github.com/nasa/astrobee_media/tree/1cb0620121099cc848f5a3db480464188dc91ea3/astrobee_iss",
+   "license": "All multimedia is covered by NASAs Media Usage Guidelines. (readme)",
+   "fetchedAt": "2026-12-30T08:07:51Z"
+  },
+  {
+   "id": "nasa-media-guidelines",
+   "type": "web",
+   "org": "NASA",
+   "title": "NASA Images and Media Usage Guidelines",
+   "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "license": "NASA content generally not subject to copyright in the United States; no implied endorsement; NASA insignia not in the public domain",
+   "fetchedAt": "2026-12-30T08:07:53Z"
+  },
+  {
+   "id": "nasa-iss-guide-2015",
+   "type": "literature",
+   "org": "NASA Johnson Space Center",
+   "title": "Reference Guide to the International Space Station, Utilization Edition (NP-2015-05-022-JSC, September 2015)",
+   "url": "https://www.nasa.gov/wp-content/uploads/2017/09/np-2015-05-022-jsc-iss-guide-2015-update-111015-508c.pdf",
+   "license": "NASA publication (NASA Media Usage Guidelines)",
+   "fetchedAt": "2026-12-30T08:39:22Z",
+   "sha256": "fd886e9e42079982081b7c6c06700828b3017f82952b5c6da063ebcd5d4bf933",
+   "quote": "Node 2 is attached to the forward end of the U.S. laboratory",
+   "quoteLocation": "printed p. 31 (PDF p. 32)",
+   "note": {
+    "zh": "PDF 留了一份在 素材原始檔/nasa_iss_reference_guide_2015/。每一格的 quoteLocation 寫的是印在頁面上的頁碼，PDF 頁碼要加 1。",
+    "en": "A copy of the PDF is in 素材原始檔/nasa_iss_reference_guide_2015/. Each quoteLocation gives the printed page number; the PDF page is one more."
+   }
+  },
+  {
+   "id": "jaxa-jpm",
+   "type": "web",
+   "org": "JAXA",
+   "title": "Kibo Pressurized Module (PM)",
+   "url": "https://iss.jaxa.jp/en/about/kibo/jpm/",
+   "license": "JAXA website terms (not checked for reuse; only facts cited)",
+   "fetchedAt": "2026-12-30T08:44:00Z"
+  },
+  {
+   "id": "jaxa-jlp",
+   "type": "web",
+   "org": "JAXA",
+   "title": "Experiment Logistics Module - Pressurized Section (ELM-PS)",
+   "url": "https://iss.jaxa.jp/en/about/kibo/jlp/",
+   "license": "JAXA website terms (not checked for reuse; only facts cited)",
+   "fetchedAt": "2026-12-30T08:44:00Z"
+  },
+  {
+   "id": "nasa-beam-2016",
+   "type": "literature",
+   "org": "NASA",
+   "title": "Bigelow Expandable Activity Module (BEAM) fact sheet, March 2016",
+   "url": "https://www.nasa.gov/sites/default/files/atoms/files/2016-march-beam-factsheet-508.pdf",
+   "license": "NASA publication (NASA Media Usage Guidelines)",
+   "fetchedAt": "2026-12-30T08:40:41Z",
+   "sha256": "0db936765c5e532cc6927673351ff43b1f43c42aec4a818d229c36b6b9600720",
+   "quote": "attach it to the aft section of the Tranquility Node",
+   "quoteLocation": "Quick facts",
+   "note": {
+    "zh": "PDF 留了一份在 素材原始檔/nasa_beam_factsheet_2016/。",
+    "en": "A copy of the PDF is in 素材原始檔/nasa_beam_factsheet_2016/."
+   }
+  },
+  {
+   "id": "nasa-pmm-2015",
+   "type": "web",
+   "org": "NASA",
+   "title": "Leonardo Cargo Module Bolted to New Home (Space Station blog, 2015-05-27)",
+   "url": "https://www.nasa.gov/blogs/spacestation/2015/05/27/leonardo-cargo-module-bolted-to-new-home/",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-30T08:42:00Z"
+  },
+  {
+   "id": "nasa-pma3-2017",
+   "type": "web",
+   "org": "NASA",
+   "title": "Weekend Robotics Work Sets Up Thursday Spacewalk (Space Station blog, 2017-03-27)",
+   "url": "https://www.nasa.gov/blogs/spacestation/2017/03/27/weekend-robotics-work-sets-up-thursday-spacewalk/",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-30T08:42:00Z"
+  },
+  {
+   "id": "nasa-bishop-2020",
+   "type": "web",
+   "org": "NASA",
+   "title": "The Nanoracks Bishop airlock is pictured next to BEAM (image article)",
+   "url": "https://www.nasa.gov/image-article/nanoracks-bishop-airlock-pictured-next-beam/",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-30T08:42:00Z"
+  },
+  {
+   "id": "iss-glb",
+   "type": "web",
+   "org": "NASA (exterior model already in this project)",
+   "title": "assets/iss.glb (ISS_stationary.glb)",
+   "url": "https://github.com/nasa/NASA-3D-Resources",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-28T14:33:00Z",
+   "note": {
+    "zh": "專案裡原本就有的艙外模型；只拿來對齊原點，沒有改動。",
+    "en": "The exterior model already in this project; used only to anchor the origin, not modified."
+   }
+  }
+ ]
+}

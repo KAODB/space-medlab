@@ -2,6 +2,7 @@
 // 算法搬自 ../成分往上推估/推估.py。沒有數字的地方一律回 null，不用 0 代替。單位：秒、°C、戈雷、莫耳／公升。
 const AXIS_IDS = ['radiation', 'temperature', 'freezing', 'vacuum', 'microgravity', 'light'];
 const GRADES = ['算', '文', '理', '空', '—']; // 順序＝有多少根據，多到少
+const GAPS = ['unmeasured', 'notFound']; // 某一軸算不出數字時是哪一種空：unmeasured＝公開資料確定沒有人量過（要附出處）；notFound＝沒查到，沒把握一律用這個
 const CONSTANTS = ['kRefPerMonth', 'refTempC', 'activationEnergy', 'gasConstant', 'daysPerMonth', 'yieldAll', 'proteinMolPerL', 'limit', 'minTempC', 'maxDataTempC'];
 const KELVIN = 273.15, DAY = 86400;
 // 輸入的合理範圍：只用來擋單位傳錯（例如把 K 當成 °C），不是物理數字
@@ -30,7 +31,13 @@ export function loadProduct(json) {
   need(p.limitPct > 0 && p.limitPct < 100, `limitPct 要在 0 和 100 之間，收到 ${p.limitPct}`);
   for (const g of GRADES) need(isBi(p.grades?.[g]?.name) && isBi(p.grades[g].text), `grades 缺「${g}」`);
   need(Array.isArray(p.axes) && p.axes.map(a => a.id).join() === AXIS_IDS.join(), `axes 要照順序是 ${AXIS_IDS.join('、')}`);
-  p.axes.forEach(a => need(isBi(a.name), `axes 的 ${a.id} 缺名稱`));
+  p.axes.forEach(a => {
+    const g = a.gap, where = `axes 的 ${a.id}.gap`, cited = t => p.sources?.some(s => s.text === t && /^https?:\/\//.test(s.url ?? ''));
+    need(isBi(a.name), `axes 的 ${a.id} 缺名稱`);
+    need(GAPS.includes(g?.gapKind), `${where} 的 gapKind 只能是 ${GAPS.join(' 或 ')}：${g?.gapKind}`);
+    need(isBi(g.why), `${where} 缺中文或英文的 why`);
+    need(g.gapKind !== 'unmeasured' || (Array.isArray(g.sources) && g.sources.length > 0 && g.sources.every(cited)), `${where} 標 unmeasured（確認沒人量過）要附證據：出處要列在 sources 裡、而且有網址`);
+  });
   for (const c of CONSTANTS) need(Number.isFinite(p.model?.[c]?.value) && Array.isArray(p.model[c].sources), `model.${c} 沒有數值或出處欄`);
   for (const c of ['kRefPerMonth', 'activationEnergy', 'gasConstant', 'daysPerMonth', 'yieldAll', 'proteinMolPerL']) need(p.model[c].value > 0, `model.${c} 要大於 0`);
   need(p.model.limit.value === p.limitPct, 'limitPct 跟 model.limit 不一致');
@@ -239,7 +246,7 @@ export function startRun(product, { parts } = {}) {
     const cells = chosen.map(q => ({ name: q.name, ...q.cells[axis] })), grade = GRADES.find(g => cells.some(c => c.grade === g));
     const told = cells.filter(c => c.grade === grade || !'空—'.includes(c.grade));
     const why = chosen.length === 1 || '空—'.includes(grade) ? told[0].text : joinBi(told.map(c => bi(`${c.name.zh}：${c.text.zh}`, `${c.name.en}: ${c.text.en}`)), '；', '; ');
-    return { used: null, value: null, unit: null, grade, why, sources: uniq(told.map(c => c.source).filter(isText)) };
+    return { used: null, value: null, unit: null, grade, why, sources: uniq(told.map(c => c.source).filter(isText)), gap: product.axes.find(a => a.id === axis).gap }; // gap：這一軸是哪一種空（資料檔 axes[].gap）
   }
   // 自由基彼此復合算不算數，是算出來的、不是假設的：fateLine 把那一趟的穩態濃度與各條去路的佔比寫進來
   function fateLine(fate) {

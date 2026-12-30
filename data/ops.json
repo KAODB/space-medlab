@@ -1,0 +1,222 @@
+{
+  "schema": "ops/1",
+  "fetchedAt": "2026-12-30",
+  "about": {
+    "zh": "太空實驗室的格位規格（單格 MLE、雙格 MLE、1U 的倍數）、冷凍櫃的容積、自動執行與太空人操作的例子。EXPRESS 機架每格的重量上限與 MELFI 杜瓦瓶的容積直接引用 data/iss.json（寫成 {\"iss\": \"設施/槽位/欄位\"}）；太空人時間的價錢與上限在 data/budget.json，這裡不重抄。每個數字都附出處。查不到的寫 null，並註明是哪一種缺：unmeasured 是有官方說法證明沒公開，notFound 是這次沒查到。",
+    "en": "Slot formats of space labs (single MLE, double MLE, multiples of 1U), freezer volumes, and examples of automated versus crew-operated work. The EXPRESS per-locker mass limit and the MELFI dewar volume are referenced from data/iss.json (written as {\"iss\": \"facility/slot/field\"}); crew-time price and cap are in data/budget.json and not copied here. Every number cites a source. Missing values are null with a gap kind: unmeasured = an official statement shows it is not published; notFound = not found in this search."
+  },
+  "sources": [
+    {
+      "id": "vast-haven1-lab", "type": "web", "org": "Vast",
+      "title": "Haven-1 Lab (Vast website page)",
+      "url": "https://www.vastspace.com/haven-1-lab",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "issnl-tangolab", "type": "web", "org": "ISS National Laboratory",
+      "title": "Facility page: TangoLab (Space Tango)",
+      "url": "https://issnationallab.org/?p=42244",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "issnl-spacetango-2017", "type": "web", "org": "ISS National Laboratory",
+      "title": "Space Tango: research in a box (article)",
+      "url": "https://www.issnationallab.org/space-tango-research-in-a-box/",
+      "published": "2017-11-30",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "icecubes-services", "type": "web", "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes services page",
+      "url": "https://www.icecubesservice.com/services/",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "icecubes-icf-factsheet", "type": "datasheet", "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes Facility (ICF) factsheet v1.1",
+      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICE-Cubes-ICF-factsheet-v1.1.pdf",
+      "published": "2025",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "icecubes-ird", "type": "datasheet", "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes Facility to Experiment Cube Interface Requirements Document (ICU-SA-RQ-004, issue 1.8.0)",
+      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
+      "published": "2022-05-16",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "uab-merlin", "type": "web", "org": "University of Alabama at Birmingham, Engineering Innovation and Technology Development",
+      "title": "MERLIN (cold stowage project page)",
+      "url": "https://www.uab.edu/engineering/eitd/projects/cold-stowage/merlin",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "issnl-adsep", "type": "web", "org": "ISS National Laboratory",
+      "title": "Facility page: ADSEP (Redwire)",
+      "url": "https://issnationallab.org/?p=42257",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "bioserve-biocell", "type": "web", "org": "BioServe Space Technologies, University of Colorado Boulder",
+      "title": "BioCell (spaceflight hardware page)",
+      "url": "https://colorado.edu/center/bioserve/spaceflight-hardware/biocell",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30"
+    }
+  ],
+
+  "formats": {
+    "MLE": {
+      "name": { "zh": "中層艙置物櫃（MLE）", "en": "Middeck Locker Equivalent (MLE)" },
+      "outerCm": {
+        "value": null, "unit": "cm", "gapKind": "notFound", "sourceIds": [],
+        "why": { "zh": "這次沒查到 MLE 外部長寬高的官方數字；Vast、Starlab、Orbital Reef 與 ISS 都用 MLE 算格位，但看過的頁面都沒寫一格多大。", "en": "No official outer dimensions of an MLE were found this time; Vast, Starlab, Orbital Reef and the ISS all count slots in MLE, but none of the pages read gives its size." },
+        "note": { "zh": "一格 MLE 的外部長寬高。", "en": "Outer dimensions of one MLE." }
+      }
+    },
+    "U": {
+      "name": { "zh": "1U 方塊", "en": "1U cube" },
+      "edgeCm": {
+        "value": 10, "unit": "cm", "kind": "official", "sourceIds": ["issnl-spacetango-2017", "issnl-tangolab", "icecubes-services"],
+        "note": { "zh": "1U＝10 × 10 × 10 公分，拼成 2U、4U、6U、9U 這類大小（Space Tango 的 CubeLab；ICE Cubes 的方塊從 1U 起）。", "en": "1U = 10 x 10 x 10 cm, combined into sizes such as 2U, 4U, 6U and 9U (Space Tango CubeLabs; ICE Cubes cubes start at 1U)." }
+      }
+    }
+  },
+
+  "bays": {
+    "express": {
+      "name": { "zh": "ISS 的 EXPRESS 機架（置物櫃位）", "en": "ISS EXPRESS rack (locker positions)" },
+      "format": "MLE", "host": "express", "sourceIds": ["ntrs-20030062135"],
+      "note": { "zh": "每座 8 個置物櫃位，可裝單格、雙格或四格大小的容器（data/iss.json）。", "en": "Eight locker positions per rack, taking single, double or quad containers (data/iss.json)." },
+      "sizes": [
+        {
+          "units": { "value": 1, "unit": "MLE", "kind": "official", "sourceIds": ["ntrs-20030062135"], "note": { "zh": "單格容器佔一個置物櫃位。", "en": "A single container takes one locker position." } },
+          "massKg": { "iss": "express/mdl/massLimit" },
+          "powerW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["ntrs-20030062135"],
+            "why": { "zh": "data/iss.json 只記了每格的冷卻（空氣 150 瓦；水冷 500 瓦，每座最多兩格）與整座 2000 瓦，沒有每格的供電上限；這次沒有回原文查。", "en": "data/iss.json records only per-position cooling (150 W by air; 500 W by water, at most two positions per rack) and 2000 W per rack, not a per-position power limit; the paper was not re-read this time." },
+            "note": { "zh": "一個置物櫃位最多給幾瓦。", "en": "Power available to one locker position." }
+          }
+        },
+        {
+          "units": { "value": 2, "unit": "MLE", "kind": "official", "sourceIds": ["ntrs-20030062135"], "note": { "zh": "雙格容器佔兩個置物櫃位。", "en": "A double container takes two locker positions." } },
+          "massKg": {
+            "value": null, "unit": "kg", "gapKind": "notFound", "sourceIds": ["ntrs-20030062135"],
+            "why": { "zh": "只查到單格 72 磅，雙格容器的重量上限沒查到。", "en": "Only the 72 lb single-locker limit was found; no limit for double containers." },
+            "note": { "zh": "雙格容器的重量上限。", "en": "Mass limit of a double container." }
+          },
+          "powerW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["ntrs-20030062135"],
+            "why": { "zh": "每個置物櫃位的供電上限都沒查到（見單格）。", "en": "No per-position power limit was found (see the single size)." },
+            "note": { "zh": "雙格容器最多給幾瓦。", "en": "Power available to a double container." }
+          }
+        },
+        {
+          "units": { "value": 4, "unit": "MLE", "kind": "official", "sourceIds": ["ntrs-20030062135"], "note": { "zh": "四格容器佔四個置物櫃位。", "en": "A quad container takes four locker positions." } },
+          "massKg": {
+            "value": null, "unit": "kg", "gapKind": "notFound", "sourceIds": ["ntrs-20030062135"],
+            "why": { "zh": "只查到單格 72 磅，四格容器的重量上限沒查到。", "en": "Only the 72 lb single-locker limit was found; no limit for quad containers." },
+            "note": { "zh": "四格容器的重量上限。", "en": "Mass limit of a quad container." }
+          },
+          "powerW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["ntrs-20030062135"],
+            "why": { "zh": "每個置物櫃位的供電上限都沒查到（見單格）。", "en": "No per-position power limit was found (see the single size)." },
+            "note": { "zh": "四格容器最多給幾瓦。", "en": "Power available to a quad container." }
+          }
+        }
+      ]
+    },
+    "vast-haven1": {
+      "name": { "zh": "Vast Haven-1 的實驗格位", "en": "Vast Haven-1 lab slots" },
+      "format": "MLE", "host": null, "sourceIds": ["vast-haven1-lab"],
+      "note": { "zh": "商業太空站 Haven-1，不在 ISS 上：28 VDC、送風冷卻、乙太網路；太空人操作，也能從地面遠端下指令。", "en": "Commercial station Haven-1, not on the ISS: 28 VDC, forced-air cooling, Ethernet; operated by the crew or commanded remotely from the ground." },
+      "sizes": [
+        {
+          "units": { "value": 1, "unit": "MLE", "kind": "official", "sourceIds": ["vast-haven1-lab"], "note": { "zh": "單格。", "en": "Single slot." } },
+          "massKg": { "value": 30, "unit": "kg", "kind": "official", "sourceIds": ["vast-haven1-lab"], "note": { "zh": "單格限重 30 公斤。", "en": "Single slot: 30 kg maximum." } },
+          "powerW": { "value": 100, "unit": "W", "kind": "official", "sourceIds": ["vast-haven1-lab"], "note": { "zh": "單格 100 瓦，28 VDC。", "en": "Single slot: 100 W at 28 VDC." } }
+        },
+        {
+          "units": { "value": 2, "unit": "MLE", "kind": "official", "sourceIds": ["vast-haven1-lab"], "note": { "zh": "兩格合併成一個雙格。", "en": "Two slots combined into one double slot." } },
+          "massKg": { "value": 60, "unit": "kg", "kind": "official", "sourceIds": ["vast-haven1-lab"], "note": { "zh": "雙格限重 60 公斤。", "en": "Double slot: 60 kg maximum." } },
+          "powerW": { "value": 200, "unit": "W", "kind": "official", "sourceIds": ["vast-haven1-lab"], "note": { "zh": "雙格 200 瓦，28 VDC。", "en": "Double slot: 200 W at 28 VDC." } }
+        }
+      ]
+    },
+    "tangolab": {
+      "name": { "zh": "Space Tango 的 TangoLab", "en": "Space Tango TangoLab" },
+      "format": "U", "host": "express", "sourceIds": ["issnl-tangolab"],
+      "note": { "zh": "佔 EXPRESS 機架的一格置物櫃，兩個槽各放一個 CubeLab；裝在哪一座 EXPRESS 機架沒查到。", "en": "Takes one EXPRESS locker; two slots, one CubeLab each; which EXPRESS rack holds it was not found." },
+      "sizes": [
+        {
+          "units": { "value": 9, "unit": "U", "kind": "official", "sourceIds": ["issnl-tangolab"], "note": { "zh": "每槽放一個 9U 的 CubeLab。", "en": "Each slot holds one 9U CubeLab." } },
+          "massKg": {
+            "value": null, "unit": "kg", "gapKind": "notFound", "sourceIds": ["issnl-tangolab"],
+            "why": { "zh": "設施頁沒寫 CubeLab 的重量上限。", "en": "The facility page gives no CubeLab mass limit." },
+            "note": { "zh": "一個 CubeLab 的重量上限。", "en": "Mass limit of one CubeLab." }
+          },
+          "powerW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["issnl-tangolab"],
+            "why": { "zh": "設施頁只寫給 12 V、5 V、3.3 V 的電與 USB、乙太網路，沒寫幾瓦。", "en": "The facility page lists 12 V, 5 V and 3.3 V supplies with USB and Ethernet, but no wattage." },
+            "note": { "zh": "一個 CubeLab 最多給幾瓦。", "en": "Power available to one CubeLab." }
+          }
+        }
+      ]
+    },
+    "ice-cubes": {
+      "name": { "zh": "ICE Cubes 設施", "en": "ICE Cubes Facility" },
+      "format": "U", "host": "epm", "sourceIds": ["icecubes-ird", "icecubes-services"],
+      "note": { "zh": "裝在 Columbus 艙的 EPM 機架裡；方塊送上站後由太空人裝上設施。", "en": "Housed in the EPM rack of Columbus; cubes are installed into the facility by the crew after they arrive." },
+      "sizes": [
+        {
+          "units": { "value": 20, "unit": "U", "kind": "official", "sourceIds": ["icecubes-icf-factsheet", "icecubes-services"], "note": { "zh": "艙內共 20U 的位置（另有 1 個艙外位置）。單一方塊最大 28 × 28 × 28 公分，形狀這裡沒有檢查。", "en": "20U of internal positions in all (plus one external position). One cube is at most 28 x 28 x 28 cm; shape is not checked here." } },
+          "massKg": {
+            "value": null, "unit": "kg", "gapKind": "notFound", "sourceIds": [],
+            "why": { "zh": "這次沒查到每個方塊的重量上限。", "en": "No per-cube mass limit was found this time." },
+            "note": { "zh": "一個方塊的重量上限。", "en": "Mass limit of one cube." }
+          },
+          "powerW": {
+            "value": 42.2, "unit": "W", "kind": "derived", "sourceIds": ["icecubes-ird"],
+            "note": { "zh": "每個接頭兩條電：5 V × 1 A ＝ 5 瓦，12 V × 3.1 A ＝ 37.2 瓦；5 ＋ 37.2 ＝ 42.2 瓦。這裡當成一個方塊接一個接頭；實際能用多少看方塊自己散熱。", "en": "Two lines per connector: 5 V x 1 A = 5 W and 12 V x 3.1 A = 37.2 W; 5 + 37.2 = 42.2 W. Taken as one connector per cube; how much is usable depends on the cube's own heat rejection." }
+          }
+        }
+      ]
+    }
+  },
+
+  "cold": {
+    "polar": {
+      "name": { "zh": "Polar 冷凍櫃（一格 MLE）", "en": "Polar freezer (one MLE)" },
+      "volumeL": { "value": 10.99, "unit": "L", "kind": "official", "sourceIds": ["uab-polar"], "note": { "zh": "內部可用空間 10.99 公升；溫度 −95 到 +10 °C 見 data/iss.json。", "en": "Usable internal volume 10.99 L; the -95 to +10 degC range is in data/iss.json." } }
+    },
+    "merlin": {
+      "name": { "zh": "MERLIN 培養／冷藏／冷凍櫃（一格 MLE）", "en": "MERLIN incubator/fridge/freezer (one MLE)" },
+      "volumeL": { "value": 12.45, "unit": "L", "kind": "official", "sourceIds": ["uab-merlin"], "note": { "zh": "內部可用空間 12.45 公升；可在 Dragon、Cygnus 上供電運輸。", "en": "Usable internal volume 12.45 L; can be carried powered on Dragon and Cygnus." } }
+    },
+    "melfi": {
+      "name": { "zh": "MELFI 的一個杜瓦瓶", "en": "One MELFI dewar" },
+      "volumeL": { "iss": "melfi/dewar/volume" }
+    },
+    "glacier": {
+      "name": { "zh": "Glacier 冷凍櫃（兩格 MLE）", "en": "Glacier freezer (two MLE)" },
+      "volumeL": {
+        "value": null, "unit": "L", "gapKind": "notFound", "sourceIds": [],
+        "why": { "zh": "這次沒查到 Glacier 的內部可用容積。", "en": "No usable internal volume was found for Glacier this time." },
+        "note": { "zh": "內部可用空間。", "en": "Usable internal volume." }
+      }
+    },
+    "iceberg": {
+      "name": { "zh": "Iceberg 冷凍櫃（兩格 MLE）", "en": "Iceberg freezer (two MLE)" },
+      "volumeL": {
+        "value": null, "unit": "L", "gapKind": "notFound", "sourceIds": [],
+        "why": { "zh": "這次沒查到 Iceberg 的內部可用容積。", "en": "No usable internal volume was found for Iceberg this time." },
+        "note": { "zh": "內部可用空間。", "en": "Usable internal volume." }
+      }
+    }
+  },
+
+  "crew": {
+    "adsepNeedsCrewTime": { "value": false, "unit": "bool", "kind": "official", "sourceIds": ["issnl-adsep"], "note": { "zh": "自動執行的例子：ADSEP 是全自動處理設備，不需要排太空人時間。", "en": "Automated example: ADSEP is a fully automated processing facility that needs no scheduled crew time." } },
+    "biocellMediaByCrew": { "value": true, "unit": "bool", "kind": "official", "sourceIds": ["bioserve-biocell"], "note": { "zh": "太空人操作的例子：BioCell 換培養液多半由太空人手動做。", "en": "Crew-operated example: BioCell media exchanges are mostly done by hand by the crew." } }
+  }
+}

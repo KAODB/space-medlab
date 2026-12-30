@@ -64,6 +64,13 @@
    "name": {
     "zh": "輻射",
     "en": "Radiation"
+   },
+   "gap": {
+    "gapKind": "notFound",
+    "why": {
+     "zh": "這次選的成分沒有一個算得出輻射造成的流失。",
+     "en": "None of the parts chosen here gives a radiation loss."
+    }
    }
   },
   {
@@ -71,6 +78,13 @@
    "name": {
     "zh": "溫度",
     "en": "Temperature"
+   },
+   "gap": {
+    "gapKind": "notFound",
+    "why": {
+     "zh": "熱造成的流失要有整瓶藥水在不同溫度的安定性數據，這個配方或這次選的成分沒查到。",
+     "en": "Heat loss needs stability data for the whole solution at several temperatures; none was found for this formulation or these parts."
+    }
    }
   },
   {
@@ -78,6 +92,13 @@
    "name": {
     "zh": "結冰",
     "en": "Freezing"
+   },
+   "gap": {
+    "gapKind": "notFound",
+    "why": {
+     "zh": "結冰這一軸要有整瓶藥水的數據才算，這個配方或這次選的成分沒查到。",
+     "en": "Freezing needs data for the whole solution; none was found for this formulation or these parts."
+    }
    }
   },
   {
@@ -85,6 +106,13 @@
    "name": {
     "zh": "真空（容器漏氣時）",
     "en": "Vacuum (if the container leaks)"
+   },
+   "gap": {
+    "gapKind": "notFound",
+    "why": {
+     "zh": "漏氣之後含量掉多少，只查到原理，沒查到數字。",
+     "en": "For a leak only the principle was found, not how much content is lost."
+    }
    }
   },
   {
@@ -92,6 +120,19 @@
    "name": {
     "zh": "微重力",
     "en": "Microgravity"
+   },
+   "gap": {
+    "gapKind": "unmeasured",
+    "sources": [
+     "Reichard 等 2023，npj Microgravity（NASA 合併 6 個飛行研究）",
+     "NASA Figshare 資料檔：Du 等 2011 的藥品降解數據",
+     "NASA Figshare 資料檔：Wu、Wotring、Cory 等飛行研究的數據",
+     "NASA 證據報告 2023（NTRS 20230018496）"
+    ],
+    "why": {
+     "zh": "長時間的微重力只有在太空裡才有，而公開的太空藥品安定性資料裡沒有蛋白質藥：NASA 合併分析的 6 個飛行研究（36 種藥品）與 NASA 公開的兩個資料檔都沒有；NASA 2023 年的證據報告也寫，太空飛行對藥品安定性有沒有可量測的影響仍然不清楚。",
+     "en": "Long-term microgravity exists only in space, and the public data on drug stability in spaceflight include no protein drug: neither the 6 flight studies NASA pooled (36 products) nor NASA's two public data files have one, and NASA's 2023 evidence report says it is still unclear whether spaceflight has any measurable effect on drug stability."
+    }
    }
   },
   {
@@ -99,6 +140,13 @@
    "name": {
     "zh": "光",
     "en": "Light"
+   },
+   "gap": {
+    "gapKind": "notFound",
+    "why": {
+     "zh": "標示只寫要避光，沒查到照光會讓含量掉多少的數字。",
+     "en": "The label only says to protect from light; no number was found for how much light lowers the content."
+    }
    }
   }
  ],
@@ -1982,6 +2030,22 @@
   {
    "text": "Sharma、Choure、Rao 1998，APAC98 會議論文 6D055，表 1",
    "url": "https://epaper.kek.jp/a98/APAC98/6D055.PDF"
+  },
+  {
+   "text": "Reichard 等 2023，npj Microgravity（NASA 合併 6 個飛行研究）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10163248/"
+  },
+  {
+   "text": "NASA Figshare 資料檔：Du 等 2011 的藥品降解數據",
+   "url": "https://doi.org/10.6084/m9.figshare.19394249"
+  },
+  {
+   "text": "NASA Figshare 資料檔：Wu、Wotring、Cory 等飛行研究的數據",
+   "url": "https://doi.org/10.6084/m9.figshare.19394252"
+  },
+  {
+   "text": "NASA 證據報告 2023（NTRS 20230018496）",
+   "url": "https://ntrs.nasa.gov/citations/20230018496"
   }
  ],
  "reference": {
