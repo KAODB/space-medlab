@@ -28,6 +28,7 @@ export async function createStage(canvas, { base = '', env, modules, onPick = ()
       veil?.classList.add('on'); await new Promise(r => setTimeout(r, CALM ? 0 : 260));
       if (my !== goTok) return false; // 這段期間又點了別的地方：那一次接手，遮罩留給它
       try { await inside.jump(id); } catch (err) { console.warn('stage：到不了', id, err); } finally { if (my === goTok) veil?.classList.remove('on'); }
+      onInsideHover(null); // 上一艙的提示框要收掉，不然會留在畫面上直到滑鼠再動一次
       if (my !== goTok) return false; // 載入期間又點了別的：鏡頭讓給最後點的那個
     }
     if (point) inside.visit(point, normal);
@@ -150,6 +151,7 @@ export async function createStage(canvas, { base = '', env, modules, onPick = ()
     /** 艙外的樣品座讓開疊在畫面上的面板。b = { x0, x1, y0, y1：面板左邊剩下的那一塊；sideBottom：右上角面板的下緣；posRight：左上角面板的右緣 }，都是 CSS 像素、相對於畫布；手機上面板排在畫面下面，只給 { lift: true, y1：離底邊多遠 }；null＝沒有東西要讓 */ setFrame: b => { frame = b; aim(); },
     get mode() { return mode; }, canvas, renderer,
     /** 艙內：goto(艙, 點, 法線) 到那裡、mark(代號, 點, 顏色, 法線) 放一顆圓點（顏色 null＝拿掉）、here 鏡頭在哪一艙 */
-    inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, screenOf: p => inside.screenOf(p, W, H) },
+    get memory() { return { ...renderer.info.memory }; }, // 顯示卡上現在有幾張圖、幾個幾何：測記憶體有沒有漏用的
+    inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, get at() { return inside.at; }, screenOf: p => inside.screenOf(p, W, H) },
   };
 }

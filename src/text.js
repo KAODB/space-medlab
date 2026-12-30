@@ -222,7 +222,7 @@ export const UI = {
     realPulls: (lo, hi, ich) => `One study gets samples back ${lo}–${hi} times a year at most (cargo Dragon returns); ICH asks for ${ich} time points in year one`,
     realLoads: (lo, hi, a, b) => `The National Lab flies ${lo}–${hi} payloads a year (all fields); another ${a}–${b} were ready but did not fly for lack of resources`,
     herePulls: 'Every study has its content from day 0 to the last day, with no wait for a return flight',
-    hereN: (n, done, k) => `${n} studies now (${done} done), computed at once on ${k} background threads of this device`,
+    hereN: (n, done, k) => `${n} ${n === 1 ? 'study' : 'studies'} now (${done} done), computed at once on ${k} background threads of this device`,
     labAll: n => `One in every place (${n})`, opLitres: 'Volume used', opLeft: (v, cap) => `${v} L left (${cap} L usable)`, opCrew: 'Crew operations', opTimes: ' times/yr x', opMin: ' min', opHours: 'h/yr', opCap: h => `company cap ${h} h/yr`,
     pwCard: 'Power, heat and data', pwWatts: 'Peak power', pwW: 'W', pwDuty: 'Share of the day powered', pwAvg: (a, e) => `${a} W average, ${e} Wh a day`,
     pwFits: 'This position can supply it', pwNoFit: 'This position cannot supply it', pwMaybe: 'Cannot tell', pwLimit: (n, l) => `${n} / limit ${l} W`, pwUnknown: 'not found', pwNa: 'does not apply',

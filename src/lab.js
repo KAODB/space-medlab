@@ -40,27 +40,29 @@ export function slim(r) {
 
 /** 一列下載用的數據。x＝{ place, cand, days, result, env } */
 export function rowOf(x) {
-  const r = x.result, f = r?.final, p = r?.plan ?? x.plan, frozen = !!r?.events?.some(e => e.type === 'freeze');
+  const r = x.result, f = r?.final, p = r?.plan ?? x.plan, frozen = r ? !!r.events?.some(e => e.type === 'freeze') : null; // 還在算的：空著，不要寫 false
+  const status = x.error ? 'error' : r ? 'done' : 'running';
   return {
+    status,
     module: x.place.module ?? '', place: x.place.label?.en ?? x.place.part ?? '', where: r?.plan?.where ?? x.plan?.where ?? '', candidate: x.cand?.label?.en ?? '', days: x.days,
     remainingPct: f?.remainingPct ?? null, remainingGap: f && f.remainingPct == null ? (f.loss?.heatPct === null ? f.axes?.temperature : f.axes?.radiation)?.gap?.gapKind ?? null : null, verdict: f?.verdict ?? null, limitingAxis: r?.limitingAxis ?? null, daysToLimit: r?.daysToLimit ?? null, frozen,
-    sealed: p?.sealed ?? null, finish: p?.where === 'outside' ? p.finish ?? null : null, insulationMm: p?.where === 'outside' ? p.insulationMm ?? null : null,
+    sealed: r ? p?.sealed ?? null : null, finish: r && p?.where === 'outside' ? p.finish ?? null : null, insulationMm: r && p?.where === 'outside' ? p.insulationMm ?? null : null,
     returnMode: r?.returnTrip?.mode ?? null, returnFlightH: r?.returnTrip?.flightHours ?? null, returnDeliveryH: r?.returnTrip?.deliveryHours ?? null, deliveryDay: r?.returnTrip?.deliveryDays ?? null,
     tempC: x.env?.temp?.value ?? r?.thermal?.meanC ?? null, tempFrom: x.env?.temp?.from ?? (r?.plan?.where === 'outside' ? 'thermal-model' : null),
     doseMGyPerDay: x.env?.dose?.value ?? r?.environment?.doseRatePerDay?.value ?? null, doseFrom: x.env?.dose?.from ?? null, doseId: x.env?.dose?.id ?? null,
     error: x.error ?? null,
   };
 }
-const COLS = ['module', 'place', 'where', 'candidate', 'days', 'remainingPct', 'remainingGap', 'verdict', 'limitingAxis', 'daysToLimit', 'frozen', 'sealed', 'finish', 'insulationMm', 'returnMode', 'returnFlightH', 'returnDeliveryH', 'deliveryDay', 'tempC', 'tempFrom', 'doseMGyPerDay', 'doseFrom', 'doseId', 'error'];
-export const DAILY = ['module', 'place', 'candidate', 'setC', 'remainingGap', 'where', 'sealed', 'finish', 'insulationMm', 'returnMode', 'day', 'remainingPct', 'tempMeanC', 'tempMinC', 'tempMaxC'];
+const COLS = ['status', 'module', 'place', 'where', 'candidate', 'days', 'remainingPct', 'remainingGap', 'verdict', 'limitingAxis', 'daysToLimit', 'frozen', 'sealed', 'finish', 'insulationMm', 'returnMode', 'returnFlightH', 'returnDeliveryH', 'deliveryDay', 'tempC', 'tempFrom', 'doseMGyPerDay', 'doseFrom', 'doseId', 'error'];
+export const DAILY = ['status', 'module', 'place', 'candidate', 'setC', 'remainingGap', 'where', 'sealed', 'finish', 'insulationMm', 'returnMode', 'day', 'remainingPct', 'tempMeanC', 'tempMinC', 'tempMaxC'];
 /** 每個時間點一列（長表），x＝{ place, cand, setC, result }：每個實驗從第 0 天到最後一天的含量與溫度 */
 export function dailyRows(x) {
-  const r = x.result; if (!r) return [];
+  const r = x.result; if (!r) return [{ status: x.error ? 'error' : 'running', module: x.place.module ?? '', place: x.place.label?.en ?? '', candidate: x.cand?.label?.en ?? '' }]; // 還在算的也要有一列，不然會以為沒放過這個實驗
   const p = r.plan ?? x.plan ?? {};
   const gap = r.final && r.final.remainingPct == null ? (r.final.loss?.heatPct === null ? r.final.axes?.temperature : r.final.axes?.radiation)?.gap?.gapKind ?? null : null;
   const base = { module: x.place.module ?? '', place: x.place.label?.en ?? '', candidate: x.cand?.label?.en ?? '', setC: x.setC?.value ?? null, remainingGap: gap,
     where: p.where ?? '', returnMode: p.returnTrip?.mode ?? null, sealed: p.sealed ?? null, finish: p.where === 'outside' ? p.finish ?? null : null, insulationMm: p.where === 'outside' ? p.insulationMm ?? null : null };
-  return r.t.map((d, i) => ({ ...base, day: +d.toFixed(4), remainingPct: r.remainingPct[i], tempMeanC: r.tempC?.mean?.[i] ?? null, tempMinC: r.tempC?.min?.[i] ?? null, tempMaxC: r.tempC?.max?.[i] ?? null }));
+  return r.t.map((d, i) => ({ status: 'done', ...base, day: +d.toFixed(4), remainingPct: r.remainingPct[i], tempMeanC: r.tempC?.mean?.[i] ?? null, tempMinC: r.tempC?.min?.[i] ?? null, tempMaxC: r.tempC?.max?.[i] ?? null }));
 }
 /** CSV（Excel 打得開：開頭加 BOM，逗號與引號照規矩跳脫）。字串開頭是 = + - @ 的前面加 '：配方名是使用者自己取的，試算表會把它當公式跑 */
 export function toCsv(rows, cols = COLS) {

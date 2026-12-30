@@ -71,7 +71,8 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
   }
 
   // ── 卡片：點到的那個地方 ──
-  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? '', up: open?.up ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10, watts: 50, duty: 100, mb: 100 } }; $('card').innerHTML = card(); $('card').hidden = false; draw(); }
+  const inFlow = () => getComputedStyle($('card')).position !== 'absolute'; // 手機與平板：卡片排在畫面下面
+  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? '', up: open?.up ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10, watts: 50, duty: 100, mb: 100 } }; $('card').innerHTML = card(); $('card').hidden = false; if (inFlow()) $('card').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); draw(); } // 手機上不捲過去的話，使用者會以為點了沒反應
   function close() { open = null; $('card').hidden = true; }
   function doseLine(p) {
     if (p.outside) return esc(T().outDose);
@@ -168,6 +169,7 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     $('labBest').innerHTML = best();
   }
   function draw(full = false) { // full：換語言，外框與整張卡片重畫
+    if (open?.place.outside && ctx.plan().where !== 'outside') close(); // 從艙外換回艙內：艙外那張卡片要關掉，不然寫的是另一個地方
     if (full || !$('labRows')) $('labBody').innerHTML = shell();
     rows();
     if (open) { if (full) $('card').innerHTML = card(); $('cardRes').innerHTML = results(open.place); plot(open.place); }

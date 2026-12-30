@@ -89,7 +89,10 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   function drop(id) {
     const L = live.get(id); if (!L) return; live.delete(id); scene.remove(L.root); onDrop(id);
     for (const o of L.pick) { const i = pickables.indexOf(o); if (i >= 0) pickables.splice(i, 1); }
-    L.root.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [].concat(o.material)) { mats.delete(m); m.map?.dispose(); m.map?.image?.close?.(); m.dispose(); } });
+    L.root.traverse(o => { if (!o.isMesh) return; o.geometry.dispose();
+      for (const m of [].concat(o.material)) { mats.delete(m);
+        for (const k of Object.keys(m)) { const v = m[k]; if (v?.isTexture) { v.dispose(); v.image?.close?.(); } } // 一個材質可能掛好幾張圖（顏色、法線、粗糙度…），只丟 map 的話其他張會留在顯示卡裡
+        m.dispose(); } });
   }
   let wanted = new Set();
   function around(id) { // 鏡頭在 id 這一艙：它和相鄰的艙要在，其餘放掉
@@ -106,7 +109,10 @@ export async function createInside({ base = '', renderer, film = null, modules, 
         for (const t of a) { const o = t * 9; tA.a.set(q[o], q[o + 1], q[o + 2]); tA.b.set(q[o + 3], q[o + 4], q[o + 5]); tA.c.set(q[o + 6], q[o + 7], q[o + 8]); tA.closestPointToPoint(p, cp); if (cp.distanceToSquared(p) < R * R) return true; } } }
     return false;
   }
-  const within = p => { for (const id of live.keys()) if (boxes.get(id).containsPoint(p)) return true; return false; };
+  // 兩艙的外框之間有約 0.2–0.3 公尺的空隙（接艙段沒有外框），不放寬的話走到艙口就被擋住、過不去。
+  // 放寬只是放鬆這條粗略的韁繩，真正擋人的還是下面的三角形碰撞，所以不會穿牆。
+  const roam = new T.Box3();
+  const within = p => { for (const id of live.keys()) { roam.copy(boxes.get(id)).expandByScalar(.4); if (roam.containsPoint(p)) return true; } return false; };
   const free = p => within(p) && !bumps(p);
   function slide(from, d) { // 往 d 走；整步會撞就一個軸一個軸試，能走的軸照走（貼著牆滑過去）。一次最多走 8 公分，快的時候分幾段，才不會穿牆
     const n = Math.max(1, Math.ceil(d.length() / .08)), s = d.clone().divideScalar(n), p = from.clone(), t = new T.Vector3();
@@ -215,7 +221,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
 
   return {
     scene, camera, boxes, update: step, attach, detach, visit, jump, home, mark, frame, load,
-    get here() { return here; }, get loaded() { return [...live.keys()]; }, neighbours: id => [...(near.get(id) ?? [])],
+    get here() { return here; }, get at() { return pos.toArray(); }, get loaded() { return [...live.keys()]; }, // at：鏡頭現在的位置，測試用 neighbours: id => [...(near.get(id) ?? [])],
     /** 加進射線的其他東西（例如樣品座的瓶子）：打到的話回它的 userData */ set extra(list) { extra.splice(0, extra.length, ...list); },
     get pose() { return { at: pos.toArray(), yaw, pitch }; }, set pose(p) { pos.fromArray(p.at); yaw = p.yaw; pitch = p.pitch; aim(); },
     /** 某一點在畫面上的位置（CSS 像素）；在鏡頭後面回 null */ screenOf(point, w, h) { const v = new T.Vector3().fromArray(point).project(camera); if (v.z > 1 || v.z < -1) return null; return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h }; },
