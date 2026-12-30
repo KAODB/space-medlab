@@ -327,7 +327,7 @@ function tipVial(i, x, y) {
   const b = $('stage').getBoundingClientRect(); el.innerHTML = `<b>${esc(L(c.label))}</b><br>${esc(i === S.pick ? T.candNow : T.clickCand)}`;
   el.hidden = false; el.style.left = `${Math.max(4, Math.min(x - b.left + 14, b.width - el.offsetWidth - 4))}px`; el.style.top = `${Math.min(y - b.top + 16, b.height - el.offsetHeight - 4)}px`;
 }
-const PLACE_DATA = ['iss', 'modules', 'field', 'budget', 'trip', 'ops']; // 實驗室看板要的資料
+const PLACE_DATA = ['iss', 'modules', 'field', 'budget', 'trip', 'ops', 'ride', 'power', 'safety']; // 實驗室看板要的資料
 const getJson = async n => { const res = await fetch(new URL(`../data/${n}.json`, import.meta.url)); if (!res.ok) throw new Error(`${n}.json ${res.status}`); return res.json(); };
 async function bootStage() {
   const box = $('busy'); box.hidden = false; box.textContent = T.loadingStation;
@@ -343,9 +343,11 @@ async function bootStage() {
 
 // 實驗室的看板：太空站裡點到的地方都可以放實驗，很多個一起算（board.js）
 async function bootBoard(modules) {
-  const [{ createBoard }, { loadField }, { loadTrip }, iss, fj, budget, tripJson, opsJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('iss'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops')]);
-  raw = { ...raw, trip: tripJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
-  worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ops: opsJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap, seen, verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
+  const [{ createBoard }, { loadField }, { loadTrip, loadRide }, iss, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('iss'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety')]);
+  raw = { ...raw, trip: tripJson, ride: rideJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
+  worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
+          tint: (c, r) => { const b = c?.cand ?? c, prov = b?.provenance; if (!prov) return null; const sp = spectrum(lambdaOfResult({ limitingAxis: r?.limitingAxis ?? null, provenance: prov, built: b }).lambda); return sp.pct === null ? null : sp; }, // 每一列的顏色：越靠實際量測越紅
+    seen, verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
     setWhere: w => { if ((w === 'outside') !== (S.plan.where === 'outside')) setPlan({ where: w }); } } });
   if (new URLSearchParams(location.search).has('debug')) window.__lab = { stage, board }; // 測試用：網址加 ?debug 才掛出來
 }

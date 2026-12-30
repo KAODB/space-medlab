@@ -2650,6 +2650,609 @@
    }
   }
  ],
+ "noInteriorModel": {
+  "what": {
+   "zh": "沒有艙內模型、所以走不進去的加壓艙：整個俄羅斯段，加上三個加壓對接轉接器（PMA）。每一筆寫它真的接在哪一艙、哪一面（附 NASA 原文），以及為什麼沒有艙內幾何。沒有拿別的模型頂替，也沒有自己捏幾何。AI 做的，沒有人核對過。",
+   "en": "The pressurized modules with no interior model, which therefore cannot be entered: the whole Russian segment plus the three Pressurized Mating Adapters (PMAs). Each entry records which module and face it really joins (with the NASA wording) and why there is no interior geometry. No substitute model was used and no geometry was invented. Made by AI; nobody has checked it."
+  },
+  "howChecked": {
+   "zh": "一份一份開檔讀節點名，不是看網頁說明：(E) Internal 的 FBX 用 python3 -I 讀二進位、列出 322 個 Model 節點；(D) IGOAL 的 GLB 與 FBX 各列出 588 個；(C) High Res 解開 7z、讀每個 LightWave 檔的圖層名與材質名；(A)、(B) 讀 glTF 的 JSON 區塊；astrobee_media 直接看 meshes/ 裡有哪幾個檔。",
+   "en": "Each file was opened and its node names read, rather than relying on its web description: the (E) Internal FBX was read as binary with python3 -I and its 322 Model nodes listed; the (D) IGOAL GLB and FBX each listed 588; (C) High Res was unpacked from 7z and every LightWave file's layer and surface names were read; (A) and (B) were read from their glTF JSON chunks; astrobee_media was checked by listing the files in meshes/."
+  },
+  "searchedSourceIds": [
+   "nasa3d-repo-tree",
+   "nasa3d-iss-a",
+   "nasa3d-iss-b",
+   "nasa3d-iss-hires",
+   "nasa3d-iss-igoal",
+   "nasa3d-iss-internal",
+   "astrobee-media"
+  ],
+  "alsoSearched": {
+   "zh": "NASA 以外也找過，都不合「授權清楚、可以重新散布」：Roscosmos 沒有找到官方可下載的 3D 素材；ESA 多媒體庫那一筆「ISS 3D model」的頁面抓不到（HTTP 404）；Sketchfab 上最接近的一份是把 NASA 影片做光學重建的「International Space Station - Interior」（作者 RaizVR），頁面沒有可重新散布的授權、只標了不得用於生成式 AI，而且說明沒有指名俄羅斯段的任何一艙；CGTrader、TurboSquid、Free3D、RenderHub 上的星辰號、曙光號都是付費或限編輯用途；Printables 上的「ISS - Russian Orbital Segment」是愛好者做給 3D 列印的艙外殼，頁面抓不到（HTTP 403）。這些一律沒有下載、沒有使用。",
+   "en": "Sources outside NASA were searched too, and none met the requirement of a clear, redistributable licence: no official downloadable Roscosmos 3D asset was found; the ESA multimedia entry \"ISS 3D model\" could not be fetched (HTTP 404); the closest item on Sketchfab is \"International Space Station - Interior\" by RaizVR, a photogrammetric reconstruction from NASA video, whose page carries no redistributable licence, only a no-generative-AI notice, and whose description names no Russian module; the Zvezda and Zarya models on CGTrader, TurboSquid, Free3D and RenderHub are paid or editorial-use-only; \"ISS - Russian Orbital Segment\" on Printables is a hobbyist exterior shell for 3D printing and its page could not be fetched (HTTP 403). None of these was downloaded or used."
+  },
+  "modules": [
+   {
+    "id": "zarya",
+    "name": {
+     "zh": "曙光號功能貨艙（FGB）",
+     "en": "Zarya, Functional Cargo Block (FGB)"
+    },
+    "segment": "russian",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "01_Zarya_-_(FGB)_Funtional_Cargo_Block",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 FGB 群組。",
+      "en": "The FGB group of (D) IGOAL."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "node1",
+     "face": "A",
+     "via": "PMA-1",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "the Russian segment FGB to the right (aft)",
+     "quoteLocation": "printed p. 31 (PDF p. 31; page number read from the page footer), photo caption",
+     "asOf": "2015-09",
+     "note": {
+      "zh": "節點一艙尾的艙口（Node1_Int_Metal_Hatch_Aft_Closed）往後就是 PMA-1 與曙光號；模型裡那扇門是關的。手冊另寫「PMA-1 connects the U.S. and Russian segments」（印刷第 37 頁）。",
+      "en": "Aft of the Node 1 aft hatch (Node1_Int_Metal_Hatch_Aft_Closed) lie PMA-1 and Zarya; in the model that hatch is closed. The guide also states \"PMA-1 connects the U.S. and Russian segments\" (printed p. 37)."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "zvezda",
+    "name": {
+     "zh": "星辰號服務艙（SM）",
+     "en": "Zvezda, Service Module (SM)"
+    },
+    "segment": "russian",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "05_Zvezda_(SM)_Service_Module",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 SM 群組。",
+      "en": "The SM group of (D) IGOAL."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "zarya",
+     "face": "A",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "Forward Docking Port (to FGB)",
+     "quoteLocation": "printed p. 42 (PDF p. 42; page number read from the page footer), diagram label",
+     "asOf": "2015-09",
+     "note": {
+      "zh": "手冊同一頁寫服務艙是「the structural and functional center of the Russian segment」，艙上另有天頂、天底與聯盟號／進步號的停靠口。",
+      "en": "The same page calls the Service Module \"the structural and functional center of the Russian segment\"; it also carries zenith, nadir and Soyuz/Progress docking ports."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "poisk",
+    "name": {
+     "zh": "探索號小型研究艙（MRM-2）",
+     "en": "Poisk, Mini-Research Module 2 (MRM-2)"
+    },
+    "segment": "russian",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "34_Poisk_(MRM-2)_Mini_Research_Module",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 MRM2 群組。",
+      "en": "The MRM2 group of (D) IGOAL."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "zvezda",
+     "face": "O",
+     "sourceIds": [
+      "nasa-poisk-2020",
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "The Poisk module is pictured attached to the Zvezda service module's space-facing port.",
+     "quoteLocation": "image caption",
+     "asOf": "2020-09-04",
+     "note": {
+      "zh": "NASA 寫的是「space-facing」（朝太空那一面），也就是天頂。2015 年的手冊寫探索號裡有三個暫時的內部工作位（「three temporary internal workstations」，印刷第 40 頁），沒有給位置。",
+      "en": "NASA writes \"space-facing\", that is the zenith side. The 2015 guide says Poisk has \"three temporary internal workstations\" (printed p. 40) but gives no positions."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "rassvet",
+    "name": {
+     "zh": "黎明號小型研究艙（MRM-1）",
+     "en": "Rassvet, Mini-Research Module 1 (MRM-1)"
+    },
+    "segment": "russian",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "39_Rassvet_(MRM-1)_Mini_Research_Module",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 MRM1 群組。",
+      "en": "The MRM1 group of (D) IGOAL."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "zarya",
+     "face": "D",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "as it is mated with the Zarya Functional Cargo Block (FGB) nadir docking port",
+     "quoteLocation": "printed p. 41 (PDF p. 41; page number read from the page footer), photo caption",
+     "asOf": "2015-09",
+     "note": {
+      "zh": "2015 年的手冊寫黎明號「being equipped with eight internal workstations」（印刷第 41 頁），沒有給位置或面向。",
+      "en": "The 2015 guide says Rassvet is \"being equipped with eight internal workstations\" (printed p. 41) but gives no positions or faces."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "nauka",
+    "name": {
+     "zh": "科學號多功能實驗艙（MLM）",
+     "en": "Nauka, Multipurpose Laboratory Module (MLM)"
+    },
+    "segment": "russian",
+    "pressurised": true,
+    "exterior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "專案裡的艙外模型 assets/iss.glb 是比較舊的配置，沒有科學號（它的節點裡還有碼頭號 Pirs，科學號就是接在碼頭號原本那個口）。NASA 3D Resources 的 (D) IGOAL 有科學號的艙外（MLM 群組），但那一份還沒有接進這個專案。",
+      "en": "The exterior model in this project, assets/iss.glb, shows an older configuration and has no Nauka (its nodes still include Pirs, and Nauka took the port Pirs used to hold). NASA 3D Resources (D) IGOAL does carry a Nauka exterior (the MLM group), but that model is not wired into this project."
+     },
+     "sourceIds": [
+      "iss-glb",
+      "nasa3d-iss-igoal"
+     ]
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "zvezda",
+     "face": "D",
+     "sourceIds": [
+      "nasa-nauka-2021",
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "arrived at the International Space Station's Zvezda service module on the Earth-facing side of the Russian segment",
+     "quoteLocation": "blog post, July 29, 2021",
+     "asOf": "2021-07-29",
+     "note": {
+      "zh": "接的是星辰號的天底口，也就是碼頭號（Pirs）原本的位置；2015 年的手冊就寫「Pirs will be deorbited when the final Russian Multi-Purpose Laboratory Module docks」（印刷第 39 頁）。",
+      "en": "It took the Zvezda nadir port, where Pirs used to be; the 2015 guide already said \"Pirs will be deorbited when the final Russian Multi-Purpose Laboratory Module docks\" (printed p. 39)."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "prichal",
+    "name": {
+     "zh": "碼頭號節點艙（Prichal）",
+     "en": "Prichal nodal module"
+    },
+    "segment": "russian",
+    "pressurised": true,
+    "exterior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "艙外模型 assets/iss.glb 是 2021 年以前的配置，沒有這一艙。(D) IGOAL 有（節點名 Russian_RSNode_DockingModule），但那一份還沒有接進這個專案。",
+      "en": "The exterior model assets/iss.glb shows the pre-2021 configuration and does not have this module. (D) IGOAL does (node name Russian_RSNode_DockingModule), but that model is not wired into this project."
+     },
+     "sourceIds": [
+      "iss-glb",
+      "nasa3d-iss-igoal"
+     ]
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "nauka",
+     "face": "D",
+     "sourceIds": [
+      "nasa-prichal-2021"
+     ],
+     "quote": "They docked to the Nauka module on the Earth-facing side of the Russian segment.",
+     "quoteLocation": "blog post, November 26, 2021",
+     "asOf": "2021-11-26"
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "pma1",
+    "name": {
+     "zh": "第一加壓對接轉接器（PMA-1）",
+     "en": "Pressurized Mating Adapter 1 (PMA-1)"
+    },
+    "segment": "us",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "03_(PMA)_Pressurized_Mating_Adapter_1",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 PMA1 群組。",
+      "en": "The PMA1 group of (D) IGOAL."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "node1",
+     "face": "A",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "PMA-1 connects the U.S. and Russian segments",
+     "quoteLocation": "printed p. 37 (PDF p. 37; page number read from the page footer)",
+     "asOf": "2015-09",
+     "note": {
+      "zh": "節點一艙尾到曙光號之間的那一截；是走得進去的加壓通道，但沒有艙內模型。",
+      "en": "The length between the Node 1 aft end and Zarya; a pressurized passage a crew member walks through, but with no interior model."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "pma2",
+    "name": {
+     "zh": "第二加壓對接轉接器（PMA-2）",
+     "en": "Pressurized Mating Adapter 2 (PMA-2)"
+    },
+    "segment": "us",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "04_(PMA)_Pressurized_Mating_Adapter_2",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 PMA2 群組，外面另接 IDA2。",
+      "en": "The PMA2 group of (D) IGOAL, with IDA2 outside it."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "node2",
+     "face": "F",
+     "sourceIds": [
+      "nasa-iss-guide-2015"
+     ],
+     "quote": "PMA-2 is located on the Node 2 forward port",
+     "quoteLocation": "printed p. 37 (PDF p. 37; page number read from the page footer)",
+     "asOf": "2015-09",
+     "note": {
+      "zh": "節點二前端那扇關著的艙口（Node2_Int_Metal_Hatch_Fwd_Closed）後面就是它；它的外側還接著對接轉接器 IDA-2（(D) IGOAL 裡有 IDA2 的艙外節點，艙內一樣沒有）。",
+      "en": "It lies behind the closed Node 2 forward hatch (Node2_Int_Metal_Hatch_Fwd_Closed); docking adapter IDA-2 sits on its far side ((D) IGOAL carries IDA2 exterior nodes, and no interior for it either)."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   },
+   {
+    "id": "pma3",
+    "name": {
+     "zh": "第三加壓對接轉接器（PMA-3）",
+     "en": "Pressurized Mating Adapter 3 (PMA-3)"
+    },
+    "segment": "us",
+    "pressurised": true,
+    "exterior": {
+     "file": "assets/iss.glb",
+     "node": "07_(PMA)_Pressurized_Mating_Adapter_3",
+     "alsoIn": {
+      "zh": "(D) IGOAL 的 PMA3 群組，外面另接 IDA3。艙外模型裡它還在節點三左舷（舊位置）。",
+      "en": "The PMA3 group of (D) IGOAL, with IDA3 outside it. In the exterior model it is still on the Node 3 port side, its old position."
+     }
+    },
+    "interior": {
+     "file": null,
+     "gapKind": "notFound",
+     "why": {
+      "zh": "查過的七份公開素材裡都沒有這一艙的艙內幾何：NASA 3D Resources 的五個太空站模型（(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal）與 NASA astrobee_media。(E) Internal 是唯一有艙內的，它的 322 個 Model 節點只涵蓋美國段與國際夥伴的十二個艙，一個俄羅斯段的節點都沒有；(C) 與 (D) 有這一艙，但只有艙外的殼。標 notFound 不是 unmeasured：只能證明這七份裡沒有，不能證明全世界沒有公開過。",
+      "en": "None of the seven public assets checked carries interior geometry for this module: the five station models in NASA 3D Resources ((A), (B), (C) High Res, (D) IGOAL, (E) Internal) and NASA astrobee_media. (E) Internal is the only one with interiors, and its 322 Model nodes cover only the twelve US and international partner modules, with no Russian segment node at all; (C) and (D) do carry this module, but as an exterior hull only. Marked notFound rather than unmeasured: this proves only that these seven do not have it, not that nothing has ever been published."
+     },
+     "sourceIds": [
+      "nasa3d-repo-tree",
+      "nasa3d-iss-a",
+      "nasa3d-iss-b",
+      "nasa3d-iss-hires",
+      "nasa3d-iss-igoal",
+      "nasa3d-iss-internal",
+      "astrobee-media"
+     ]
+    },
+    "attachedTo": {
+     "module": "node2",
+     "face": "O",
+     "sourceIds": [
+      "nasa-pma3-2017"
+     ],
+     "quote": "complete the PMA-3 attachment work on the Harmony's space-facing port",
+     "quoteLocation": "blog post, March 27, 2017",
+     "asOf": "2017-03-26",
+     "note": {
+      "zh": "節點二天頂那扇關著的艙口後面；外側還接著對接轉接器 IDA-3（(D) IGOAL 裡有 IDA3 的艙外節點，艙內一樣沒有）。",
+      "en": "Behind the closed Node 2 zenith hatch; docking adapter IDA-3 sits on its far side ((D) IGOAL carries IDA3 exterior nodes, and no interior for it either)."
+     }
+    },
+    "rackPositions": {
+     "value": null,
+     "unit": "count",
+     "kind": "spec",
+     "sourceIds": [],
+     "gapKind": "notFound",
+     "why": {
+      "zh": "俄羅斯段不用美國段的國際標準酬載機架（ISPR），NASA 2015 年的參考手冊只寫工作位（workstation）的數量，沒有給位置、面向或代號，所以沒有可以照著放實驗的格位表。沒有查到一手的俄羅斯段艙內配置圖。",
+      "en": "The Russian segment does not use the US segment's International Standard Payload Racks (ISPR); the NASA 2015 reference guide gives only workstation counts, with no positions, faces or codes, so there is no rack table to place experiments against. No first-hand Russian segment interior layout chart was found."
+     },
+     "note": {
+      "zh": "這一艙有幾個可以放實驗的格位。",
+      "en": "How many sites in this module an experiment could be placed in."
+     }
+    }
+   }
+  ],
+  "notPressurised": {
+   "zh": "桁架與掛在上面的設備（P1–P6、S0–S6、Z1、ELC 外部酬載架、機械手 SSRMS 與 SPDM、太陽能板、散熱器）沒有艙內，不是模型缺了一塊：它們本來就不是加壓艙，裡面沒有空氣也沒有人進得去的空間，所以這裡不列成缺口。放在桁架上的實驗是艙外曝露實驗，跟艙內放藥的場景是兩件事。",
+   "en": "The truss and the equipment mounted on it (P1-P6, S0-S6, Z1, the ELC external payload carriers, the SSRMS and SPDM robotic arms, the solar arrays and the radiators) have no interior, and that is not a hole in the model: they are not pressurized, hold no air and have no space a person can enter, so they are not listed as a gap here. A payload on the truss is an externally exposed experiment, which is a different case from placing a drug inside a cabin."
+  }
+ },
  "discrepancies": [
   {
    "id": "hub-spacing",
@@ -2844,6 +3447,106 @@
     "zh": "專案裡原本就有的艙外模型；只拿來對齊原點，沒有改動。",
     "en": "The exterior model already in this project; used only to anchor the origin, not modified."
    }
+  },
+  {
+   "id": "nasa3d-repo-tree",
+   "type": "web",
+   "org": "NASA (NASA 3D Resources)",
+   "title": "nasa/NASA-3D-Resources, full file listing of branch master (GitHub git/trees API, recursive)",
+   "url": "https://api.github.com/repos/nasa/NASA-3D-Resources/git/trees/master?recursive=1",
+   "license": "These assets are free and without copyright. (README); NASA Media Usage Guidelines apply",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "note": {
+    "zh": "1,583 筆、沒有被截斷。整個 repo 只有五個國際太空站的模型：(A)、(B)、(C) High Res、(D) IGOAL、(E) Internal，另有和平號 Mir 與阿波羅—聯盟。用來確定沒有漏看別的模型。",
+    "en": "All 1,583 entries, not truncated. The whole repository holds five International Space Station models: (A), (B), (C) High Res, (D) IGOAL, (E) Internal, plus Mir and Apollo Soyuz. Used to confirm no other model was missed."
+   }
+  },
+  {
+   "id": "nasa3d-iss-a",
+   "type": "web",
+   "org": "NASA (NASA 3D Resources)",
+   "title": "International Space Station (ISS) (A), GLB",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/International%20Space%20Station%20(ISS)%20(A)/International%20Space%20Station%20(ISS)%20(A).glb",
+   "license": "These assets are free and without copyright. (README); NASA Media Usage Guidelines apply",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "note": {
+    "zh": "39,708 位元組，整個模型一個節點（名字就叫 ISS）、一個網格、沒有貼圖。艙外的外形，沒有艙內。",
+    "en": "39,708 bytes; the whole model is one node (named ISS), one mesh, no textures. An exterior outline with no interior."
+   }
+  },
+  {
+   "id": "nasa3d-iss-b",
+   "type": "web",
+   "org": "NASA (NASA 3D Resources)",
+   "title": "International Space Station (ISS) (B), GLB",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/International%20Space%20Station%20(ISS)%20(B)/International%20Space%20Station%20(ISS)%20(B).glb",
+   "license": "These assets are free and without copyright. (README); NASA Media Usage Guidelines apply",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "note": {
+    "zh": "476,992 位元組，11 個節點（bendedtrus、pCylinder1、isscombine 這種名字）、沒有貼圖。艙外的外形，沒有艙內，也沒有分艙。",
+    "en": "476,992 bytes, 11 nodes (names such as bendedtrus, pCylinder1, isscombine), no textures. An exterior outline with no interior and no per-module split."
+   }
+  },
+  {
+   "id": "nasa3d-iss-hires",
+   "type": "web",
+   "org": "NASA (NASA 3D Resources)",
+   "title": "International Space Station (ISS) (C) (High Res), 7z (LightWave objects)",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/International%20Space%20Station%20(ISS)%20(C)%20(High%20Res)/International%20Space%20Station%20(ISS)%20(C)%20(High%20Res).7z",
+   "license": "These assets are free and without copyright. (README); NASA Media Usage Guidelines apply",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "sha256": "2e71b453ea5837d9c79cbcd479ae9282fba5d87b3d1ac37ec7b3e9288f36362b",
+   "note": {
+    "zh": "24,793,851 位元組，303 筆。一艙一個資料夾，俄羅斯段都在：fgb、sm、MLM、MRM1、MRM2、pirs、soyuz。檔名都是 -ext（艙外），材質名也全是艙外的東西（太陽能板、防護罩、扶手、散熱器、推進器、窗蓋、貼紙），沒有艙內的牆或機架。美國段在這一份也只有艙外。",
+    "en": "24,793,851 bytes, 303 entries. One folder per module, with the whole Russian segment present: fgb, sm, MLM, MRM1, MRM2, pirs, soyuz. The files are named -ext (exterior) and every surface name is an exterior feature (solar cells, shields, handrails, radiators, thrusters, window covers, decals); there are no interior walls or racks. The US segment is exterior-only here too."
+   }
+  },
+  {
+   "id": "nasa3d-iss-igoal",
+   "type": "web",
+   "org": "NASA (NASA 3D Resources)",
+   "title": "International Space Station (ISS) (D) (IGOAL), GLB and FBX",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/International%20Space%20Station%20(ISS)%20(D)%20(IGOAL)/International%20Space%20Station%20(ISS).glb",
+   "license": "These assets are free and without copyright. (README); NASA Media Usage Guidelines apply",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "sha256": "57cecfaf332efb2127d07796c4b65ca570d95a11516c8e046feb5a12efee491d",
+   "note": {
+    "zh": "GLB 95,875,648 位元組（588 個節點、555 個網格、220 張圖）；同一個模型的原始 FBX 159,534,524 位元組（4 個 7z 分割檔，588 個 Model 節點），檔頭寫 2024-09-12。這一份是現在的配置：有 Nauka（MLM）、Prichal（Russian_RSNode_DockingModule）、IDA-2／IDA-3、IROSA、Bishop。全部是艙外：節點名字都是 _Details_Handrails、_Details_Antennas、DockingProbe、SunSensors、WindowCover 這種，沒有任何 Interior、Rack、Bulkhead、Cabin 的節點（只有兩個 SPDM 機械手的 _Details_Screws 被關鍵字誤中）。四個 Hatch 節點都是艙外的艙口蓋。",
+    "en": "The GLB is 95,875,648 bytes (588 nodes, 555 meshes, 220 images); the same model's source FBX is 159,534,524 bytes (4 split 7z parts, 588 Model nodes), stamped 2024-09-12. This one shows the current configuration: Nauka (MLM), Prichal (Russian_RSNode_DockingModule), IDA-2 and IDA-3, IROSA and Bishop are all present. It is entirely exterior: node names are of the form _Details_Handrails, _Details_Antennas, DockingProbe, SunSensors, WindowCover, and there is no Interior, Rack, Bulkhead or Cabin node at all (only two SPDM arm _Details_Screws nodes matched the keyword). Its four Hatch nodes are exterior hatch covers."
+   }
+  },
+  {
+   "id": "nasa-poisk-2020",
+   "type": "web",
+   "org": "NASA",
+   "title": "Russia's Poisk Mini-Research Module 2 (image article)",
+   "url": "https://www.nasa.gov/image-article/russias-poisk-mini-research-module-2/",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "quote": "The Poisk module is pictured attached to the Zvezda service module's space-facing port.",
+   "quoteLocation": "image caption"
+  },
+  {
+   "id": "nasa-nauka-2021",
+   "type": "web",
+   "org": "NASA",
+   "title": "New Module Successfully Docks to Space Station (Space Station blog, 2021-07-29)",
+   "url": "https://www.nasa.gov/blogs/spacestation/2021/07/29/new-module-successfully-docks-to-space-station/",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "quote": "arrived at the International Space Station's Zvezda service module on the Earth-facing side of the Russian segment",
+   "quoteLocation": "blog post, July 29, 2021"
+  },
+  {
+   "id": "nasa-prichal-2021",
+   "type": "web",
+   "org": "NASA",
+   "title": "Russia's New Docking Module Arrives at Station (Space Station blog, 2021-11-26)",
+   "url": "https://www.nasa.gov/blogs/spacestation/2021/11/26/russias-new-docking-module-arrives-at-station/",
+   "license": "NASA Media Usage Guidelines",
+   "fetchedAt": "2026-12-30T11:28:38Z",
+   "quote": "They docked to the Nauka module on the Earth-facing side of the Russian segment.",
+   "quoteLocation": "blog post, November 26, 2021"
   }
  ]
 }

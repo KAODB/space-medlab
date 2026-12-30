@@ -1,0 +1,564 @@
+{
+  "schema": "power/1",
+  "fetchedAt": "2026-12-30",
+  "about": {
+    "zh": "一個實驗要在太空站上跑，除了有位置，還要供得起電、把熱排掉、把資料送回地面。這個檔放的是這三樣的公開數字：每一格（置物櫃位、方塊位）最多能給幾瓦、整座機架與整座太空站分給酬載多少電、每一格用什麼方式散熱（送風還是接水冷迴路 MTL／LTL）與上限多少、Ku 頻段經 TDRS 下行的速率與涵蓋率，以及這條管子裡還擠了誰。EXPRESS 機架整座的供電、散熱與每格的正常空氣冷卻直接引用 data/iss.json（寫成 {\"iss\": \"設施/槽位或 env/欄位\"}），不重抄。放不放得進一格是 src/ops.js 的事，這裡只管「供不供得起」。每個數字都附出處與原文引述；查不到的寫 null，並註明是哪一種缺：unmeasured 是有官方說法證明沒公開（要附證據），notFound 是這次沒查到（沒十足把握一律用這個）。數字不湊。",
+    "en": "Running an experiment on the station needs more than a slot: power in, heat out, and data down. This file holds the public figures for those three: how many watts one position (locker or cube slot) can draw, what the whole rack and the whole station allocate to payloads, how each position rejects heat (forced air, or the MTL/LTL water loops) and up to how much, and the Ku-band return rate through TDRS with its orbital coverage and what else shares the pipe. The EXPRESS rack totals and the nominal per-position air cooling are referenced from data/iss.json (written as {\"iss\": \"facility/slot-or-env/field\"}) rather than copied. Whether an item fits a slot belongs to src/ops.js; this file only answers whether the slot can supply it. Every number cites a source and quotes it. Missing values are null with a gap kind: unmeasured = an official statement shows it is not published (evidence required); notFound = not found in this search (used whenever there is any doubt). No number is filled in to look complete."
+  },
+  "sources": [
+    {
+      "id": "ssp57000-express-power", "type": "standard", "org": "NASA",
+      "title": "Pressurized Payloads Interface Requirements Document, SSP 57000 Revision R, Appendix F (EXPRESS Rack to Subrack Payload Interface Requirements)",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The EXPRESS Rack will provide the interface voltage levels as shown in Figure F.3.2.1.1-1 at current ranges of 1.0 to 20.0 A",
+      "quoteLocation": "Section F.3.2.1.1 Voltage Levels"
+    },
+    {
+      "id": "ssp57000-express-sspc", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, Appendix F, overload protection of the EXPRESS solid state power controllers",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Each SSPC may be set via software commands to output current ratings of 5 A, 10 A, 15 A, and 20 A.",
+      "quoteLocation": "Section F.3.2.1.6 Overload Protection"
+    },
+    {
+      "id": "ssp57000-express-water", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, Appendix F, EXPRESS Rack water cooling interface",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The EXPRESS Rack provides two interface connections to the ISS moderate temperature water loop. A total of 200 lb/hr is available",
+      "quoteLocation": "Section F.3.5.12 Water Cooling Interface Requirements"
+    },
+    {
+      "id": "ssp57000-express-air", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, Appendix F, removal of waste heat through the Avionics Air Assembly",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The payload shall use the EXPRESS Rack Avionics Air Assembly (AAA) for removing waste sensible heat only.",
+      "quoteLocation": "Section F.3.5.2 Removal of Waste Heat"
+    },
+    {
+      "id": "ssp57000-mtl-ltl", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, Internal Thermal Control System interface, coolant supply temperatures",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The USL, JEM and COL provide Moderate Temperature Loop (MTL) fluid. The USL and JEM also provide Low Temperature Loop (LTL) fluid.",
+      "quoteLocation": "Section 3.5.1 with Table 3.5.1-1 ITCS Coolant Supply Temperatures"
+    },
+    {
+      "id": "ssp57000-itcs-return", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, ITCS fluid return temperatures",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The maximum MTL coolant return temperature shall be no greater than 120F (49C). The maximum LTL coolant return temperature shall be no greater than 70F (21C).",
+      "quoteLocation": "Section 3.5.1.3 ITCS Fluid Return Temperatures"
+    },
+    {
+      "id": "ssp57000-cabin-air", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, cabin air heat load limits for payloads",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The sensible heat leak and latent heat load to the cabin air from the payload should not exceed the limits specified in Table 3.5.2-1.",
+      "quoteLocation": "Section 3.5.2 Cabin Air Heat Load Limits, with Table 3.5.2-1"
+    },
+    {
+      "id": "ssp57000-ispr-feeds", "type": "standard", "org": "NASA",
+      "title": "SSP 57000 Revision R, Appendix N, remote power controller characteristics of the rack power feeds",
+      "url": "https://ntrs.nasa.gov/citations/20190001390",
+      "published": "2015-10",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "USL: Rack locations are connected to non-current limiting RPCs for 3 kW and 6 kW feeds, and to current limiting RPCs for 1.44 kW (Auxiliary) feeds.",
+      "quoteLocation": "Section N.3.2.2.4.1, with Table N.3.2.2.4.1-1"
+    },
+    {
+      "id": "nasa-overview-2011-features", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "International Space Station Overview: Research and On-Orbit Facilities, Non-Partner Participation (Rod Jones)",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "30kw steady state power for payloads",
+      "quoteLocation": "Slide 'International Space Station Unique Features'"
+    },
+    {
+      "id": "nasa-overview-2011-station", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "ISS Overview (Rod Jones, 2011), station facts slide",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Power: 80 kW continuous",
+      "quoteLocation": "Slide 'International Space Station Facts'"
+    },
+    {
+      "id": "nasa-overview-2011-express", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "ISS Overview (Rod Jones, 2011), ExPRESS Rack Resources slide, power row",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Power 28 Vdc, 0 - 500 W",
+      "quoteLocation": "Slide 'ExPRESS Rack Resources', Power row, Middeck Locker Locations column (ISIS Drawer column identical; Rack-Level column 2000 Watts)"
+    },
+    {
+      "id": "nasa-overview-2011-air", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "ISS Overview (Rod Jones, 2011), ExPRESS Rack Resources slide, air cooling row",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Air Cooling < 200 Watts",
+      "quoteLocation": "Slide 'ExPRESS Rack Resources', Air Cooling row, Middeck Locker Locations column (ISIS Drawer column <100 Watts; Rack-Level column 1200 Watts)"
+    },
+    {
+      "id": "nasa-overview-2011-data", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "ISS Overview (Rod Jones, 2011), On Orbit Payload Resources slide, air-to-ground data row",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "~8 Mbps of MRDL data (Science return)",
+      "quoteLocation": "Slide 'On Orbit Payload Resources', Air to Ground Data row (same row: ~37.5 Mbps of video, ~5 Mbps still imagery, ~20 Mbps recorded over LOS)"
+    },
+    {
+      "id": "nasa-overview-2011-internal", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "ISS Overview (Rod Jones, 2011), Station to Internal Resources slide",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Power 3, 6, or 12 kW, 114.5 - 126 voltage, direct current (VDC)",
+      "quoteLocation": "Slide 'Station to Internal Resources', Power row"
+    },
+    {
+      "id": "nasa-overview-2011-ethernet", "type": "presentation", "org": "NASA ISS Payloads Office",
+      "title": "ISS Overview (Rod Jones, 2011), Station to Internal Resources slide, data rows",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/02/iss_overview_hsti.pdf",
+      "published": "2011-02",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Ethernet 10 Mbps",
+      "quoteLocation": "Slide 'Station to Internal Resources', Data rows (same block: High Rate 100 Mbps, Low Rate MIL-STD-1553 bus 1 Mbps)"
+    },
+    {
+      "id": "ntrs-20140011636-express", "type": "presentation", "org": "NASA MSFC",
+      "title": "Conducting Research on the International Space Station using the EXPRESS Rack Facilities (Thompson, 29th ASGSR)",
+      "url": "https://ntrs.nasa.gov/citations/20140011636",
+      "published": "2013-11",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "2000 W payload heat rejection air/water combined (1200 W air)",
+      "quoteLocation": "Slide 'Total EXPRESS Rack Accommodations' table, Thermal Control row"
+    },
+    {
+      "id": "ntrs-20140010107-power", "type": "presentation", "org": "NASA MSFC",
+      "title": "An Overview of EXPRESS Rack, Microgravity Science Glovebox, and Sub-rack Facilities for Materials Science Research (Thompson)",
+      "url": "https://ntrs.nasa.gov/citations/20140010107",
+      "published": "2014-04-15",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "5, 10, 15, or 20 Amp at 28 VDC",
+      "quoteLocation": "Slide 'EXPRESS Payload Resources', Power row (amount per payload position)"
+    },
+    {
+      "id": "ntrs-20140010107-air", "type": "presentation", "org": "NASA MSFC",
+      "title": "An Overview of EXPRESS Rack and Sub-rack Facilities (Thompson, 2014), payload resources table",
+      "url": "https://ntrs.nasa.gov/citations/20140010107",
+      "published": "2014-04-15",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Nominal 150 W (1200 W rack maximum)",
+      "quoteLocation": "Slide 'EXPRESS Payload Resources', Thermal Control Air row"
+    },
+    {
+      "id": "nasa-poiwg-2016-ku", "type": "presentation", "org": "NASA JSC",
+      "title": "ISS Higher Rate Communications Upgrades, presentation for the POIWG (Penny Roberts)",
+      "url": "https://ntrs.nasa.gov/citations/20160009326",
+      "published": "2016-07-26",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Return link user data rate supported 259 Mbps 517 Mbps",
+      "quoteLocation": "Slide 4 table, Current and Upgraded columns (same table: return link rate 300 Msps to 600 Msps)"
+    },
+    {
+      "id": "nasa-poiwg-2016-coverage", "type": "presentation", "org": "NASA JSC",
+      "title": "ISS Higher Rate Communications Upgrades (Roberts, 2016), Ku-band coverage row",
+      "url": "https://ntrs.nasa.gov/citations/20160009326",
+      "published": "2016-07-26",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Coverage ~75% of orbit ~85% of orbit",
+      "quoteLocation": "Slide 4 table, Coverage row"
+    },
+    {
+      "id": "nasa-poiwg-2016-forward", "type": "presentation", "org": "NASA JSC",
+      "title": "ISS Higher Rate Communications Upgrades (Roberts, 2016), forward link and realtime definition",
+      "url": "https://ntrs.nasa.gov/citations/20160009326",
+      "published": "2016-07-26",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "Forward link user data rate remains at 21 Mbps (25 Msps link rate)",
+      "quoteLocation": "Slide 4, bullet below the table"
+    },
+    {
+      "id": "nasa-goddard-2019-600", "type": "web", "org": "NASA Goddard Space Flight Center",
+      "title": "Data Rate Increase on the International Space Station Supports Future Exploration (Katherine Schauer)",
+      "url": "https://www.nasa.gov/feature/goddard/2019/data-rate-increase-on-the-international-space-station-supports-future-exploration",
+      "published": "2019-08-19", "updated": "2023-07-26",
+      "license": "Public domain (U.S. Government work)", "fetchedAt": "2026-12-30",
+      "quote": "The station now supports a 600 megabit-per-second (Mbps) connection",
+      "quoteLocation": "Article text"
+    },
+    {
+      "id": "vast-haven1-power", "type": "web", "org": "Vast",
+      "title": "Haven-1 Lab (payload slots)",
+      "url": "https://www.vastspace.com/haven-1-lab",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "Eight Middeck Locker Equivalent (MLE) payload slots, with 100 W of continuous power per slot.",
+      "quoteLocation": "Page text, payload slots section (specifications table: Power 100 W single, 200 W double; Voltage 28 VDC)"
+    },
+    {
+      "id": "vast-haven1-thermal", "type": "web", "org": "Vast",
+      "title": "Haven-1 Lab (specifications table, thermal management row)",
+      "url": "https://www.vastspace.com/haven-1-lab",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "Thermal Management Air-cooled, 100 W",
+      "quoteLocation": "Specifications table, Thermal Management row (same value given for single and double MLE)"
+    },
+    {
+      "id": "icecubes-ird-power", "type": "datasheet", "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes Facility to Experiment Cube Interface Requirements Document, ICU-SA-RQ-004 issue 1.8.0",
+      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
+      "published": "2022-05-16",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "10W for 1U, 15W for 1.5U, 20W for 2U, 30W for 3U and 42.2W for 4U and bigger sizes",
+      "quoteLocation": "Section 3.4.2 Power, preliminary design peak power consumptions"
+    },
+    {
+      "id": "icecubes-ird-air", "type": "datasheet", "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes Facility to Experiment Cube IRD 1.8.0, thermal environment",
+      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
+      "published": "2022-05-16",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "The cooling of the Experiment Cube is obtained via forced air ventilation inside the ICF.",
+      "quoteLocation": "Section 3.2.1.3 Thermal Environment inside the ICE Cubes Facility"
+    },
+    {
+      "id": "icecubes-ird-airtemp", "type": "datasheet", "org": "Space Applications Services (ICE Cubes Service)",
+      "title": "ICE Cubes Facility to Experiment Cube IRD 1.8.0, cooled airflow temperature",
+      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
+      "published": "2022-05-16",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "The temperature of the cooled airflow entering the ICF Container can range between 16C and 30C (hosting rack design values).",
+      "quoteLocation": "Section 3.2.1.3, airflow temperature paragraph"
+    },
+    {
+      "id": "issnl-tangolab-power", "type": "web", "org": "ISS National Laboratory",
+      "title": "Facility page: TangoLab (Space Tango)",
+      "url": "https://issnationallab.org/?p=42244",
+      "license": "No open license stated; cited, not redistributed", "fetchedAt": "2026-12-30",
+      "quote": "Force air convection, power (12V, 5V, and 3.3V) and USB / Ethernet data are available for hosted payloads.",
+      "quoteLocation": "Page text, facility description"
+    }
+  ],
+
+  "station": {
+    "payloadPowerW": {
+      "value": 30000, "unit": "W", "kind": "official", "sourceIds": ["nasa-overview-2011-features"],
+      "note": { "zh": "整座太空站分給酬載的穩態電力 30 千瓦（2011 年 NASA 酬載辦公室的簡報；同一份的另一頁寫整站連續 80 千瓦）。這是 2011 年的數字，這次沒有查到更新的公開數字；2021 年起陸續加裝的 iROSA 太陽能板之後是多少，不知道。", "en": "30 kW of steady-state station power allocated to payloads (NASA ISS Payloads Office, 2011; another slide of the same deck gives 80 kW continuous for the station). This is the 2011 figure and no newer published figure was found in this search; what it became after the iROSA arrays were added from 2021 is not known." }
+    },
+    "stationPowerW": {
+      "value": 80000, "unit": "W", "kind": "official", "sourceIds": ["nasa-overview-2011-station"],
+      "note": { "zh": "整座太空站的連續電力 80 千瓦（2011 年）。拿來看酬載那 30 千瓦佔多少。", "en": "80 kW continuous for the whole station (2011). Kept for scale against the 30 kW payload allocation." }
+    },
+    "isprMainMaxW": {
+      "value": 12000, "unit": "W", "kind": "official", "sourceIds": ["nasa-overview-2011-internal", "ssp57000-ispr-feeds"],
+      "note": { "zh": "一個標準機架位置的主電源最大 12 千瓦（114.5–126 伏直流）。SSP 57000 的保護裝置表列出 3 千瓦、6 千瓦、12 千瓦三種，12 千瓦只有美國實驗艙有。", "en": "Up to 12 kW on the main feed of one standard rack location (114.5 to 126 VDC). The SSP 57000 protection table lists 3 kW, 6 kW and 12 kW feeds; only the US Lab has the 12 kW case." }
+    },
+    "isprAuxMaxW": {
+      "value": 1440, "unit": "W", "kind": "official", "sourceIds": ["ssp57000-ispr-feeds"],
+      "note": { "zh": "一個機架位置的輔助電源：美國實驗艙 1.44 千瓦（限流 13.2–14.4 安），Columbus 與 Kibo 是 1.2 千瓦。主電源斷掉時只有這條還在。", "en": "Auxiliary feed of one rack location: 1.44 kW in the US Lab (current limited to 13.2 to 14.4 A); 1.2 kW in Columbus and Kibo. This is what stays up when the main feed is lost." }
+    },
+    "cabinAirSensibleW": {
+      "value": 500, "unit": "W", "kind": "official", "sourceIds": ["ssp57000-cabin-air"],
+      "note": { "zh": "一個艙裡「所有酬載合計」可以直接排進艙內空氣的顯熱：美國實驗艙與 Columbus 各 500 瓦，Kibo 250 瓦，穹頂艙 250 瓦（機械臂工作站沒在用時）。水氣另計（美國實驗艙與 Columbus 各 70 瓦、Kibo 5.3 瓦）。這條是給不接機架送風、直接對艙內呼吸的酬載走的，NASA 自己說「非常有限」。", "en": "Sensible heat that all payloads in one module combined may dump straight into the cabin air: 500 W each in the US Lab and Columbus, 250 W in Kibo and 250 W in the Cupola (while the robotic workstation is not in use). Latent heat is counted separately (70 W in the US Lab and Columbus, 5.3 W in Kibo). This is the route for front-breather payloads that do not connect to rack air, and NASA itself calls it very limited." }
+    }
+  },
+
+  "loops": {
+    "MTL": {
+      "name": { "zh": "中溫水冷迴路（MTL）", "en": "Moderate Temperature Loop (MTL)" },
+      "modules": ["USL", "COL", "JEM"],
+      "supplyC": {
+        "value": "16 - 18.3 (USL), 16 - 20 (COL), 16 - 23 (JEM)", "unit": "text", "kind": "official", "sourceIds": ["ssp57000-mtl-ltl"],
+        "note": { "zh": "供水溫度，攝氏，照艙別分（美國實驗艙、Columbus、Kibo 都有 MTL）。", "en": "Coolant supply temperature in degrees Celsius, by module; the US Lab, Columbus and Kibo all provide MTL." }
+      },
+      "returnMaxC": {
+        "value": 49, "unit": "degC", "kind": "official", "sourceIds": ["ssp57000-itcs-return"],
+        "note": { "zh": "酬載還回去的水最高 49 °C（120 °F）。熱排多少受這個溫差限制。", "en": "The payload must return the coolant no hotter than 49 degC (120 degF); this bounds how much heat the flow can carry." }
+      }
+    },
+    "LTL": {
+      "name": { "zh": "低溫水冷迴路（LTL）", "en": "Low Temperature Loop (LTL)" },
+      "modules": ["USL", "JEM"],
+      "supplyC": {
+        "value": "3.3 - 10 (USL), 1.1 - 10 (JEM), none in COL", "unit": "text", "kind": "official", "sourceIds": ["ssp57000-mtl-ltl"],
+        "note": { "zh": "供水溫度，攝氏。Columbus 沒有 LTL。", "en": "Coolant supply temperature in degrees Celsius. Columbus has no LTL." }
+      },
+      "returnMaxC": {
+        "value": 21, "unit": "degC", "kind": "official", "sourceIds": ["ssp57000-itcs-return"],
+        "note": { "zh": "酬載還回去的水最高 21 °C（70 °F）。", "en": "The payload must return the coolant no hotter than 21 degC (70 degF)." }
+      }
+    }
+  },
+
+  "bays": {
+    "express": {
+      "name": { "zh": "ISS 的 EXPRESS 機架（置物櫃位）", "en": "ISS EXPRESS rack (locker positions)" },
+      "host": "express", "insideBay": null,
+      "sourceIds": ["nasa-overview-2011-express", "ssp57000-express-power"],
+      "note": { "zh": "數字是一個中層甲板置物櫃位的。四格寬的 ISIS 抽屜供電一樣（0–500 瓦），但空氣冷卻只有不到 100 瓦。", "en": "The figures are for one middeck locker position. A 4-PU ISIS drawer gets the same 0 to 500 W of power but under 100 W of air cooling." },
+      "supply": {
+        "volts": {
+          "value": 28, "unit": "V", "kind": "official", "sourceIds": ["nasa-overview-2011-express", "ssp57000-express-power"],
+          "note": { "zh": "28 伏直流。機架自己接太空站的 120 伏直流再轉出來。", "en": "28 VDC; the rack takes 120 VDC from the station and converts it." }
+        },
+        "maxAmps": {
+          "value": 20, "unit": "A", "kind": "official", "sourceIds": ["ssp57000-express-sspc", "ntrs-20140010107-power"],
+          "note": { "zh": "每個位置的固態電源控制器可由軟體設成 5、10、15、20 安四檔，最高 20 安。", "en": "Each position's solid state power controller is set by software to 5, 10, 15 or 20 A; 20 A is the highest setting." }
+        },
+        "perSlotW": {
+          "value": 500, "unit": "W", "kind": "official", "sourceIds": ["nasa-overview-2011-express"],
+          "note": { "zh": "一個置物櫃位 0–500 瓦（28 伏直流）。28 × 20 安 ＝ 560 瓦是接頭的硬上限，NASA 的酬載資源表寫的配給是 500 瓦，以 500 瓦為準。", "en": "0 to 500 W per locker position at 28 VDC. The connector's hard ceiling is 28 V x 20 A = 560 W, but NASA's payload resources table allocates 500 W, which is the figure used here." }
+        },
+        "rackW": { "iss": "express/env/powerW" }
+      },
+      "cooling": {
+        "air": {
+          "loop": null,
+          "perSlotW": {
+            "value": 200, "unit": "W", "kind": "official", "sourceIds": ["nasa-overview-2011-air", "ssp57000-express-air"],
+            "note": { "zh": "一個置物櫃位的送風冷卻不到 200 瓦（抽屜不到 100 瓦）。原文寫的是「不到 200 瓦」，這裡拿 200 瓦當上限，所以剛好 200 瓦會算過。NASA 另外兩份文件寫「正常 150 瓦」，見 nominalPerSlotW。只帶得走顯熱，水氣要靠艙內空氣。", "en": "Under 200 W of forced-air cooling per locker position (under 100 W for a drawer). The source says 'under 200 W' while this cell uses 200 W as the limit, so exactly 200 W passes. Two other NASA documents call 150 W the nominal figure; see nominalPerSlotW. The air carries sensible heat only; moisture goes to the cabin." }
+          },
+          "nominalPerSlotW": { "iss": "express/env/airCoolingPerSlotW" },
+          "rackW": {
+            "value": 1200, "unit": "W", "kind": "official", "sourceIds": ["ntrs-20140011636-express", "ntrs-20140010107-air"],
+            "note": { "zh": "整座機架的送風冷卻合計 1200 瓦。", "en": "1200 W of forced-air cooling for the whole rack." }
+          }
+        },
+        "water": {
+          "loop": "MTL",
+          "perSlotW": { "iss": "express/env/waterCoolingPerSlotW" },
+          "slotsPerRack": {
+            "value": 2, "unit": "count", "kind": "official", "sourceIds": ["ssp57000-express-water", "ntrs-20140011636-express"],
+            "note": { "zh": "整座機架只有兩個位置接得到中溫水冷，總流量 200 磅／小時由機架整合方分配。", "en": "Only two positions per rack reach the moderate temperature water loop; the 200 lb/hr total is suballocated by the rack integrator." }
+          },
+          "rackW": {
+            "value": 1000, "unit": "W", "kind": "derived", "sourceIds": ["ssp57000-express-water", "ntrs-20140011636-express"],
+            "note": { "zh": "500 瓦 × 2 個位置 ＝ 1000 瓦。注意：空氣 1200 ＋ 水冷 1000 ＝ 2200 瓦大於整座機架合計的 2000 瓦，以合計為準。", "en": "500 W x 2 positions = 1000 W. Note that air 1200 + water 1000 = 2200 W exceeds the rack's combined 2000 W limit, so the combined limit governs." }
+          }
+        }
+      },
+      "rackHeatW": { "iss": "express/env/heatRejectionW" }
+    },
+
+    "vast-haven1": {
+      "name": { "zh": "Vast Haven-1 的實驗格位", "en": "Vast Haven-1 lab slots" },
+      "host": null, "insideBay": null,
+      "sourceIds": ["vast-haven1-power", "vast-haven1-thermal"],
+      "note": { "zh": "商業太空站 Haven-1，不在 ISS 上：28 伏直流、送風冷卻、乙太網路，資料走 Starlink 雷射鏈路。這裡的 ISS 下行與整站電力預算都不適用。", "en": "Commercial station Haven-1, not on the ISS: 28 VDC, forced-air cooling, Ethernet, with data over Starlink laser links. Neither the ISS downlink figures nor the station payload power budget applies to it." },
+      "supply": {
+        "volts": {
+          "value": 28, "unit": "V", "kind": "official", "sourceIds": ["vast-haven1-power"],
+          "note": { "zh": "規格表寫 28 伏直流，單格雙格都一樣。", "en": "The specifications table gives 28 VDC for both the single and the double slot." }
+        },
+        "maxAmps": {
+          "value": null, "unit": "A", "gapKind": "notFound", "sourceIds": ["vast-haven1-power"],
+          "why": { "zh": "Vast 的頁面只寫瓦數與電壓，沒寫每格的電流上限。", "en": "The Vast page gives watts and volts but no per-slot current limit." },
+          "note": { "zh": "一格最多幾安。", "en": "Current limit of one slot." }
+        },
+        "perSlotW": {
+          "value": 100, "unit": "W", "kind": "official", "sourceIds": ["vast-haven1-power"],
+          "note": { "zh": "單格連續 100 瓦；兩格合併的雙格是 200 瓦（見 data/ops.json 的大小表）。", "en": "100 W continuous per single slot; a double slot made of two gets 200 W (see the size table in data/ops.json)." }
+        },
+        "rackW": {
+          "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["vast-haven1-power"],
+          "why": { "zh": "頁面只寫每格 100 瓦、共 8 格，沒寫整座實驗室同時最多供幾瓦。8 × 100 ＝ 800 瓦是我們自己乘的，頁面沒有這麼寫，不當成上限。", "en": "The page gives 100 W per slot and eight slots, but never states how much the lab can supply at once. Multiplying to 800 W would be our own arithmetic, not the page's, so it is not used as a limit." },
+          "note": { "zh": "整座實驗室同時最多供幾瓦。", "en": "Power the whole lab can supply at once." }
+        }
+      },
+      "cooling": {
+        "air": {
+          "loop": null,
+          "perSlotW": {
+            "value": 100, "unit": "W", "kind": "official", "sourceIds": ["vast-haven1-thermal"],
+            "note": { "zh": "規格表的散熱欄寫「空氣冷卻，100 瓦」，單格與雙格都寫 100 瓦——雙格供電 200 瓦卻只寫 100 瓦散熱，頁面沒有解釋，照抄不修。", "en": "The thermal management row reads 'Air-cooled, 100 W' for both sizes. The double slot is fed 200 W but still listed at 100 W of cooling; the page does not explain this and the value is recorded as published." }
+          },
+          "rackW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["vast-haven1-thermal"],
+            "why": { "zh": "頁面沒寫整座實驗室的散熱合計上限。", "en": "The page gives no combined heat rejection limit for the whole lab." },
+            "note": { "zh": "整座實驗室的散熱合計上限。", "en": "Combined heat rejection limit of the whole lab." }
+          }
+        }
+      },
+      "rackHeatW": {
+        "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["vast-haven1-thermal"],
+        "why": { "zh": "同上，Vast 沒公開整座實驗室的散熱合計。", "en": "As above: Vast has not published a combined heat rejection figure for the lab." },
+        "note": { "zh": "整座實驗室空氣加液冷的散熱合計。", "en": "Combined air plus liquid heat rejection of the whole lab." }
+      }
+    },
+
+    "tangolab": {
+      "name": { "zh": "Space Tango 的 TangoLab", "en": "Space Tango TangoLab" },
+      "host": "express", "insideBay": "express",
+      "sourceIds": ["issnl-tangolab-power"],
+      "note": { "zh": "TangoLab 自己佔 EXPRESS 機架的一格置物櫃，電、散熱、機械介面都從那一格拿，所以整台 TangoLab（兩個 CubeLab 槽加上它自己的電子）要擠進置物櫃位的 500 瓦裡。每個 CubeLab 分到幾瓦沒查到。", "en": "TangoLab itself occupies one EXPRESS locker position and draws its power, cooling and mechanical interfaces from it, so the whole unit (two CubeLab slots plus its own electronics) has to fit inside that position's 500 W. How much one CubeLab gets was not found." },
+      "supply": {
+        "volts": {
+          "value": "12 / 5 / 3.3", "unit": "text", "kind": "official", "sourceIds": ["issnl-tangolab-power"],
+          "note": { "zh": "給 CubeLab 的電壓有三條軌：12 V、5 V、3.3 V，伏特。", "en": "Three rails are offered to a CubeLab: 12 V, 5 V and 3.3 V." }
+        },
+        "maxAmps": {
+          "value": null, "unit": "A", "gapKind": "notFound", "sourceIds": ["issnl-tangolab-power"],
+          "why": { "zh": "設施頁沒寫每條電源軌幾安。Space Tango 的酬載使用者手冊沒有公開版本。", "en": "The facility page gives no current per rail, and Space Tango's payload user guide is not publicly posted." },
+          "note": { "zh": "一個 CubeLab 最多幾安。", "en": "Current limit of one CubeLab." }
+        },
+        "perSlotW": {
+          "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["issnl-tangolab-power"],
+          "why": { "zh": "設施頁只寫有 12 V、5 V、3.3 V 與 USB、乙太網路，沒寫瓦數；這次沒查到有公開瓦數的 Space Tango 文件。", "en": "The facility page lists 12 V, 5 V and 3.3 V rails with USB and Ethernet but no wattage, and no public Space Tango document giving one was found." },
+          "note": { "zh": "一個 CubeLab 槽最多給幾瓦。", "en": "Power available to one CubeLab slot." }
+        },
+        "rackW": { "iss": "express/env/powerW" }
+      },
+      "cooling": {
+        "air": {
+          "loop": null,
+          "perSlotW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["issnl-tangolab-power"],
+            "why": { "zh": "設施頁只寫「強制空氣對流」與熱從 EXPRESS 機架排掉，沒寫一個 CubeLab 能排幾瓦。", "en": "The facility page says forced air convection and that heat is rejected through the EXPRESS rack, but not how many watts one CubeLab may reject." },
+            "note": { "zh": "一個 CubeLab 槽的送風散熱上限。", "en": "Forced-air heat rejection limit of one CubeLab slot." }
+          }
+        }
+      },
+      "rackHeatW": { "iss": "express/env/heatRejectionW" }
+    },
+
+    "ice-cubes": {
+      "name": { "zh": "ICE Cubes 設施", "en": "ICE Cubes Facility" },
+      "host": "epm", "insideBay": null,
+      "sourceIds": ["icecubes-ird-power", "icecubes-ird-air"],
+      "note": { "zh": "裝在 Columbus 艙的 EPM 機架裡，靠機架送來的風冷卻。方塊愈大、表面愈多，能散的熱才愈多，所以供電上限是照尺寸給的。", "en": "Housed in the EPM rack of Columbus and cooled by air the rack supplies. A bigger cube has more surface to dump heat from, so the power limit is given by size." },
+      "supply": {
+        "volts": {
+          "value": 12, "unit": "V", "kind": "official", "sourceIds": ["icecubes-ird-power"],
+          "note": { "zh": "主要那條是 12 伏（3.1 安）；另有一條 5 伏（1 安）。", "en": "The main rail is 12 V at 3.1 A; a second rail gives 5 V at 1 A." }
+        },
+        "maxAmps": {
+          "value": 3.1, "unit": "A", "kind": "official", "sourceIds": ["icecubes-ird-power"],
+          "note": { "zh": "12 伏那條每個 DB13W3 接頭最多 3.1 安。", "en": "3.1 A on the 12 V rail per DB13W3 connector." }
+        },
+        "perSlotW": {
+          "value": 42.2, "unit": "W", "kind": "official", "sourceIds": ["icecubes-ird-power"],
+          "note": { "zh": "介面文件給的設計用尖峰功率是照尺寸：1U 10 瓦、1.5U 15 瓦、2U 20 瓦、3U 30 瓦，4U 以上 42.2 瓦。這一格記最大的 42.2 瓦；小方塊要照上面那一排看。要更多電要跟 ICE Cubes 另外談。", "en": "The interface document sets peak power by size: 10 W for 1U, 15 W for 1.5U, 20 W for 2U, 30 W for 3U and 42.2 W for 4U and larger. This cell holds the largest, 42.2 W; smaller cubes follow the list. More than that has to be agreed with the ICE Cubes service." }
+        },
+        "rackW": {
+          "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["ssp57000-ispr-feeds"],
+          "why": { "zh": "沒查到 EPM 機架分給 ICE Cubes 設施多少瓦。SSP 57000 只寫 Columbus 的機架位置主電源是 3 或 6 千瓦、輔助 1.2 千瓦，那是機架位置的上限，不是 EPM 分給方塊的量，不拿來頂替。", "en": "How many watts the EPM rack allocates to the ICE Cubes Facility was not found. SSP 57000 gives only the Columbus rack location feeds (3 or 6 kW main, 1.2 kW auxiliary), which bound the rack location rather than the share passed to the cubes, so they are not substituted here." },
+          "note": { "zh": "整座 ICE Cubes 設施同時最多用幾瓦。", "en": "Power the whole ICE Cubes Facility can draw at once." }
+        }
+      },
+      "cooling": {
+        "air": {
+          "loop": null,
+          "perSlotW": {
+            "value": 42.2, "unit": "W", "kind": "derived", "sourceIds": ["icecubes-ird-power", "icecubes-ird-air"],
+            "note": { "zh": "散熱走設施裡的強制通風。介面文件沒有另外給散熱上限，但寫了方塊能用多少電取決於它自己的外表面散得掉多少熱；電進去多少熱就出來多少，所以 42.2 瓦（電）＝ 42.2 瓦（熱），小方塊照尺寸那一排（1U 10 瓦起）。", "en": "Heat leaves through forced ventilation inside the facility. The interface document gives no separate heat limit but states that how much power a cube may draw depends on what its own outer surfaces can dissipate; heat out equals power in, so 42.2 W of power = 42.2 W of heat, with smaller cubes following the size list from 10 W at 1U." }
+          },
+          "airInC": {
+            "value": "16 - 30 (design), 20 - 25 (measured)", "unit": "text", "kind": "official", "sourceIds": ["icecubes-ird-airtemp"],
+            "note": { "zh": "進到設施的冷風溫度，攝氏：設計值 16–30，過去量到的是 20–25。", "en": "Temperature in degrees Celsius of the cooled airflow entering the facility: 16 to 30 by design, 20 to 25 as measured in the past." }
+          },
+          "rackW": {
+            "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["icecubes-ird-air"],
+            "why": { "zh": "介面文件沒寫整座設施能排幾瓦，只寫風從側面十個進風口進、後面兩個出風口出。", "en": "The interface document gives no combined heat rejection figure for the facility, only that air enters through ten side inlets and leaves through two rear outlets." },
+            "note": { "zh": "整座 ICE Cubes 設施的散熱合計上限。", "en": "Combined heat rejection limit of the whole ICE Cubes Facility." }
+          }
+        }
+      },
+      "rackHeatW": {
+        "value": null, "unit": "W", "gapKind": "notFound", "sourceIds": ["icecubes-ird-air"],
+        "why": { "zh": "同上，沒查到 EPM 機架替 ICE Cubes 排多少熱。", "en": "As above: the heat the EPM rack rejects for the ICE Cubes Facility was not found." },
+        "note": { "zh": "EPM 機架替這座設施排掉的熱合計。", "en": "Combined heat the EPM rack rejects for this facility." }
+      }
+    }
+  },
+
+  "downlink": {
+    "returnLinkMsps": {
+      "value": 600, "unit": "Msps", "kind": "official", "sourceIds": ["nasa-poiwg-2016-ku"],
+      "note": { "zh": "Ku 頻段回程（太空站到地面）的符元率，升級後 600 百萬符元／秒，升級前 300。這不是使用者拿得到的位元率。", "en": "Symbol rate of the Ku-band return link from the station, 600 Msps after the upgrade and 300 before. This is not the bit rate a user receives." }
+    },
+    "returnUserMbps": {
+      "value": 517, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-poiwg-2016-ku"],
+      "note": { "zh": "回程真正送得出使用者資料的速率：升級後 517 Mbps，升級前 259。NASA 對外講的「600 Mbps」是上面那個符元率，見 publicMbps。", "en": "User data the return link actually supports: 517 Mbps after the upgrade, 259 before. NASA's public figure of 600 Mbps is the symbol rate above; see publicMbps." }
+    },
+    "publicMbps": {
+      "value": 600, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-goddard-2019-600"],
+      "note": { "zh": "NASA 2019 年對外公布的數字：太空站現在支援 600 Mbps 的連線。跟工程文件的 517 Mbps 對不起來，兩個都列，不挑一個。", "en": "NASA's 2019 public figure: the station now supports a 600 Mbps connection. It does not match the 517 Mbps in the engineering document; both are listed and neither is picked over the other." }
+    },
+    "forwardUserMbps": {
+      "value": 21, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-poiwg-2016-forward"],
+      "note": { "zh": "上行（地面到太空站）的使用者資料速率 21 Mbps，升級沒有動它。送指令、送軟體更新走這條。", "en": "21 Mbps of user data on the forward link from the ground to the station, unchanged by the upgrade. Commands and software uploads go this way." }
+    },
+    "coverage": {
+      "value": 0.85, "unit": "fraction", "kind": "official", "sourceIds": ["nasa-poiwg-2016-coverage"],
+      "note": { "zh": "每一圈軌道大約 85% 的時間連得上 Ku 頻段（升級前約 75%）。剩下那段叫失訊（LOS），資料要先存在站上，等連上了再補傳。", "en": "Ku-band is reachable for about 85% of each orbit, up from about 75% before the upgrade. The rest is loss of signal: data waits on board and is played back once the link returns." }
+    },
+    "perPayloadMbps": {
+      "value": null, "unit": "Mbps", "gapKind": "notFound", "sourceIds": ["nasa-overview-2011-data"],
+      "why": { "zh": "沒查到「一個酬載分得到幾 Mbps」的公開數字。公開的是所有酬載合計的配給（見 lanes），一個實驗實際分到多少由酬載運作整合中心（POIC）逐期排程決定，沒有公開的公式。", "en": "No public figure states how many Mbps one payload is allotted. What is published is the allocation for all payloads combined (see lanes); the share a single experiment gets is scheduled increment by increment by the Payload Operations Integration Center, with no published formula." },
+      "note": { "zh": "一個酬載分得到的下行速率。", "en": "Downlink rate allotted to one payload." }
+    },
+    "lanes": {
+      "payloadRealtime": {
+        "name": { "zh": "酬載即時科學資料（所有酬載合計）", "en": "Payload realtime science data (all payloads combined)" },
+        "mbps": {
+          "value": 8, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-overview-2011-data"],
+          "note": { "zh": "空對地資源表裡「約 8 Mbps 的 MRDL 科學回傳」。即時是指從資料進下行系統到抵達馬歇爾中心分送不到一秒。這是 2011 年、Ku 升級前的配給。", "en": "About 8 Mbps of MRDL science return in the air-to-ground resources table. Realtime means under one second from data entering the downlink system to arrival at Marshall for distribution. This is the 2011 allocation, before the Ku upgrade." }
+        }
+      },
+      "payloadRecorded": {
+        "name": { "zh": "失訊時先錄下來、之後補傳的酬載資料", "en": "Payload data recorded over loss of signal and played back" },
+        "mbps": {
+          "value": 20, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-overview-2011-data"],
+          "note": { "zh": "同一張表：約 20 Mbps 用在失訊期間錄下來的酬載資料。2011 年數字。", "en": "From the same table: about 20 Mbps used for payload data recorded over loss of signal. A 2011 figure." }
+        }
+      },
+      "rackEthernet": {
+        "name": { "zh": "一個機架位置的乙太網路", "en": "Ethernet at one rack location" },
+        "mbps": {
+          "value": 10, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-overview-2011-ethernet"],
+          "note": { "zh": "太空站給機架位置的乙太網路 10 Mbps（同一張表另有高速 100 Mbps 與 MIL-STD-1553 的 1 Mbps）。資料要先走這條才進得了下行。", "en": "The station gives a rack location 10 Mbps of Ethernet; the same table also lists a 100 Mbps high-rate path and 1 Mbps on MIL-STD-1553. Data has to cross this before it reaches the downlink." }
+        }
+      },
+      "returnLink": {
+        "name": { "zh": "整條 Ku 回程（所有人共用）", "en": "The whole Ku return link (shared by everyone)" },
+        "mbps": {
+          "value": 517, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-poiwg-2016-ku"],
+          "note": { "zh": "整條回程的使用者資料速率，拿來當絕對上限：一個實驗不可能比這快，而且還要跟影像、話音、系統資料與其他酬載分。", "en": "User data rate of the entire return link, used as an absolute ceiling: no single experiment can beat it, and it is shared with video, voice, systems data and every other payload." }
+        }
+      }
+    },
+    "alsoInPipe": {
+      "payloadVideo": {
+        "name": { "zh": "酬載影像", "en": "Payload video" },
+        "mbps": {
+          "value": 37.5, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-overview-2011-data"],
+          "note": { "zh": "約 37.5 Mbps，三路影像各 12.5 Mbps。跟科學資料擠同一條管子。", "en": "About 37.5 Mbps as three lines of video at 12.5 Mbps each, sharing the same pipe as science data." }
+        }
+      },
+      "payloadStills": {
+        "name": { "zh": "酬載靜態影像", "en": "Payload still imagery" },
+        "mbps": {
+          "value": 5, "unit": "Mbps", "kind": "official", "sourceIds": ["nasa-overview-2011-data"],
+          "note": { "zh": "約 5 Mbps 用在酬載的靜態影像下行。", "en": "About 5 Mbps for payload still imagery downlink." }
+        }
+      }
+    }
+  }
+}

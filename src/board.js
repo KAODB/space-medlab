@@ -5,16 +5,23 @@ import { timeChart, nice } from './charts.js';
 import { placesOf, placeOf } from './places.js';
 import { loadBudget, realCapacity } from './budget.js';
 import { loadOps, coldLeft, crewTime, fitOf } from './ops.js';
+import { loadPower, fitPower, heatOut, downlink } from './power.js';
+import { loadSafety, checkSafety } from './safety.js';
 import { loadIss } from './iss.js';
 
-export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops, ctx }) {
+export function createBoard({ stage, raw, field, iss, modules, budget, trip, ride, ops, power, safety, ctx }) {
   const $ = id => document.getElementById(id), { esc } = ctx, T = () => ctx.T(), L = x => ctx.L(x);
   const lab = createLab({ raw, field, make: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
   const places = placesOf(iss, modules), bud = loadBudget(budget), real = realCapacity(bud).perYear, names = new Map(modules.modules.map(m => [m.id, m.name]));
-  const lib = loadOps(ops, { iss: loadIss(iss), budget: bud }); // 真實的限制：冷存還剩幾公升、太空人要花多少時間、放不放得進那一格
+  const lib = loadOps(ops, { iss: loadIss(iss), budget: bud }), pw = loadPower(power, { iss: loadIss(iss) }), sf = loadSafety(safety);
+  // 安全審查要的是成分名：自己配的配方用配出來的那幾味，原廠配方用它化學模型裡那幾層的代號（water、m-cresol、glycerol…）
+  const partsOf = o => { const c = ctx.cands()[o.cands[0]]?.cand; if (!c) return [];
+    if (c.provenance) return [c.active, ...(c.others ?? [])].filter(x => x?.name);
+    return (c.product?.parts ?? c.parts ?? []).filter(x => x?.id && x.concMolPerL > 0).map(x => ({ name: x.id })); }; // 真實的限制：冷存還剩幾公升、太空人要花多少時間、放不放得進那一格
   const bayOf = p => (p.rackTag?.startsWith('ER-') ? 'express' : null), coldOf = p => (p.facility && Object.hasOwn(lib.cold, p.facility) ? p.facility : null);
   const OUT = { id: 'outside', module: 'outside', outside: true, temps: [], point: null };
-  const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空的＝只算在軌那一段
+  const UPLINK = ['', 'ambient', 'cold', 'frozen']; // 怎麼送上去：空＝不算上行
+const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空的＝只算在軌那一段
   const exps = new Map(), byPlace = new Map(); let open = null, drawn = 0, seq = 0;
   const colour = v => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim() || '#888';
   const verdictOf = list => (list.some(e => !e.result && !e.error) ? 'run' : list.some(e => e.result && ctx.seen(e.result.final) === 'out') ? 'crit' : list.every(e => e.result && ctx.seen(e.result.final) === 'within') ? 'good' : 'mute');
@@ -27,15 +34,15 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
     stage.inside?.mark(p.id, p.point, list.length ? colour(verdictOf(list) === 'run' ? 'mute' : verdictOf(list)) : null, p.normal);
   }
   /** 在 p 這個地方放 cands 這幾個配方，各放 days 天。t＝設定溫度那一檔（p.temps 的第幾個，-1＝艙內溫度） */
-  function put(p, cands, days, t, ret = '') {
-    const setC = t >= 0 ? p.temps[t] : undefined, back = ret ? { mode: ret } : null;
+  function put(p, cands, days, t, ret = '', up = '') {
+    const setC = t >= 0 ? p.temps[t] : undefined, back = ret ? { mode: ret } : null, send = up ? { mode: up } : null;
     for (const i of cands) {
       const c = ctx.cands()[i]; if (!c) continue;
-      const plan = ctx.canon({ ...ctx.plan(), parts: c.cand.parts, where: p.outside ? 'outside' : 'cabin', days, returnTrip: back });
-      const key = [p.id, setC?.value ?? '', c.id ?? 'stock', days, ret, ctx.keyOf(plan)].join('|');
+      const plan = ctx.canon({ ...ctx.plan(), parts: c.cand.parts, where: p.outside ? 'outside' : 'cabin', days, returnTrip: back, uplink: send });
+      const key = [p.id, setC?.value ?? '', c.id ?? 'stock', days, ret, up, ctx.keyOf(plan)].join('|');
       const was = exps.get(key); if (was && !was.error) continue; // 算出來過就不重算；算不出來的（例如背景執行緒掛過）再按一次要能重試
       if (was) { exps.delete(key); const l = byPlace.get(p.id); l?.splice(l.indexOf(was), 1); }
-      const e = { key, n: ++seq, place: p, cand: c, days, setC, ret, plan, result: null, env: null, error: null };
+      const e = { key, n: ++seq, place: p, cand: c, days, setC, ret, up, plan, result: null, env: null, error: null };
       exps.set(key, e); if (!byPlace.has(p.id)) byPlace.set(p.id, []); byPlace.get(p.id).push(e);
       lab.run({ place: { module: p.module, fieldId: p.fieldId ?? p.code ?? null, setC }, plan, pid: c.id, json: c.cand.product })
         .then(({ result, env }) => { e.result = result; e.env = env; }, err => { e.error = String(err?.message ?? err); }).finally(() => { remark(p); later(); });
@@ -43,8 +50,8 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
     remark(p); later();
   }
   function all() { // 每一格都放一份：用卡片上選的配方與天數，有設定溫度的設備用第一檔
-    const o = open ?? { cands: [ctx.pick()], days: ctx.plan().days, ret: '' };
-    for (const p of [...places, OUT]) put(p, o.cands, o.days, p.temps.length ? 0 : -1, o.ret);
+    const o = open ?? { cands: [ctx.pick()], days: ctx.plan().days, ret: '', up: '' };
+    for (const p of [...places, OUT]) put(p, o.cands, o.days, p.temps.length ? 0 : -1, o.ret, o.up);
   }
   function csv(daily) { // daily：每個實驗每個時間點一列；不然一個實驗一列
     const at = e => ({ place: { module: e.place.module, label: e.place.outside ? { en: 'Outside' } : e.place.label }, cand: e.cand, setC: e.setC, days: e.days, result: e.result, env: e.env, plan: e.plan, error: e.error ?? (e.result ? null : 'still running') });
@@ -64,7 +71,7 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
   }
 
   // ── 卡片：點到的那個地方 ──
-  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10 } }; $('card').innerHTML = card(); $('card').hidden = false; draw(); }
+  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? '', up: open?.up ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10, watts: 50, duty: 100, mb: 100 } }; $('card').innerHTML = card(); $('card').hidden = false; draw(); }
   function close() { open = null; $('card').hidden = true; }
   function doseLine(p) {
     if (p.outside) return esc(T().outDose);
@@ -79,6 +86,7 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
       <div class="form"><span class="l">${esc(t.cardDose)}</span><div>${doseLine(p)}</div><span class="l">${esc(t.cardTemp)}</span><div>${temps}</div>
       <span class="l">${esc(t.cardCands)}</span><div>${ctx.cands().map((c, i) => `<label class="ck"><input type="checkbox" data-c="${i}"${o.cands.includes(i) ? ' checked' : ''}> ${esc(L(c.label))}</label>`).join('')}</div>
       <label for="cardD">${esc(t.cardDays)}</label><input id="cardD" type="number" min="1" max="1095" step="1" value="${o.days}">
+      <label for="cardU">${esc(t.cardUplink)}</label><select id="cardU">${UPLINK.map(m => `<option value="${m}"${m === o.up ? ' selected' : ''}>${esc(m ? L(ride.modes[m].name) : t.upNone)}</option>`).join('')}</select>
       <label for="cardR">${esc(t.cardReturn)}</label><select id="cardR">${RETURN.map(m => `<option value="${m}"${m === o.ret ? ' selected' : ''}>${esc(m ? `${L(trip.modes[m].name)}${t.paren(`${trip.modes[m].flight.value} °C`)}` : t.retNone)}</option>`).join('')}</select></div>
       ${o.ret ? `<p class="why">${esc(t.retHow(trip.flightHours.value, trip.deliveryHours.value))}</p>` : ''}
       ${limits(p, o)}
@@ -96,8 +104,32 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
       ${cold ? `<label for="opL">${esc(t.opLitres)}</label><div>${num('opL', u.litres, 999)} <span class="why">${left.value == null ? esc(L(left.why)) : esc(t.opLeft(left.value.toFixed(2), left.capacity))}</span></div>` : ''}
       <label for="opN">${esc(t.opCrew)}</label><div>${num('opN', u.times, 999)}${esc(t.opTimes)} ${num('opM', u.minutes, 600)}${esc(t.opMin)}
         <span class="why">${esc(crew.hours.toFixed(1))} ${esc(t.opHours)}${crew.usd == null ? `${t.dot}${esc(L(crew.why))}` : `${t.dot}US$${esc(crew.usd.toLocaleString('en-US'))}${t.dot}${esc(t.opCap(crew.capHours))}`}</span></div>
+      ${powerBlk(p, o)}
+      ${safetyBlk(o)}
       ${bay ? `<label for="opK">${esc(t.opMass)}</label><div>${num('opK', u.kg, 999)} ${esc(t.opKg)} <span class="why">${esc(fit.fits === true ? t.opFits : fit.fits === false ? t.opNoFit : t.opMaybe)}${why ? `${t.dot}${esc(L(why))}` : ''}</span></div>` : ''}
     </div>`;
+  }
+  /** 電、散熱、資料下行：填尖峰功率與每天的資料量，照公開文件的上限判 */
+  function powerBlk(p, o) {
+    const t = T(), bay = bayOf(p), u = o.use; if (!bay) return '';
+    const fit = fitPower(pw, bay, { watts: u.watts, duty: u.duty / 100 }), heat = heatOut(pw, bay, { watts: u.watts }), down = downlink(pw, { mbPerDay: u.mb });
+    const yn = (ok, yes, no, dunno) => (ok === true ? yes : ok === false ? no : dunno);
+    const worst = fit.checks.find(c => c.ok === false) ?? fit.checks.find(c => c.ok == null);
+    const num = (id, v, max) => `<input id="${id}" type="number" min="0" max="${max}" step="1" value="${v}">`;
+    return `<label for="opW">${esc(t.pwWatts)}</label><div>${num('opW', u.watts, 9999)} ${esc(t.pwW)}${t.gap}${num('opD', u.duty, 100)}% ${esc(t.pwDuty)}
+        <span class="why">${esc(yn(fit.ok, t.pwFits, t.pwNoFit, t.pwMaybe))}${worst ? `${t.dot}${esc(t.pwScope[worst.scope] ?? worst.scope)}${t.colon}${esc(t.pwLimit(worst.need, worst.limit))}` : ''}${t.dot}${esc(t.pwAvg(fit.averageW ?? 0, fit.energyWhPerDay ?? 0))}</span>
+        <span class="why">${esc(t.pwHeat)}${t.colon}${esc(yn(heat.ok, t.pwHeatOk(t.pwPath[heat.path] ?? heat.path ?? ''), t.pwHeatNo, t.pwHeatMaybe))}</span></div>
+      <label for="opMb">${esc(t.pwData)}</label><div>${num('opMb', u.mb, 99999)} ${esc(t.pwMb)}
+        <span class="why">${esc(t.pwSend(Math.round(down.seconds ?? 0), (down.hours ?? 0).toFixed(2)))}${t.dot}${esc(down.fits ? t.pwSendOk : t.pwSendNo)}${down.lane ? `${t.dot}${esc(t.pwLane(L(down.lanes.find(l => l.id === down.lane)?.name ?? { zh: down.lane, en: down.lane })))}` : ''}</span></div>`;
+  }
+  /** 安全審查：公開文件裡的關卡，照這個配方的成分逐條看 */
+  function safetyBlk(o) {
+    const sfT = T().safety, parts = partsOf(o); if (!parts.length) return ''; // 這一段的字在 T().safety 底下，別名不要叫 t
+    const r = checkSafety(sf, { parts });
+    const line = r.ok === true ? sfT.allPass : r.ok === false ? sfT.anyFail : sfT.anyUnknown;
+    const li = r.checks.map(c => `<li>${esc(L(c.name))}${T().colon}<b>${esc(c.ok === true ? sfT.verdict.pass : c.ok === false ? sfT.verdict.fail : sfT.verdict.unknown)}</b>${c.gapKind ? ` ${ctx.gapTag(c.gapKind === 'noInput' ? 'notFound' : c.gapKind)}` : ''}</li>`).join('');
+    return `<label>${esc(sfT.h)}</label><div><span class="why">${esc(sfT.sum(r.counts.pass, r.counts.fail, r.counts.unknown))}${T().dot}${esc(line)}</span>
+      <details><summary class="why">${esc(sfT.cClause)}</summary><ul class="plain why">${li}</ul></details></div>`;
   }
   const results = p => (byPlace.get(p.id) ?? []).map(e => `<li>${esc(L(e.cand.label))}${e.setC ? `${T().dot}${e.setC.value} °C` : ''}${e.ret ? `${T().dot}${esc(L(trip.modes[e.ret].name))}` : ''}${T().dot}${esc(T().daysN(e.days))}${T().colon}${e.error ? esc(T().labFail) : e.result ? `${ctx.badge(e.result.final)} ${leftOf(e.result)}` : esc(T().labRun)}</li>`).join('');
 
@@ -109,17 +141,31 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
       <tr><td>${esc(t.realPulls(p.low, p.high, ich.value))}</td><td>${esc(t.herePulls)}</td></tr>
       <tr><td>${esc(t.realLoads(f.low, f.high, w.low, w.high))}</td><td id="labN"></td></tr></tbody></table>
       <div class="scroll lablist" id="labList"><table><thead><tr><th>${esc(t.colPlace)}</th><th>${esc(t.colCand)}</th><th class="num">${esc(t.colTemp)}</th><th class="num">${esc(t.colDays)}</th><th class="num">${esc(t.colLeft)}</th><th>${esc(t.colVerdict)}</th></tr></thead><tbody id="labRows"></tbody></table></div>
-      <p class="why" id="labNone">${esc(t.labEmpty)}</p>${ctx.gapKey()}
+      <p class="why" id="labNone">${esc(t.labEmpty)}</p><div id="labBest"></div><p class="why" id="labSpec" hidden><span class="sw" style="--c:var(--spec-real)"></span>${esc(t.specReal)}${esc(t.semi)}<span class="sw" style="--c:var(--spec-pred)"></span>${esc(t.specPred)}</p>${ctx.gapKey()}
       <div class="row2"><button type="button" class="btn" id="labAll">${esc(t.labAll(places.length + 1))}</button><button type="button" class="btn" id="labCsv">${esc(t.labCsv)}</button><button type="button" class="btn" id="labDaily">${esc(t.labDaily)}</button></div>`;
   }
+  // 排序：在允許範圍內的排前面，同樣範圍內再比剩下含量；算不出來的排後面，還在算的排最後
+  const score = e => (e.result?.final.remainingPct == null ? (e.result || e.error ? -1 : -2) : (e.result.final.verdict === 'within' ? 1000 : 0) + e.result.final.remainingPct);
+  const order = (a, b) => score(b) - score(a) || b.n - a.n;
+  function best() { // 在允許範圍內的裡面最好與最差的那一格，給一行結論用（沒有一格在範圍內就不寫）
+    const ok = [...exps.values()].filter(e => e.result?.final.remainingPct != null && e.result.final.verdict === 'within');
+    if (ok.length < 2) return '';
+    const s = ok.sort((a, b) => b.result.final.remainingPct - a.result.final.remainingPct), hi = s[0], lo = s[s.length - 1], t = T();
+    const gap = hi.result.final.remainingPct - lo.result.final.remainingPct;
+    return `<p class="why">${esc(t.labBest(placeName(hi.place), hi.result.final.remainingPct.toFixed(2), placeName(lo.place), lo.result.final.remainingPct.toFixed(2), gap.toFixed(2)))}</p>`;
+  }
+  /** 這一列的配方有幾成建立在實際量測上：越紅＝實際案例越多，越白＝越靠推測 */
+  function swatch(e) { const sp = ctx.tint(e.cand, e.result); return sp ? `<span class="sw" style="--c:${esc(sp.css)}" title="${esc(T().specPct(sp.pct))}"></span>` : ''; }
   function rows() { // 只換實驗那幾列與計數
-    const t = T(), v = [...exps.values()].sort((a, b) => b.n - a.n), done = v.filter(e => e.result || e.error).length, list = $('labList');
+    const t = T(), v = [...exps.values()].sort(order), done = v.filter(e => e.result || e.error).length, list = $('labList');
     $('labN').textContent = t.hereN(v.length, done, lab.size); $('labNone').hidden = !!v.length; list.hidden = !v.length;
     for (const id of ['labCsv', 'labDaily']) $(id).disabled = !v.length;
     const top = list.scrollTop; // 換掉表格內容時捲軸會跳回最上面
-    $('labRows').innerHTML = v.slice(0, 300).map(e => `<tr data-p="${esc(e.place.id)}"><td>${esc(placeName(e.place))}</td><td>${esc(L(e.cand.label))}</td><td class="num">${e.setC ? `${e.setC.value} °C` : e.place.outside ? '—' : esc(t.labCabin)}${e.ret ? `<br><span class="why">${esc(L(trip.modes[e.ret].name))}</span>` : ''}</td><td class="num">${e.days}</td>
+    $('labRows').innerHTML = v.slice(0, 300).map(e => `<tr data-p="${esc(e.place.id)}"><td>${esc(placeName(e.place))}</td><td>${swatch(e)}${esc(L(e.cand.label))}</td><td class="num">${e.setC ? `${e.setC.value} °C` : e.place.outside ? '—' : esc(t.labCabin)}${e.ret ? `<br><span class="why">${esc(L(trip.modes[e.ret].name))}</span>` : ''}</td><td class="num">${e.days}</td>
       <td class="num">${e.error ? esc(t.labFail) : !e.result ? esc(t.labRun) : leftOf(e.result)}</td><td>${e.result ? ctx.badge(e.result.final, true) : ''}</td></tr>`).join('');
     list.scrollTop = top;
+    $('labSpec').hidden = !$('labRows').querySelector('.sw'); // 自己配的配方才有光譜顏色，沒有就不要放圖例
+    $('labBest').innerHTML = best();
   }
   function draw(full = false) { // full：換語言，外框與整張卡片重畫
     if (full || !$('labRows')) $('labBody').innerHTML = shell();
@@ -130,24 +176,27 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, ops
   // ── 操作 ──
   document.addEventListener('click', ev => {
     const id = ev.target.closest('button')?.id;
-    if (id === 'cardX') close(); else if (id === 'cardRun' && open) put(open.place, open.cands, open.days, open.t, open.ret); else if (id === 'cardAll' || id === 'labAll') all(); else if (id === 'labCsv') csv(false); else if (id === 'labDaily') csv(true);
+    if (id === 'cardX') close(); else if (id === 'cardRun' && open) put(open.place, open.cands, open.days, open.t, open.ret, open.up); else if (id === 'cardAll' || id === 'labAll') all(); else if (id === 'labCsv') csv(false); else if (id === 'labDaily') csv(true);
     const row = ev.target.closest('#labBody tr[data-p]'); if (row) { const p = row.dataset.p === 'outside' ? OUT : [...byPlace.values()].flat().find(e => e.place.id === row.dataset.p)?.place; if (p) go(p); }
   });
   document.addEventListener('change', ev => {
     if (!open) return; const el = ev.target;
-    const op = { opL: 'litres', opN: 'times', opM: 'minutes', opK: 'kg' }[el.id];
-    if (op) { open.use[op] = Math.max(0, Math.min(999, Math.round(+el.value) || 0)); el.value = open.use[op]; const box = $('card').querySelector('.lim'); if (box) box.outerHTML = limits(open.place, open); return; }
-    if (el.id === 'cardR') { open.ret = el.value; $('card').innerHTML = card(); draw(); } else if (el.id === 'cardT') open.t = +el.value; else if (el.id === 'cardD') { open.days = Math.max(1, Math.min(1095, Math.round(+el.value) || open.days)); el.value = open.days; }
+    const op = { opL: 'litres', opN: 'times', opM: 'minutes', opK: 'kg', opW: 'watts', opD: 'duty', opMb: 'mb' }[el.id];
+    if (op) { open.use[op] = Math.max(0, Math.min(op === 'mb' ? 99999 : op === 'watts' ? 9999 : 999, Math.round(+el.value) || 0)); el.value = open.use[op]; const box = $('card').querySelector('.lim'); if (box) box.outerHTML = limits(open.place, open); return; }
+    if (el.id === 'cardU') { open.up = el.value; $('card').innerHTML = card(); draw(); } else if (el.id === 'cardR') { open.ret = el.value; $('card').innerHTML = card(); draw(); } else if (el.id === 'cardT') open.t = +el.value; else if (el.id === 'cardD') { open.days = Math.max(1, Math.min(1095, Math.round(+el.value) || open.days)); el.value = open.days; }
     else if (el.dataset.c !== undefined && el.closest('#card')) { const i = +el.dataset.c; open.cands = el.checked ? [...new Set([...open.cands, i])] : open.cands.filter(x => x !== i); if (!open.cands.length) { open.cands = [i]; el.checked = true; } }
   });
   function go(p) { if (p.outside) { ctx.setWhere('outside'); show(p); return; } ctx.setWhere('cabin'); stage.inside?.goto(p.module, p.point, p.normal).then(() => show(p)); }
 
+  /** 點到艙裡的東西：先往它飛過去（停在它前面約 0.9 公尺、面向它，擋到牆就退到走道），卡片同時打開 */
+  function over(h, p) { if (p) { stage.inside?.goto(h.module ?? p.module, h.point, h.normal); show(p); } }
+
   /** 太空站裡點到的東西（inside.js 的回傳）。艙口：開著的飛過去；希望號的氣閘：送到艙外 */
   function pick(h) {
     if (!h) return;
-    if (h.kind === 'mark') { const p = [...byPlace.values()].flat().find(e => e.place.id === h.key)?.place; if (p) show(p); return; }
+    if (h.kind === 'mark') { over(h, [...byPlace.values()].flat().find(e => e.place.id === h.key)?.place); return; }
     if (h.kind === 'hatch') { if (h.to === 'outside') go(OUT); else if (h.to && h.state === 'open') stage.inside?.goto(h.to); return; }
-    show(placeOf(h, places, iss));
+    over(h, placeOf(h, places, iss));
   }
   function hover(h, x, y) {
     const el = $('vtip'); if (!h) { el.hidden = true; return; } const t = T();

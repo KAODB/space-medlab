@@ -1,0 +1,572 @@
+{
+  "schema": "safety/1",
+  "fetchedAt": "2026-12-30",
+  "about": {
+    "zh": "一份配方或一件醫材要送上國際太空站之前，公開文件裡寫的幾道關卡：毒性等級（THL 0–4）要包幾層密封、可燃性（NASA-STD-6001 Test 1 與易燃液體的量）、payload safety review 的四個階段各要交什麼、壓力容器與功能性尖銳物（針、刀片）踩到的條款、電池。每一條都附原文引述與頁碼。這些是「公開文件裡寫的關卡」，不是法律意見，也不是通過與否的保證：毒性等級與可燃性等級由 NASA 的 SME 在 HMST 上給，最後的密封層數由 ISRP 決定。查不到的寫 null，並註明是哪一種缺：unmeasured 是公開文件自己寫了沒有這個值（例如 JSC 20584 的表格印「Not Set」），notFound 是這次沒查到。",
+    "en": "The gates that public documents put in front of a formulation or a medical device before it flies to the International Space Station: the Toxicity Hazard Level (THL 0-4) and how many levels of containment each needs, flammability (NASA-STD-6001 Test 1 and the quantity limits for flammable liquids), what each of the four payload safety review phases asks for, the clauses that pressure vessels and functional sharp edges (needles, blades) run into, and batteries. Every clause carries a verbatim quote and a page number. These are the gates written in public documents, not legal advice and not a prediction of approval: the toxicity and flammability levels are assigned by NASA subject matter experts on the HMST, and the final number of containment levels is set by the ISRP. Missing values are null with a gap kind: unmeasured = a public document itself states there is no value (for example a cell printed \"Not Set\" in the JSC 20584 table); notFound = not found in this search."
+  },
+  "sources": [
+    {
+      "id": "ssp-51721", "type": "policy", "org": "NASA International Space Station Program",
+      "title": "SSP 51721 Baseline, ISS Safety Requirements Document",
+      "url": "https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/SSP%2051721-Baseline.pdf",
+      "published": "2019-09",
+      "license": "Posted publicly by NASA (s3vi.ndc.nasa.gov); cover states it is not ITAR or EAR controlled; cited, not redistributed",
+      "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "ssp-30599", "type": "policy", "org": "NASA International Space Station Program",
+      "title": "SSP 30599 Revision F, Safety Review Process",
+      "url": "https://ntrs.nasa.gov/citations/20210009935",
+      "published": "2015-02",
+      "license": "NASA public document on NTRS (US Government work)",
+      "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "nasa-std-6001b", "type": "policy", "org": "NASA Office of Safety and Mission Assurance",
+      "title": "NASA-STD-6001B w/Change 3, Flammability, Offgassing, and Compatibility Requirements and Test Procedures",
+      "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-6001",
+      "published": "2011-08-26", "updated": "2025-06-09",
+      "license": "Approved for public release, distribution is unlimited (stated on every page)",
+      "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "jsc-20793d", "type": "policy", "org": "NASA Johnson Space Center, Propulsion and Power Division",
+      "title": "JSC-20793 Revision D, Crewed Space Vehicle Battery Safety Requirements",
+      "url": "https://ntrs.nasa.gov/citations/20170009182",
+      "published": "2017-03",
+      "license": "Released to the public via the NASA STI Process, DAA JSC 40389 (stated on the cover)",
+      "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "ochmo-tox-brief", "type": "guideline", "org": "NASA Office of the Chief Health and Medical Officer",
+      "title": "NASA-STD-3001 Technical Brief: Spaceflight Toxicology, Chemical Contaminants (Rev A)",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/03/spaceflight-toxicology-technical-brief-ochmo.pdf",
+      "published": "2022-01-26",
+      "license": "NASA public document (US Government work); the brief states it is for reference only and does not supersede Agency requirements",
+      "fetchedAt": "2026-12-30"
+    },
+    {
+      "id": "jsc-20584a", "type": "data", "org": "NASA Johnson Space Center, Human Health and Performance Directorate",
+      "title": "JSC 20584 Revision A, Spacecraft Maximum Allowable Concentrations for Airborne Contaminants",
+      "url": "https://www.nasa.gov/wp-content/uploads/2015/03/jsc_20584_signed.pdf",
+      "published": "2020-04-22",
+      "license": "Posted publicly by NASA (nasa.gov); cover is marked BRESCB Controlled and open to NASA and NASA contractor employees; cited, not redistributed",
+      "fetchedAt": "2026-12-30"
+    }
+  ],
+
+  "gates": {
+    "thl-habitable": {
+      "topic": "toxicity",
+      "name": { "zh": "毒性等級進不進得了艙內", "en": "Does the toxicity level let it into the cabin" },
+      "ask": { "zh": "這個配方的毒性等級（THL）是多少？第幾級以上不准進太空站的加壓艙內？", "en": "What is this formulation's Toxicity Hazard Level (THL), and from which level up is it kept out of the pressurized cabin?" },
+      "says": {
+        "zh": "NASA-STD-3001 第 2 冊 Rev C 寫：艙內只能用 THL 3 以下的化學品，THL 4 的要擋在艙外。THL 共五級，定義在 SSP 51721 的 THL 表，是「假設全部外洩」之後對太空人的影響，不管洩不洩得出來。等級由 JSC 毒理與環境化學組評，寫在這件硬體的 HMST 上，不是從配方表算出來的。",
+        "en": "NASA-STD-3001 Volume 2 Rev C states that only chemicals at THL 3 or below may be used in the habitable volume and that THL 4 chemicals must be prevented from entering it. The five levels are defined in the THL table of SSP 51721 and describe the effect on the crew assuming a full release, regardless of how likely escape is. The level is assigned by the JSC Toxicology and Environmental Chemistry Group and recorded on the end item's HMST; it is not computed from a formulation sheet."
+      },
+      "quotes": [
+        { "sourceId": "ochmo-tox-brief", "where": "Referenced Standards, p. 16", "text": "[V2 6047] Toxic Hazard Level Three [The system shall use only chemicals that are Toxic Hazard Level Three or below, as defined in JSC-26895, Guidelines for Assessing the Toxic Hazard of Spacecraft Chemicals and Test Materials, in the habitable volume of the spacecraft." },
+        { "sourceId": "ochmo-tox-brief", "where": "Referenced Standards, p. 16", "text": "[V2 6048] Toxic Hazard Level Four The system shall prevent Toxic Hazard Level Four chemicals, as defined in JSC-26895, from entering the habitable volume of the spacecraft." },
+        { "sourceId": "ssp-51721", "where": "Table D.4.7.2.2.1-1 footnote, p. D-59", "text": "The final THL will be provided with the NASA SME evaluation on the HMST" }
+      ],
+      "sourceIds": ["ochmo-tox-brief", "ssp-51721"]
+    },
+    "thl-containment": {
+      "topic": "toxicity",
+      "name": { "zh": "要包幾層密封", "en": "How many levels of containment" },
+      "ask": { "zh": "照毒性等級，設計上要做到幾層獨立的密封（LoC/C）？", "en": "How many independent levels of containment or control does the design need for this toxicity level?" },
+      "says": {
+        "zh": "SSP 51721 照危害嚴重度定層數：marginal 一層、critical 兩層、catastrophic 三層；每一層要是同心、各自獨立的實體屏障，每一層自己就擋得住。對到 THL 表就是：THL 0 一層、THL 1 兩層、THL 2 到 4 三層（這一句表上直接寫）。THL 4 另外要 ISS 計畫經理核准。最後幾層由 ISRP 判。",
+        "en": "SSP 51721 sets the number of levels by hazard severity: one for a marginal hazard, two for a critical hazard, three for a catastrophic hazard, and each level must be a concentric, independent physical barrier able to contain the material on its own. Mapped onto the THL table this reads THL 0 one level, THL 1 two levels, THL 2 to 4 three levels, which the table states directly. THL 4 also needs ISS Program Manager approval. The final number is decided by the ISRP."
+      },
+      "quotes": [
+        { "sourceId": "ssp-51721", "where": "Section 4.7.2 Hazardous Materials, p. 4-81", "text": "Marginal hazards are required to have one level of hazard control. Critical hazards (single failure tolerant) are required to have two levels of hazard control. Catastrophic hazards (two failure tolerant) are required to have three levels of hazard control." },
+        { "sourceId": "ssp-51721", "where": "Section 4.7.2 Hazardous Materials, p. 4-81", "text": "LoC requires concentric independent layers (physical barriers) in the end item design where each individual layer is of a design integrity able to contain the hazardous material." },
+        { "sourceId": "ssp-51721", "where": "Table 4.7.2-1 note [4], p. 4-89", "text": "THL 2-4, BSL-2H, and FHL 2-4 all require 3 LoC/C" },
+        { "sourceId": "ssp-51721", "where": "Table 4.7.2-1 note [5], p. 4-89", "text": "THL 4 requires ISS Program Manager approval for use on ISS" }
+      ],
+      "sourceIds": ["ssp-51721"]
+    },
+    "hmst-declare": {
+      "topic": "declare",
+      "name": { "zh": "每一味都要先報進 HMST", "en": "Every ingredient must be declared on the HMST" },
+      "ask": { "zh": "配方裡的每一味都報給 NASA 的 SME 評過、在 HMST 上簽過 V1 了嗎？", "en": "Has every ingredient been submitted for NASA SME assessment and signed off at V1 on the HMST?" },
+      "says": {
+        "zh": "所有化學品要列成清單送 NASA 的 SME 評，評完由提供者在 HMST 上簽 V1；V1 之後只能減或刪，不能再加。裝進飛行硬體時的實際量另外走 V2，重新裝樣品就要再跑一次 V2。所以配方要先凍結再送審：V1 之後想多加一味賦形劑，這條路是關的。",
+        "en": "Every chemical must be listed and submitted for NASA SME assessment, after which the provider signs the V1 form on the HMST. After V1 the list can only be reduced or deleted from, never added to. The quantities actually loaded into the flight hardware go through a separate V2 step, repeated whenever samples are reloaded. The formulation therefore has to be frozen before submittal: adding an excipient after V1 is a route that is closed."
+      },
+      "quotes": [
+        { "sourceId": "ssp-51721", "where": "Section 4.7.2, Verification for the HMST, p. 4-90", "text": "After the V1 process is complete, hazardous materials can only be reduced or deleted, no additions are allowed." },
+        { "sourceId": "ssp-51721", "where": "Section 4.7.2, Verification - Release of Chemicals, p. 4-92", "text": "Listing of end items chemicals are submitted for NASA SME assessment via electronic submittal spreadsheet." }
+      ],
+      "sourceIds": ["ssp-51721"]
+    },
+    "voc-restricted": {
+      "topic": "toxicity",
+      "name": { "zh": "水溶性揮發性有機物（含酒精）", "en": "Water-soluble volatile organic compounds, alcohol included" },
+      "ask": { "zh": "配方裡有沒有 ISS 明文限制的水溶性揮發性有機物（乙醇、異丙醇、丙酮、乙二醇）？", "en": "Does the formulation contain a water-soluble volatile organic compound that the ISS restricts by name: ethanol, isopropyl alcohol, acetone or glycol?" },
+      "says": {
+        "zh": "SSP 51721 點名乙醇、異丙醇、丙酮、乙二醇這類水溶性揮發性有機物有特別限制，因為會傷到 ECLSS（環境控制與維生系統）硬體；要符合 SSP 30233 與該介面文件的規定，整個 ISS 一天合計只准放出不到 1 公克，而且要先跟 ISS 計畫談好一份 VOC 使用協議。同一段也寫「有些醇類、二醇類、酮類不在限制內」，所以沒被點到名的不能反推成有限制。",
+        "en": "SSP 51721 names water-soluble volatile organic compounds such as ethanol, isopropyl alcohol, acetone and glycol as specifically restricted because of their adverse impact on the Environmental Control and Life Support System hardware. The end item has to meet SSP 30233 and the applicable interface document, less than one gram a day is allowed in total for the whole of the ISS, and release has to rest on a pre-coordinated ISS Program Volatile Organic Compound Usage Agreement. The same passage says some alcohols, glycols and ketones are not restricted, so a compound that is not named cannot be read as restricted."
+      },
+      "quotes": [
+        { "sourceId": "ssp-51721", "where": "Appendix D.4.7.2.2.1, Water-Soluble Volatile Organic Compounds, p. D-64", "text": "There are specific restrictions on water-soluble volatile organic compounds such as alcohol (ethanol and isopropyl alcohol, acetone, glycol, etc.) due to adverse impacts to ECLSS hardware." },
+        { "sourceId": "ssp-51721", "where": "Appendix D.4.7.2.2.1, Water-Soluble Volatile Organic Compounds, p. D-64", "text": "Small quantities (< 1g/day allowed in total for all of ISS) of these compounds may be released based on a pre-coordinated ISSP Volatile Organic Compound Usage Agreement." },
+        { "sourceId": "ssp-51721", "where": "Appendix D.4.7.2.2.1, Water-Soluble Volatile Organic Compounds, p. D-64", "text": "Some alcohols, glycols, and ketones are not restricted. Refer to the applicable IRDs for details." }
+      ],
+      "sourceIds": ["ssp-51721"]
+    },
+    "fhl-quantity": {
+      "topic": "flammability",
+      "name": { "zh": "易燃液體的量", "en": "Quantity of flammable liquid" },
+      "ask": { "zh": "照閃火點與帶上去的毫升數，這個配方落在可燃性等級（FHL）第幾級？", "en": "Given the flash point and the millilitres flown, which Flammability Hazard Level does this formulation fall in?" },
+      "says": {
+        "zh": "SSP 51721 的 FHL 表把易燃液體與粉末照閃火點分成四段，每一段再照體積切出 FHL 0 到 4：閃火點低於 49 °C 的，低於 5 毫升是 FHL 0（不算危害），5 到 25 毫升 FHL 1，25 到 100 毫升 FHL 2，100 到 250 毫升 FHL 3，超過 250 毫升 FHL 4。FHL 2 到 4 跟 THL 2 到 4 一樣要三層密封。混合物的 FHL 取整個混合物，或取裡面最易燃的那一味。最後等級由 JSC 材料與製程部評，寫在 HMST 上。",
+        "en": "The FHL table of SSP 51721 splits flammable liquids and powders into four flash-point bands and then cuts each band into FHL 0 to 4 by volume: below a flash point of 49 degC, under 5 mL is FHL 0 and not a hazard, 5 to 25 mL is FHL 1, 25 to 100 mL is FHL 2, 100 to 250 mL is FHL 3, and over 250 mL is FHL 4. FHL 2 to 4 need three levels of containment, as THL 2 to 4 do. The FHL of a mixture is taken from the whole mixture or from its most flammable component. The final level is assigned by the JSC Materials and Processes Branch and recorded on the HMST."
+      },
+      "quotes": [
+        { "sourceId": "ssp-51721", "where": "Table D.4.7.2.2.1-2, FHL 0 row, p. D-61", "text": "Any liquid, powder or gas considered to be a nonflammable material and limited quantities of flammable liquids and powders based on the flammable material\u2019s flash point" },
+        { "sourceId": "ssp-51721", "where": "Appendix D.4.7.2.2.1, Flammability Hazard Level, p. D-60", "text": "The FHL of a mixture of chemicals is determined from the flammability of the entire mixture or the most flammable component in that mixture depending on the chemical components." }
+      ],
+      "sourceIds": ["ssp-51721"]
+    },
+    "test1-materials": {
+      "topic": "flammability",
+      "name": { "zh": "材料要過 Test 1", "en": "Materials must pass Test 1" },
+      "ask": { "zh": "容器、外殼、襯墊這些非金屬材料過得了 NASA-STD-6001 的上行火焰傳播試驗（Test 1）嗎？", "en": "Do the non-metals, the container, the housing and the padding, pass the upward flame propagation test, Test 1, of NASA-STD-6001?" },
+      "says": {
+        "zh": "住人艙段用的材料要做四項測試，第一項就是 Test 1 上行火焰傳播。五支 30 × 6.5 公分的試片一支一支直立點火，兩個條件都成立才算自熄：沒有一支燒超過 15 公分，也沒有一支靠掉落的燃燒碎屑把火傳出去。沒過的材料不是直接不准用，但要另外做一次系統層級的可燃性評估。",
+        "en": "Materials used in habitable flight compartments face four required tests, the first of which is Test 1, upward flame propagation. Five specimens of 30 by 6.5 cm are mounted vertically and ignited one at a time, and the material counts as self-extinguishing only if both conditions hold: no specimen burns more than 15 cm, and no specimen propagates a flame by the transfer of burning debris. A material that fails is not banned outright, but a system-level flammability evaluation then has to be conducted."
+      },
+      "quotes": [
+        { "sourceId": "nasa-std-6001b", "where": "Section 7.1.3 [FOCR 64], p. 28", "text": "(1) No test specimen of the five standard-sized specimens burns >15 cm (6 in). (2) No test specimen propagates a flame by the transfer of burning debris." },
+        { "sourceId": "nasa-std-6001b", "where": "Section 6.1.1 [FOCR 25], p. 20", "text": "A system flammability evaluation shall be conducted if materials that fail to meet the criteria of Test 1 are proposed for use in spacecraft, contractually specified test facilities, or contractually specified GSE." }
+      ],
+      "sourceIds": ["nasa-std-6001b"]
+    },
+    "offgas-test7": {
+      "topic": "flammability",
+      "name": { "zh": "氣密容器裡的材料免做逸氣試驗", "en": "Materials inside a hermetically sealed container skip the offgassing test" },
+      "ask": { "zh": "容器是氣密的嗎？氣密的話裡面的材料就不用做 Test 7（逸氣產物測定）。", "en": "Is the container hermetically sealed? If it is, the materials inside it do not need Test 7, the determination of offgassed products." },
+      "says": {
+        "zh": "住人艙段的必做測試表裡，Test 7 逸氣產物測定附一個註腳：氣密容器裡面的材料不用做。小瓶、筆芯這種整個封死的初級容器，裡面的材料就吃得到這個豁免；外面的外殼、襯墊、標籤不吃。",
+        "en": "In the table of required tests for habitable flight compartments, Test 7, determination of offgassed products, carries a footnote: it is not required for materials inside hermetically sealed containers. A vial or a cartridge that is sealed shut is a primary container whose contents get that exemption; the housing, padding and labels outside it do not."
+      },
+      "quotes": [
+        { "sourceId": "nasa-std-6001b", "where": "Table 1, footnote 1, p. 18", "text": "Not required for materials inside hermetically sealed containers." }
+      ],
+      "sourceIds": ["nasa-std-6001b"]
+    },
+    "pressure-class": {
+      "topic": "pressure",
+      "name": { "zh": "容器算不算高壓系統", "en": "Does the container count as a high pressure system" },
+      "ask": { "zh": "容器內壓與儲存能量把它歸成密封容器、低能量失效安全系統，還是高壓系統？", "en": "Do the internal pressure and the stored energy put the container in the sealed container class, the low energy fail safe class, or the high pressure class?" },
+      "says": {
+        "zh": "SSP 51721 把壓力系統分成幾類：內壓超過 100 psia，或儲存能量超過 14,240 ft-lbs（19,310 焦耳），就是高壓系統，走壓力容器那一套（含結構與斷裂控制）。22 psia 以下、14,240 ft-lbs 以下、THL 0 到 3 的算「不用分析也不用測試的密封容器」；超過 22 到 100 psia 之間的算密封容器。密封容器本身要有正的安全餘裕。表上同時註明：毒性等級更高的材料要再加密封層數。",
+        "en": "SSP 51721 sorts pressure systems into classes: a system whose internal pressure is above 100 psia, or whose stored energy is above 14,240 ft-lbs, which is 19,310 joules, is a high pressure system and follows the pressure vessel route, structural and fracture control included. At or below 22 psia, at or below 14,240 ft-lbs and at THL 0 to 3 it is a sealed container needing no analysis or testing; above 22 and up to 100 psia it is a sealed container. A sealed container itself has to show positive margins of safety. The same table notes that material at a higher toxicity level needs additional levels of containment."
+      },
+      "quotes": [
+        { "sourceId": "ssp-51721", "where": "Section 4.2.3 Pressure Systems, p. 4-14", "text": "A high pressure system has internal pressure >100 pounds per square inch absolute (psia) or stored energy greater than 14,240 ft-lbs (19,310 J)." },
+        { "sourceId": "ssp-51721", "where": "Section 4.2.3.1 Pressure Systems - Sealed Container, p. 4-15", "text": "Sealed containers shall provide positive margins of safety." },
+        { "sourceId": "ssp-51721", "where": "Table 4.2.3-1 note, p. 4-15", "text": "Additional levels of containment would be required for higher THL material." }
+      ],
+      "sourceIds": ["ssp-51721"]
+    },
+    "sharps-disclose": {
+      "topic": "sharps",
+      "name": { "zh": "針與刀片要向 ISRP 申報", "en": "Needles and blades must be disclosed to the ISRP" },
+      "ask": { "zh": "這件東西上面有針、刀片這類本來就該利的尖銳物嗎？有的話走哪一條？", "en": "Does this item carry a sharp edge that is meant to be sharp, a needle or a blade, and if so which route does it take?" },
+      "says": {
+        "zh": "尖銳邊緣的尺寸規定在 SSP 50005 第 6.3 節，由介面文件驗證。驗不過的情形裡，SSP 51721 直接把「本來就該利的尖銳物（手術刀、剪刀、皮下注射針等）」跟市售品、站上 3D 列印件並列：提供者有責任把這個不符合向 ISRP 申報，多數情況下要寫一份危害報告（HR）說明怎麼管。也就是說針不是不能上去，是要走申報與危害報告這條路。",
+        "en": "The dimensional requirements for sharp edges sit in SSP 50005 section 6.3 and are verified through the interface document. For cases that cannot be verified that way, SSP 51721 lists functional sharp edges, naming scalpels, scissors and hypodermics, alongside commercial off-the-shelf products and parts 3D-printed on orbit: it is the provider's responsibility to disclose the discrepancy to the ISRP, and in most cases a hazard report describing the control philosophy is required. A needle is therefore not barred, but it travels the disclosure and hazard report route."
+      },
+      "quotes": [
+        { "sourceId": "ssp-51721", "where": "Section 4.9 Human Factors Safety, IVA Crew Contact Hazards rationale, p. 4-108", "text": "including functional sharp edges (scalpels, scissors, hypodermics, etc.), COTS products, on-orbit manufactured (3D-printed) parts, and any other hardware that do not meet these requirements" },
+        { "sourceId": "ssp-51721", "where": "Section 4.9 Human Factors Safety, IVA Crew Contact Hazards rationale, p. 4-108", "text": "it is the responsibility of the end item provider to disclose the discrepancy to the ISRP. In most cases, a HR will be required to describe the control philosophy for the discrepancy." }
+      ],
+      "sourceIds": ["ssp-51721"]
+    },
+    "battery-approval": {
+      "topic": "battery",
+      "name": { "zh": "電池要另外過一關", "en": "A battery is a gate of its own" },
+      "ask": { "zh": "這件東西有電池嗎（幫浦、注射筆上的馬達、血糖機）？", "en": "Does this item have a battery, a pump, a motor in an injector pen, a glucose meter?" },
+      "says": {
+        "zh": "JSC-20793 Rev D 適用於載人太空船上的所有電池，載具、載荷、太空人裝備都算。每一個電池設計連同它的安全驗證計畫、地面與在軌使用計畫、飛行後處理，都要送該計畫的技術審查小組評估並核准，而且要在認證飛行與地面作業之前完成。具體要做哪些控制與驗證，看電池化學、容量、充電方式與用途。",
+        "en": "JSC-20793 Rev D applies to every battery on a crewed spacecraft, vehicle, payload and crew equipment batteries alike. Each battery design, together with its safety verification programme, its ground and on-orbit usage plans and its post-flight processing, has to be evaluated and approved by the programme's technical review panel, and that has to be finished before certification for flight and ground operations. Which controls and verifications apply depends on the battery chemistry, capacity, charging and application."
+      },
+      "quotes": [
+        { "sourceId": "jsc-20793d", "where": "Section 1.1 Purpose and Scope, p. 1", "text": "This requirements document is applicable to all batteries on crewed spacecraft, including vehicle, payload, and crew equipment batteries." },
+        { "sourceId": "jsc-20793d", "where": "Section 1.3 Battery Design Evaluation and Approval, p. 2", "text": "every battery design, along with its safety verification program, its ground and/or on-orbit usage plans, and its post-flight processing shall be evaluated and approved by the appropriate technical review panel in the given program or project." }
+      ],
+      "sourceIds": ["jsc-20793d"]
+    },
+    "review-phases": {
+      "topic": "review",
+      "name": { "zh": "四個審查階段", "en": "The four review phases" },
+      "ask": { "zh": "payload safety review 的 Phase 0、I、II、III 走到哪裡了？", "en": "How far along are Phase 0, I, II and III of the payload safety review?" },
+      "says": {
+        "zh": "SSP 30599 把飛行安全審查排成四個階段，綁在開發里程碑上：Phase 0 在概念階段或設計一開始（這一場不是必要的，是提早跟審查小組對話的機會）、Phase I 對應初步設計審查（PDR）、Phase II 對應關鍵設計審查（CDR）、Phase III 在安全驗證做完、地面作業開始的時候。每一場的資料要在會議前 45 個日曆天送出（文件自己把這個天數標成 TBR，也就是還沒定案）。地面安全審查只在 Phase III 做，Phase 0、I、II 不用。在甘迺迪太空中心處理的硬體，安全審查要在交件前 30 天完成。",
+        "en": "SSP 30599 lays the flight safety review out as four phases tied to development milestones: Phase 0 during the concept phase or at the start of design, which is not a requirement but an opportunity to talk to the panel early; Phase I tied to the Preliminary Design Review; Phase II tied to the Critical Design Review; and Phase III at the completion of safety verifications and the start of ground processing. Data for each is due 45 calendar days before the meeting, a figure the document itself marks as to be resolved. The ground safety review happens only at Phase III. Hardware processed at the Kennedy Space Center must have its safety reviews finished 30 days before delivery."
+      },
+      "quotes": [
+        { "sourceId": "ssp-30599", "where": "Section 5.1 Safety Review Phasing and Schedules, p. 5-1", "text": "Phase 0 is held during the concept phase or at the start of the <END ITEMS>/element design. Phase I is associated with the Preliminary Design Review (PDR); phase II is associated with the CDR." },
+        { "sourceId": "ssp-30599", "where": "Section 4.4 Safety Review Data Logistics, p. 4-6", "text": "Required safety review data for the flight and ground phase safety reviews shall be submitted 45 calendar days <TBR-4-1> prior to the scheduled meeting" },
+        { "sourceId": "ssp-30599", "where": "Section 5.1 Safety Review Phasing and Schedules, p. 5-1", "text": "Safety reviews for <END ITEMS> processed at KSC shall be completed 30 days prior to delivery of the <END ITEMS> for ground processing." }
+      ],
+      "sourceIds": ["ssp-30599"]
+    }
+  },
+
+  "thl": [
+    {
+      "level": 0, "severity": "Marginal",
+      "desc": {
+        "zh": "任何氣體、凝膠、固體或液體，最壞的情況是短時間、輕微的化學（不是機械）刺激，不需要治療。",
+        "en": "any gas, gel, solid, or liquid that has the potential for, at worst, short-term, slight chemical (i.e. not mechanical) irritation that will not require therapy"
+      },
+      "containment": {
+        "value": 1, "unit": "LoC/C", "kind": "derived", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "THL 0 在 THL 表上是 marginal 危害；第 4.7.2 節寫 marginal 危害要一層，所以是一層。", "en": "Table D.4.7.2.2.1-1 rates THL 0 as a marginal hazard = one level of hazard control under Section 4.7.2." }
+      },
+      "programApproval": {
+        "value": false, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "表上只有 THL 4 註明要 ISS 計畫經理核准。", "en": "Only THL 4 is marked in the table as needing ISS Program Manager approval." }
+      },
+      "inHabitableVolume": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ochmo-tox-brief"],
+        "note": { "zh": "NASA-STD-3001 第 2 冊 [V2 6047]：艙內只能用 THL 3 以下。", "en": "NASA-STD-3001 Volume 2 [V2 6047]: only THL 3 or below may be used in the habitable volume." }
+      }
+    },
+    {
+      "level": 1, "severity": "Critical",
+      "desc": {
+        "zh": "任何氣體、凝膠、固體或液體，可能造成輕到中度的刺激，而且不介入處理就不會在 30 分鐘內消退。",
+        "en": "any gas, gel, solid, or liquid that has the potential for slight to moderate irritation that will not resolve quickly (in <30 minutes) without intervention"
+      },
+      "containment": {
+        "value": 2, "unit": "LoC/C", "kind": "derived", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "THL 1 在 THL 表上是 critical 危害；第 4.7.2 節寫 critical 危害要兩層，所以是兩層。電解電容那一節的驗證條款也寫 THL-1 要兩層「predominantly sealed containers」。", "en": "Table D.4.7.2.2.1-1 rates THL 1 as a critical hazard = two levels of hazard control under Section 4.7.2; the electrolytic capacitor verification clause likewise gives THL-1 two predominantly sealed containers." }
+      },
+      "programApproval": {
+        "value": false, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "表上只有 THL 4 註明要 ISS 計畫經理核准。", "en": "Only THL 4 is marked in the table as needing ISS Program Manager approval." }
+      },
+      "inHabitableVolume": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ochmo-tox-brief"],
+        "note": { "zh": "NASA-STD-3001 第 2 冊 [V2 6047]：艙內只能用 THL 3 以下。", "en": "NASA-STD-3001 Volume 2 [V2 6047]: only THL 3 or below may be used in the habitable volume." }
+      }
+    },
+    {
+      "level": 2, "severity": "Catastrophic",
+      "desc": {
+        "zh": "包得住的固體、凝膠或不揮發的液體，可能造成中到重度的刺激、或眼睛的傷害，而且可能長期影響工作能力。",
+        "en": "a containable solid, gel, or non-volatile liquid that has the potential for moderate to severe irritation and/or ocular damage that may have a long-term performance impact"
+      },
+      "containment": {
+        "value": 3, "unit": "LoC/C", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "Table 4.7.2-1 的註 [4] 直接寫 THL 2 到 4 都要三層。", "en": "Note [4] of Table 4.7.2-1 states that THL 2-4 all require 3 LoC/C." }
+      },
+      "programApproval": {
+        "value": false, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "表上只有 THL 4 註明要 ISS 計畫經理核准。", "en": "Only THL 4 is marked in the table as needing ISS Program Manager approval." }
+      },
+      "inHabitableVolume": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ochmo-tox-brief"],
+        "note": { "zh": "NASA-STD-3001 第 2 冊 [V2 6047]：艙內只能用 THL 3 以下。", "en": "NASA-STD-3001 Volume 2 [V2 6047]: only THL 3 or below may be used in the habitable volume." }
+      }
+    },
+    {
+      "level": 3, "severity": "Catastrophic",
+      "desc": {
+        "zh": "包得住的固體或低揮發性的液體，可能造成明顯的全身性影響、長期的嚴重傷害（例如癌症），或體內組織損傷。",
+        "en": "a containable solid or low-volatility liquid that has the potential for appreciable systemic effects, long-term serious injury (e.g. cancer), or internal tissue damage"
+      },
+      "containment": {
+        "value": 3, "unit": "LoC/C", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "Table 4.7.2-1 的註 [4] 直接寫 THL 2 到 4 都要三層。", "en": "Note [4] of Table 4.7.2-1 states that THL 2-4 all require 3 LoC/C." }
+      },
+      "programApproval": {
+        "value": false, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "表上只有 THL 4 註明要 ISS 計畫經理核准。", "en": "Only THL 4 is marked in the table as needing ISS Program Manager approval." }
+      },
+      "inHabitableVolume": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ochmo-tox-brief"],
+        "note": { "zh": "NASA-STD-3001 第 2 冊 [V2 6047]：艙內只能用 THL 3 以下，THL 3 是上限。", "en": "NASA-STD-3001 Volume 2 [V2 6047]: only THL 3 or below may be used in the habitable volume, THL 3 being the ceiling." }
+      }
+    },
+    {
+      "level": 4, "severity": "Catastrophic",
+      "desc": {
+        "zh": "包不住的氣體、揮發性液體，或細微的粒子與燻煙，可能造成中到重度的刺激、明顯的全身性影響，或長期影響工作能力。",
+        "en": "an uncontainable gas, volatile liquid, or fine particles/fume that has the potential for moderate to severe irritation, and/or appreciable systemic effects, and/or a long-term performance impact"
+      },
+      "containment": {
+        "value": 3, "unit": "LoC/C", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "Table 4.7.2-1 的註 [4] 直接寫 THL 2 到 4 都要三層。", "en": "Note [4] of Table 4.7.2-1 states that THL 2-4 all require 3 LoC/C." }
+      },
+      "programApproval": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "Table 4.7.2-1 的註 [5]：THL 4 要 ISS 計畫經理核准才能用在 ISS 上；THL 表的星號也寫要 ISSP 核准才能用在加壓住人環境裡。", "en": "Note [5] of Table 4.7.2-1: THL 4 requires ISS Program Manager approval for use on ISS, and the asterisk on the THL table likewise requires ISSP approval for the habitable pressurized environment." }
+      },
+      "inHabitableVolume": {
+        "value": false, "unit": "bool", "kind": "official", "sourceIds": ["ochmo-tox-brief"],
+        "note": { "zh": "NASA-STD-3001 第 2 冊 [V2 6048]：THL 4 的化學品要被擋在住人艙段之外。", "en": "NASA-STD-3001 Volume 2 [V2 6048]: THL 4 chemicals shall be prevented from entering the habitable volume." }
+      }
+    }
+  ],
+
+  "thlPerIngredient": {
+    "value": null, "unit": "THL", "gapKind": "notFound", "sourceIds": ["ssp-51721"],
+    "why": {
+      "zh": "公開文件裡沒有「一個化學品對一個 THL」的對照表可查。THL 是對整件硬體評的（同一個化學品換個量、換個容器就可能換一級），由 JSC 毒理與環境化學組評完寫在那件硬體的 HMST 上。這次沒查到任何一個配方成分的公開 THL，但沒把握是不是別的文件有，所以算我沒查到。",
+      "en": "No public lookup table maps one chemical to one THL. The THL is assessed for a whole end item, so the same chemical can land on a different level with a different quantity or container, and the JSC Toxicology and Environmental Chemistry Group records it on that end item's HMST. No published THL was found for any formulation ingredient in this search, but whether another document carries one is not certain, so it counts as not found."
+    },
+    "note": { "zh": "一味成分自己的毒性等級。", "en": "The toxicity hazard level of a single ingredient." }
+  },
+
+  "fhl": {
+    "flashPointEdgesC": {
+      "value": [49, 93, 148], "unit": "°C", "kind": "official", "sourceIds": ["ssp-51721"],
+      "note": { "zh": "FHL 表的閃火點分段邊界，原文以 °F 為主、括號內是 °C：120 (49)、200 (93)、300 (148)。", "en": "The flash-point band edges of the FHL table, printed in degF with degC in brackets: 120 (49), 200 (93), 300 (148)." }
+    },
+    "bands": [
+      {
+        "id": "lt49",
+        "label": { "zh": "閃火點低於 49 °C（120 °F）", "en": "Flash point below 49 degC (120 degF)" },
+        "volumeEdgesMl": {
+          "value": [5, 25, 100, 250], "unit": "mL", "kind": "official", "sourceIds": ["ssp-51721"],
+          "note": { "zh": "這一段的體積界線：FHL 0 是 <5、FHL 1 是 5–25、FHL 2 是 25–100、FHL 3 是 100–250、FHL 4 是 >250 毫升。", "en": "Volume edges for this band: FHL 0 is under 5, FHL 1 is 5-25, FHL 2 is 25-100, FHL 3 is 100-250 and FHL 4 is over 250 mL." }
+        },
+        "levels": [0, 1, 2, 3, 4]
+      },
+      {
+        "id": "49to93",
+        "label": { "zh": "閃火點 49 到 93 °C（120 到 200 °F）", "en": "Flash point 49 to 93 degC (120 to 200 degF)" },
+        "volumeEdgesMl": {
+          "value": [25, 100, 250, 500], "unit": "mL", "kind": "official", "sourceIds": ["ssp-51721"],
+          "note": { "zh": "這一段的體積界線：FHL 0 是 <25、FHL 1 是 25–100、FHL 2 是 100–250、FHL 3 是 250–500、FHL 4 是 >500 毫升。", "en": "Volume edges for this band: FHL 0 is under 25, FHL 1 is 25-100, FHL 2 is 100-250, FHL 3 is 250-500 and FHL 4 is over 500 mL." }
+        },
+        "levels": [0, 1, 2, 3, 4]
+      },
+      {
+        "id": "93to148",
+        "label": { "zh": "閃火點 93 到 148 °C（200 到 300 °F）", "en": "Flash point 93 to 148 degC (200 to 300 degF)" },
+        "volumeEdgesMl": {
+          "value": [50, 250, 500, 1000], "unit": "mL", "kind": "official", "sourceIds": ["ssp-51721"],
+          "note": { "zh": "這一段的體積界線：FHL 0 是 <50、FHL 1 是 50–250、FHL 2 是 250–500、FHL 3 是 500–1000、FHL 4 是 >1000 毫升。", "en": "Volume edges for this band: FHL 0 is under 50, FHL 1 is 50-250, FHL 2 is 250-500, FHL 3 is 500-1000 and FHL 4 is over 1000 mL." }
+        },
+        "levels": [0, 1, 2, 3, 4]
+      },
+      {
+        "id": "gt148",
+        "label": { "zh": "閃火點高於 148 °C（300 °F）", "en": "Flash point above 148 degC (300 degF)" },
+        "volumeEdgesMl": {
+          "value": [250, 1000], "unit": "mL", "kind": "official", "sourceIds": ["ssp-51721"],
+          "note": { "zh": "這一段的體積界線：FHL 0 是 <250、FHL 1 是 250–1000、FHL 2 是 >1000 毫升。表上這一段的 FHL 3 與 FHL 4 兩格是空白的，所以這裡最高只走到 FHL 2。", "en": "Volume edges for this band: FHL 0 is under 250, FHL 1 is 250-1000 and FHL 2 is over 1000 mL. The FHL 3 and FHL 4 cells of this band are blank in the table, so the walk stops at FHL 2 here." }
+        },
+        "levels": [0, 1, 2]
+      }
+    ],
+    "threeLoCFrom": {
+      "value": 2, "unit": "FHL", "kind": "official", "sourceIds": ["ssp-51721"],
+      "note": { "zh": "Table 4.7.2-1 的註 [4]：FHL 2 到 4 都要三層密封。同一張表的註 [9] 另外寫「FHL 1 到 3 的設計要求與在軌應變等級之間的差異還在檢討中」。", "en": "Note [4] of Table 4.7.2-1: FHL 2-4 all require 3 LoC/C. Note [9] of the same table adds that the difference between the design requirements for FHL 1-3 and the on-orbit hazard response level is under review." }
+    }
+  },
+
+  "test1": {
+    "burnMaxCm": {
+      "value": 15, "unit": "cm", "kind": "official", "sourceIds": ["nasa-std-6001b"],
+      "note": { "zh": "五支試片沒有一支燒超過 15 公分（6 英寸）才算過。", "en": "No specimen of the five may burn more than 15 cm (6 in) for the material to pass." }
+    },
+    "specimens": {
+      "value": 5, "unit": "ea", "kind": "official", "sourceIds": ["nasa-std-6001b"],
+      "note": { "zh": "一次測試由五支相同的試片組成，一支一支點。", "en": "One test consists of five replicate specimens, ignited one at a time." }
+    },
+    "specimenSizeCm": {
+      "value": [30, 6.5], "unit": "cm", "kind": "official", "sourceIds": ["nasa-std-6001b"],
+      "note": { "zh": "試片尺寸 30 × 6.5 公分（12 × 2.5 英寸），直立架在試驗台上。", "en": "Each specimen measures 30 cm by 6.5 cm (12 in by 2.5 in) and is mounted vertically in a test stand." }
+    },
+    "debrisTransfer": {
+      "value": false, "unit": "bool", "kind": "official", "sourceIds": ["nasa-std-6001b"],
+      "note": { "zh": "沒有任何一支靠掉落的燃燒碎屑把火傳出去，才算過：false 是過關的那一邊。", "en": "No specimen may propagate a flame by the transfer of burning debris; false is the passing side." }
+    }
+  },
+
+  "pressure": [
+    {
+      "id": "sealed-no-test",
+      "name": { "zh": "密封容器（不用分析也不用測試）", "en": "Sealed container with no analysis or testing" },
+      "maxPsia": {
+        "value": 22, "unit": "psia", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "22 psia 以下，而且儲存能量在 14,240 ft-lbs 以下、毒性等級 THL 0 到 3。", "en": "At or below 22 psia, with stored energy at or below 14,240 ft-lbs and a toxicity level of THL 0 to 3." }
+      }
+    },
+    {
+      "id": "sealed",
+      "name": { "zh": "密封容器", "en": "Sealed container" },
+      "maxPsia": {
+        "value": 100, "unit": "psia", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "超過 22 psia、到 100 psia 為止，儲存能量在 14,240 ft-lbs 以下、毒性等級 THL 0 到 3。", "en": "Above 22 psia and up to 100 psia, with stored energy at or below 14,240 ft-lbs and a toxicity level of THL 0 to 3." }
+      }
+    }
+  ],
+
+  "highPressure": {
+    "psia": {
+      "value": 100, "unit": "psia", "kind": "official", "sourceIds": ["ssp-51721"],
+      "note": { "zh": "內壓超過 100 psia 就是高壓系統。", "en": "Above 100 psia of internal pressure the system is a high pressure system." }
+    },
+    "energyJ": {
+      "value": 19310, "unit": "J", "kind": "official", "sourceIds": ["ssp-51721"],
+      "note": { "zh": "儲存能量超過 19,310 焦耳（14,240 ft-lbs）就是高壓系統，跟內壓是「或」的關係。", "en": "Above 19,310 J (14,240 ft-lbs) of stored energy the system is a high pressure system; this is an or with the pressure threshold." }
+    },
+    "energyFtLb": {
+      "value": 14240, "unit": "ft·lbf", "kind": "official", "sourceIds": ["ssp-51721"],
+      "note": { "zh": "原文的英制寫法：14,240 ft-lbs。", "en": "The imperial figure as printed: 14,240 ft-lbs." }
+    }
+  },
+
+  "voc": {
+    "named": ["ethanol", "isopropyl alcohol", "acetone", "glycol"],
+    "watchTokens": ["alcohol", "glycol", "ketone"],
+    "perDayG": {
+      "value": 1, "unit": "g/day", "kind": "official", "sourceIds": ["ssp-51721"],
+      "note": { "zh": "整個 ISS 一天合計准放出的量少於 1 公克（原文 < 1g/day allowed in total for all of ISS），而且要先有 ISSP 的 VOC 使用協議。這是放出量的上限，不是帶上去的量的上限。", "en": "Less than 1 g a day in total for all of the ISS may be released, and only on a pre-coordinated ISSP Volatile Organic Compound Usage Agreement. This caps what is released, not what is carried up." }
+    }
+  },
+
+  "chemicals": [
+    {
+      "id": "ethanol",
+      "name": { "zh": "乙醇", "en": "Ethanol" },
+      "aliases": ["ethanol", "ethyl alcohol", "alcohol", "dehydrated alcohol", "anhydrous ethanol"],
+      "cas": "64-17-5",
+      "vocRestricted": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "SSP 51721 在水溶性揮發性有機物那一段直接點名 ethanol。", "en": "SSP 51721 names ethanol in its water-soluble volatile organic compounds passage." }
+      },
+      "smac180dPpm": {
+        "value": 1000, "unit": "ppm", "kind": "official", "sourceIds": ["jsc-20584a"],
+        "note": { "zh": "JSC 20584 Rev A 的 180 天 SMAC：1000 ppm（2000 mg/m³）。靶器官與效應欄寫眼睛、黏膜刺激、皮膚潮紅、肝毒性。", "en": "The 180-day SMAC in JSC 20584 Rev A is 1000 ppm (2000 mg/m3), with eye and mucosal irritation, skin flushing and hepatotoxicity listed as the effects." }
+      },
+      "smac1000dPpm": {
+        "value": 1000, "unit": "ppm", "kind": "official", "sourceIds": ["jsc-20584a"],
+        "note": { "zh": "JSC 20584 Rev A 的 1000 天 SMAC：1000 ppm（2000 mg/m³）。", "en": "The 1000-day SMAC in JSC 20584 Rev A is 1000 ppm (2000 mg/m3)." }
+      }
+    },
+    {
+      "id": "isopropyl-alcohol",
+      "name": { "zh": "異丙醇", "en": "Isopropyl alcohol" },
+      "aliases": ["isopropyl alcohol", "isopropanol", "2-propanol", "propan-2-ol"],
+      "cas": "67-63-0",
+      "vocRestricted": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "SSP 51721 在水溶性揮發性有機物那一段直接點名 isopropyl alcohol。", "en": "SSP 51721 names isopropyl alcohol in its water-soluble volatile organic compounds passage." }
+      },
+      "smac180dPpm": {
+        "value": 60, "unit": "ppm", "kind": "official", "sourceIds": ["jsc-20584a"],
+        "note": { "zh": "JSC 20584 Rev A 的 180 天 SMAC：60 ppm（150 mg/m³），表上的名字是 2-Propanol。", "en": "The 180-day SMAC in JSC 20584 Rev A is 60 ppm (150 mg/m3), listed under the name 2-Propanol." }
+      },
+      "smac1000dPpm": {
+        "value": null, "unit": "ppm", "gapKind": "unmeasured", "sourceIds": ["jsc-20584a"],
+        "why": { "zh": "JSC 20584 Rev A 的表格在 2-Propanol 的 1000 天那一格印「Not Set」：NASA 沒有為這個期間訂值，不是我沒查到。", "en": "The 1000-day cell for 2-Propanol is printed \"Not Set\" in the JSC 20584 Rev A table: NASA has not set a value for that duration, rather than the value being missed in this search." },
+        "note": { "zh": "1000 天的 SMAC。", "en": "The 1000-day SMAC." }
+      }
+    },
+    {
+      "id": "acetone",
+      "name": { "zh": "丙酮", "en": "Acetone" },
+      "aliases": ["acetone", "propan-2-one", "2-propanone", "dimethyl ketone"],
+      "cas": "67-64-1",
+      "vocRestricted": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-51721"],
+        "note": { "zh": "SSP 51721 在水溶性揮發性有機物那一段直接點名 acetone。", "en": "SSP 51721 names acetone in its water-soluble volatile organic compounds passage." }
+      },
+      "smac180dPpm": {
+        "value": 22, "unit": "ppm", "kind": "official", "sourceIds": ["jsc-20584a"],
+        "note": { "zh": "JSC 20584 Rev A 的 180 天 SMAC：22 ppm（52 mg/m³），靶器官是中樞神經，效應是疲倦與頭痛。", "en": "The 180-day SMAC in JSC 20584 Rev A is 22 ppm (52 mg/m3), with the central nervous system as the organ and fatigue and headache as the effects." }
+      },
+      "smac1000dPpm": {
+        "value": null, "unit": "ppm", "gapKind": "unmeasured", "sourceIds": ["jsc-20584a"],
+        "why": { "zh": "JSC 20584 Rev A 的表格在 Acetone 的 1000 天那一格印「Not Set」：NASA 沒有為這個期間訂值，不是我沒查到。", "en": "The 1000-day cell for Acetone is printed \"Not Set\" in the JSC 20584 Rev A table: NASA has not set a value for that duration, rather than the value being missed in this search." },
+        "note": { "zh": "1000 天的 SMAC。", "en": "The 1000-day SMAC." }
+      }
+    }
+  ],
+
+  "phases": [
+    {
+      "id": "0",
+      "name": { "zh": "Phase 0 技術交流會議（TIM）", "en": "Phase 0 technical interchange meeting" },
+      "when": { "zh": "概念階段，或設計一開始的時候", "en": "During the concept phase or at the start of design" },
+      "required": {
+        "value": false, "unit": "bool", "kind": "official", "sourceIds": ["ssp-30599"],
+        "note": { "zh": "第 5.3 節寫明這一場不是必要的，是提早跟審查小組對話、先拿到回饋的機會。", "en": "Section 5.3 states that the Phase 0 TIM is not a requirement but an opportunity to engage the panel early and get initial feedback." }
+      },
+      "gives": {
+        "zh": ["硬體的概念描述（含次系統）與任務情境", "安全關鍵次系統的描述與它們怎麼操作", "危害的初步辨識"],
+        "en": ["A conceptual description of the end item including its subsystems, and the mission scenario", "A description of the safety-critical subsystems and their operations", "A preliminary identification of hazards"]
+      }
+    },
+    {
+      "id": "I",
+      "name": { "zh": "Phase I 安全審查", "en": "Phase I safety review" },
+      "when": { "zh": "對應初步設計審查（PDR）", "en": "Tied to the Preliminary Design Review (PDR)" },
+      "required": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-30599"],
+        "note": { "zh": "第 5.4.1 節列為「required to be included」的資料。", "en": "Section 5.4.1 lists this data as required to be included." }
+      },
+      "gives": {
+        "zh": ["設計與飛行操作的總覽，含飛行與地面介面、組裝與啟動流程、零件名稱與編號", "安全關鍵次系統的描述，含示意圖、方塊圖、抑制手段與危害控制", "飛行危害報告（HR）與支持資料", "火災偵測與抑制（FDS）的實作方式；次機架的要講整合方式", "有限壽命件清單：過了認證期限會出事的那些，連同失效模式", "初步的維護危害評估、初步的返回或處置計畫"],
+        "en": ["An overview of the design and flight operations, with flight and ground interfaces, assembly and start-up scenarios, and part names and numbers", "Descriptions of the safety-critical subsystems, with schematics, block diagrams, inhibits and hazard controls", "Flight hazard reports and their supporting data", "The fire detection and suppression implementation approach; sub-rack providers describe the integrated approach", "A list of limited life items that would become hazardous past their certification date, with their failure modes", "A preliminary maintenance hazard assessment and an initial return or disposal plan"]
+      }
+    },
+    {
+      "id": "II",
+      "name": { "zh": "Phase II 安全審查", "en": "Phase II safety review" },
+      "when": { "zh": "對應關鍵設計審查（CDR）", "en": "Tied to the Critical Design Review (CDR)" },
+      "required": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-30599"],
+        "note": { "zh": "第 5.5.1 節列為「required to be included」的資料。", "en": "Section 5.5.1 lists this data as required to be included." }
+      },
+      "gives": {
+        "zh": ["Phase I 那份總覽的更新版，含所有任務階段的操作", "更新的危害報告：Phase I 定出來的危害成因要更新，確認控制都做進去了、驗證方法都寫下來了", "飛行安全不符合項（non-compliance）的辨識", "更新的 FDS：強制氣流、導線降額、電路保護、材料使用、參數監測，超限時怎麼反應", "每一個危害成因裡的作業管制（operational control）", "初步的危險指令清單、更新的有限壽命件清單與返回或處置計畫"],
+        "en": ["An updated version of the Phase I overview, covering operations through all mission phases", "Updated hazard reports: the hazard causes defined at Phase I are updated, controls are shown to be implemented and verification methods are documented", "Identification of flight safety non-compliances", "An updated fire detection and suppression approach: forced air flow, wire derating, circuit protection, materials usage, parameter monitoring and the response to an out-of-limit condition", "The operational controls identified within each hazard cause", "A preliminary hazardous commands list, an updated limited life item list and an updated return or disposal plan"]
+      }
+    },
+    {
+      "id": "III",
+      "name": { "zh": "Phase III 安全審查", "en": "Phase III safety review" },
+      "when": { "zh": "安全驗證做完、地面作業開始的時候；地面安全審查只在這個階段做", "en": "At the completion of safety verifications and the start of ground processing; the ground safety review happens only at this phase" },
+      "required": {
+        "value": true, "unit": "bool", "kind": "official", "sourceIds": ["ssp-30599"],
+        "note": { "zh": "第 5.6.1 節列為「required to be included」的資料；同一份文件寫地面安全審查的資料只在 Phase III 交。", "en": "Section 5.6.1 lists this data as required to be included; the same document states that ground safety data submittal is required only at the phase III level." }
+      },
+      "gives": {
+        "zh": ["最終的危害報告：所有危害與成因、不符合項怎麼收掉、所有安全驗證方法與關閉狀態", "安全需求不符合項（NCR）清單，每一份核准過的要附簽名本", "最終的 FDS 實作、最終的作業管制、最終的維護危害評估", "要在軌驗證或重新驗證的項目清單", "鑑定件或飛行件的試驗失敗、異常、事故紀錄的更新，連同安全評估", "前幾個階段的行動項目關閉、尚未關閉的驗證項目（SVTL）、提供者簽名的 ISS_OE_906"],
+        "en": ["The final hazard reports: every hazard and cause, how non-compliances were resolved, all safety verification methods and their closure status", "A list of non-compliance reports against safety requirements, with a signed copy of each approved one", "The final fire detection and suppression implementation, the final operational controls and the final maintenance hazard assessment", "A final list of items needing on-orbit verification or re-verification", "An updated record of test failures, anomalies and accidents on qualification or flight hardware, with a safety assessment", "Closure of action items from previous reviews, the open safety verification tracking log, and ISS_OE_906 signed by the provider"]
+      }
+    }
+  ],
+
+  "schedule": {
+    "dataLeadDays": {
+      "value": 45, "unit": "d", "kind": "official", "sourceIds": ["ssp-30599"],
+      "note": { "zh": "每一場安全審查的資料要在會議（或要求裁決的日期）前 45 個日曆天送出。原文在這個數字後面標了 <TBR-4-1>，也就是文件自己說這個天數還沒定案；實際可早可晚，由審查小組主席依飛行履歷、複雜度與任務情境調整。", "en": "Safety review data is due 45 calendar days before the scheduled meeting or requested disposition date. The document marks the figure <TBR-4-1>, that is, to be resolved, and the panel chairperson adjusts it earlier or later for flight heritage, complexity and mission scenario." }
+    },
+    "kscCompleteDays": {
+      "value": 30, "unit": "d", "kind": "official", "sourceIds": ["ssp-30599"],
+      "note": { "zh": "在甘迺迪太空中心處理的硬體，安全審查要在交件做地面作業前 30 天完成。", "en": "Safety reviews for end items processed at the Kennedy Space Center must be completed 30 days before the item is delivered for ground processing." }
+    },
+    "groundChangeReviewDays": {
+      "value": 14, "unit": "d", "kind": "official", "sourceIds": ["ssp-30599"],
+      "note": { "zh": "Phase III 之後又有地面作業變更時，地面安全審查小組（GSRP）最多花 14 個日曆天審那份更新的評估。", "en": "For post-Phase III ground changes, the ground safety review panel may take up to 14 calendar days to complete its review of the updated assessment." }
+    },
+    "phaseDurationDays": {
+      "value": null, "unit": "d", "gapKind": "notFound", "sourceIds": ["ssp-30599"],
+      "why": { "zh": "SSP 30599 只把階段綁在開發里程碑上（概念、PDR、CDR、驗證完成），並規定資料的提前天數，沒有寫「一個階段本身要跑幾天或幾個月」。這次沒查到公開文件給出每個階段的歷時，但沒把握是不是別的文件有，所以算我沒查到。", "en": "SSP 30599 ties the phases to development milestones, concept, PDR, CDR and completion of verifications, and sets the lead time for data, but gives no duration for a phase itself. No published duration per phase was found in this search, and whether another document carries one is not certain, so it counts as not found." },
+      "note": { "zh": "一個審查階段從送件到結案要多久。", "en": "How long one review phase takes from submittal to closure." }
+    }
+  }
+}

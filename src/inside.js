@@ -4,7 +4,7 @@
 // 模型很大（12 艙約 42 MB，貼圖全部放進顯示卡約 600 MB）：只載鏡頭所在的艙和相鄰的艙，貼圖縮到 1024（手機 512），離開的艙放掉。
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { rackSlots, HATCHES, HOME } from './bays.js';
+import { rackSlots, HATCHES, HOME, hatchTo } from './bays.js';
 import { kindOf } from './parts.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -123,9 +123,10 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   const keys = new Set(), fwd = new T.Vector3(), side = new T.Vector3(), upv = new T.Vector3(0, 1, 0), e = new T.Euler(0, 0, 0, 'YXZ');
   const aim = () => { e.set(pitch, yaw - Math.PI / 2, 0); camera.quaternion.setFromEuler(e); camera.position.copy(pos); }; // yaw 0 ＝ 看向 +X（左舷，希望號裡面就是往氣閘）
   aim();
-  function look(to) { const d = to.clone().sub(pos); return { yaw: Math.atan2(-d.z, d.x), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
-  function flyTo(to, face) { const a = look(face ?? to.clone().add(fwd)), dy = Math.atan2(Math.sin(a.yaw - yaw), Math.cos(a.yaw - yaw));
-    flight = { from: pos.clone(), to, yaw0: yaw, yaw1: yaw + dy, pitch0: pitch, pitch1: clamp(a.pitch, -1.3, 1.3), t: 0, T: clamp(pos.distanceTo(to) / 2.2, .5, 1.6) }; }
+  function look(to, from = pos) { const d = to.clone().sub(from); return { yaw: Math.atan2(-d.z, d.x), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
+  // 朝向要用飛到之後的位置算（look 的第二個參數），用現在的位置算會朝錯邊
+  function flyTo(to, face) { const a = look(face ?? to.clone().add(fwd), to), dy = Math.atan2(Math.sin(a.yaw - yaw), Math.cos(a.yaw - yaw));
+    flight = { from: pos.clone(), to, at: (face ?? to.clone().add(fwd)).clone(), yaw0: yaw, yaw1: yaw + dy, pitch0: pitch, pitch1: clamp(a.pitch, -1.3, 1.3), t: 0, T: clamp(pos.distanceTo(to) / 2.2, .5, 1.6) }; }
   /** 飛到某一點前面約 0.9 公尺、面向它（同一艙裡；別的艙用 jump） */
   function visit(point, normal = null) { const p = new T.Vector3().fromArray(point), n = normal ? new T.Vector3().fromArray(normal) : pos.clone().sub(p).normalize();
     let to = p.clone().addScaledVector(n, .9); if (!free(to)) to = slide(pos, to.clone().sub(pos)); flyTo(to, p); }
@@ -140,7 +141,8 @@ export async function createInside({ base = '', renderer, film = null, modules, 
 
   function step(dt) {
     if (flight) { flight.t += dt; const k = Math.min(1, flight.t / flight.T), s = k * k * (3 - 2 * k); pos.lerpVectors(flight.from, flight.to, s);
-      yaw = flight.yaw0 + (flight.yaw1 - flight.yaw0) * s; pitch = flight.pitch0 + (flight.pitch1 - flight.pitch0) * s; vel.set(0, 0, 0); if (k >= 1) flight = null; }
+      const a = look(flight.at, pos), dy = Math.atan2(Math.sin(a.yaw - flight.yaw0), Math.cos(a.yaw - flight.yaw0)); // 邊走邊看著它：每一格都照現在的位置重算要轉多少。只在起點與終點的角度之間內插的話，從旁邊走過去時目標會先甩出畫面再回來
+      yaw = flight.yaw0 + dy * s; pitch = flight.pitch0 + (clamp(a.pitch, -1.3, 1.3) - flight.pitch0) * s; vel.set(0, 0, 0); if (k >= 1) flight = null; }
     else if (dt > 0) {
       camera.getWorldDirection(fwd); side.crossVectors(fwd, upv).normalize(); const a = new T.Vector3(), push = 2.4;
       if (keys.has('KeyW') || keys.has('ArrowUp')) a.add(fwd); if (keys.has('KeyS') || keys.has('ArrowDown')) a.sub(fwd);
@@ -161,7 +163,8 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     const u = h.object.userData, n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : ray.ray.direction.clone().negate(); if (n.dot(ray.ray.direction) > 0) n.negate();
     // 點到艙口：最近的那個接口通往哪一艙、開著還是關著（modules.json 的 ports）
     const port = u.kind === 'hatch' && !u.to ? (defs.get(u.module)?.ports ?? []).map(q => [q, h.point.distanceToSquared(cp.fromArray(q.at))]).sort((a, b) => a[1] - b[1])[0]?.[0] : null;
-    return { ...u, ...(port && { to: port.to, state: port.state, face: port.face }), distance: h.distance, point: h.point.toArray(), normal: n.toArray(), object: h.object };
+    const via = port && hatchTo(port, u.module, here);
+    return { ...u, ...(port && { to: via, state: port.state, face: port.face }), distance: h.distance, point: h.point.toArray(), normal: n.toArray(), object: h.object };
   }
   // 滑過的東西：機櫃、設備、艙口一個框（半透明的面加邊）；牆和燈不框，太大
   const boxMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .07, depthWrite: false, toneMapped: false }), edgeMat = new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, toneMapped: false });

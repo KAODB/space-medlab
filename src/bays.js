@@ -36,3 +36,6 @@ export function rackSlots() {
   }
   return Object.freeze(out);
 }
+
+/** 這個艙口通往哪一艙：艙口的模型屬於隔壁那一艙時，它的接口寫的是「通往我這一艙」，要反過來 */
+export const hatchTo = (port, meshModule, here) => (port.to === here ? meshModule : port.to);
