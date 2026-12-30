@@ -85,8 +85,8 @@ export async function createInside({ base = '', renderer, film = null, modules, 
           for (const k of Object.keys(m)) if (m[k]?.isTexture) own.add(m[k]); // 這一艙帶進來的每一張圖（法線、粗糙度、遮蔽…），放掉這一艙時要一起丟：換過去的材質只留顏色那一張，其他張沒人丟就會一直留著
           if (m.map) { m.map.anisotropy = anisotropy; m.map.colorSpace = T.SRGBColorSpace; }
           const lamp = LAMP.test(part) || /Light/.test(m.name), glass = /Glass/i.test(m.name) || /Glass/i.test(part);
-          const s = new T.MeshStandardMaterial({ name: m.name, map: m.map ?? null, color: m.map ? 0xffffff : m.color, roughness: glass ? .05 : .82, metalness: 0, side: T.DoubleSide,
-            transparent: glass || m.transparent, opacity: glass ? .06 : m.opacity, depthWrite: !glass, emissive: lamp ? 0xfff6ea : 0x000000, emissiveMap: lamp ? m.map ?? null : null, emissiveIntensity: lamp ? 2.2 : 0 }); // 玻璃 .06：窗外蓋打開以後，原本 .18 那層白霧會把地球蓋成灰的，只留一點反光
+          const s = new T.MeshStandardMaterial({ name: m.name, map: m.map ?? null, color: glass ? 0x000000 : m.map ? 0xffffff : m.color, roughness: glass ? .05 : .82, metalness: 0, side: T.DoubleSide,
+            transparent: glass || m.transparent, opacity: glass ? .12 : m.opacity, depthWrite: !glass, emissive: lamp ? 0xfff6ea : 0x000000, emissiveMap: lamp ? m.map ?? null : null, emissiveIntensity: lamp ? 2.2 : 0 }); // 玻璃改成黑底 .12：原本是白底，艙裡的燈照上去整片泛白，窗外的地球被蓋成灰的。黑底只留燈的反光（亮點照樣看得到），地球留住八成八的亮度
           m.dispose(); mats.add(s); film?.expose(s); return s; });
         if (o.material.length === 1) o.material = o.material[0];
         o.userData = { module: id, part, kind: kindOf(part, [].concat(o.material)[0]?.name) }; pick.push(o);
@@ -171,7 +171,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     const at = id === 'kibo' ? home0.clone() : c; if (!free(at)) for (const dy of [.3, -.3, .6, -.6]) { const t = at.clone(); t.y += dy; if (free(t)) { at.copy(t); break; } }
     pos.copy(at); vel.set(0, 0, 0); flight = null;
     // 不用外框最長的那個軸：保管室與 Bishop 氣閘是直立的，外框最長的方向反而是一公尺外就有機架的那一邊
-    const v = openest(at), tgt = at.clone().addScaledVector(new T.Vector3().fromArray(v), 2), a = look(tgt);
+    const v = id === 'cupola' ? [0, -1, 0] : openest(at), tgt = at.clone().addScaledVector(new T.Vector3().fromArray(v), 2), a = look(tgt); // 穹頂艙例外：一進去就看向七個窗口（朝地球那一面），那是這一艙唯一要看的東西
     yaw = a.yaw; pitch = v[1] ? clamp(a.pitch, -1.3, 1.3) : 0; aim(); step(0);
   }
   function home() { jump('kibo'); yaw = HOME.yaw; pitch = HOME.pitch; aim(); }
