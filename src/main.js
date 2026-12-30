@@ -86,7 +86,8 @@ const interp = (xs, ys, x) => { // 跟 grid 一樣是直線內插，但格子可
   while (b - a > 1) { const m = (a + b) >> 1; if (xs[m] <= x) a = m; else b = m; }
   const p = ys[a], q = ys[b]; return p === null || q === null ? null : p + (q - p) * (x - xs[a]) / (xs[b] - xs[a]);
 };
-// 整段的序列：第一天用每分鐘一筆的細資料，之後接 240 格的粗資料。頭幾個小時就出事的設計，只用粗格子會把那一段畫成一條斜線
+// 整段的序列：第一天用每分鐘一筆的細資料，之後接 240 格的粗資料。頭幾個小時就出事的設計，只用粗格子會把那一段畫成一條斜線。
+// 這裡當第一天就是整份的第一天：主頁這一欄不設上行（「怎麼送上去」在太空站那一格的卡片裡，卡片的圖直接畫 r.t，本來就含上行那幾點）
 const fineOf = new WeakMap();
 function fine(r) {
   let f = fineOf.get(r); if (f) return f;
@@ -332,18 +333,19 @@ const getJson = async n => { const res = await fetch(new URL(`../data/${n}.json`
 async function bootStage() {
   const box = $('busy'); box.hidden = false; box.textContent = T.loadingStation;
   try {
-    const [{ createStage }, modules] = await Promise.all([import('./stage.js'), getJson('modules')]);
-    stage = await createStage($('gl'), { env, modules, onHover: tipVial, onState: s => { box.hidden = !s.loading; box.textContent = T.loading; },
+    const [{ createStage }, { placesOf }, modules, iss] = await Promise.all([import('./stage.js'), import('./places.js'), getJson('modules'), getJson('iss')]);
+    const racks = placesOf(iss, modules).map(p => ({ module: p.module, id: p.id, code: p.code, point: p.point, normal: p.normal, width: p.width, height: p.height })); // 每一格機架位的靶面：沒有它，模型裡一整片的機架面點不出是哪一格
+    stage = await createStage($('gl'), { env, modules, racks, onHover: tipVial, onState: s => { box.hidden = !s.loading; box.textContent = T.loading; },
       onPick: i => { if (i !== S.pick) useCand(i); }, onInsidePick: h => board?.pick(h), onInsideHover: (h, x, y) => board?.hover(h, x, y) });
     box.hidden = true; stage.setSamples(vialTags()); reframe(); moved(true); await showWhere(); moved(true);
-    bootBoard(modules).catch(err => console.error('實驗室的看板開不起來', err));
+    bootBoard(modules, iss).catch(err => console.error('實驗室的看板開不起來', err));
     if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => stage.preload().catch(() => {}), 1200); // 桌機：先在背景把艙外載好
   } catch (err) { console.error(err); box.hidden = false; box.textContent = T.noGl; }
 }
 
 // 實驗室的看板：太空站裡點到的地方都可以放實驗，很多個一起算（board.js）
-async function bootBoard(modules) {
-  const [{ createBoard }, { loadField }, { loadTrip, loadRide }, iss, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('iss'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety')]);
+async function bootBoard(modules, iss) {
+  const [{ createBoard }, { loadField }, { loadTrip, loadRide }, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety')]);
   raw = { ...raw, trip: tripJson, ride: rideJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
   worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
           tint: (c, r) => { const b = c?.cand ?? c, prov = b?.provenance; if (!prov) return null; const sp = spectrum(lambdaOfResult({ limitingAxis: r?.limitingAxis ?? null, provenance: prov, built: b }).lambda); return sp.pct === null ? null : sp; }, // 每一列的顏色：越靠實際量測越紅

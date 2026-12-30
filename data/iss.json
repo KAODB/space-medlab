@@ -2838,6 +2838,7 @@
         "zh": "KUBIK 5 培養箱（架在機架前）",
         "en": "KUBIK 5 incubator (set up at the rack front)"
        },
+       "facilityId": "kubik",
        "asOf": "2022-07-14",
        "sourceIds": [
         "nasa-dsr-2022-07-14-2"
@@ -2885,6 +2886,7 @@
         "zh": "KUBIK 6 培養箱（架在機架前）",
         "en": "KUBIK 6 incubator (set up at the rack front)"
        },
+       "facilityId": "kubik",
        "asOf": "2022-07-14",
        "sourceIds": [
         "nasa-dsr-2022-07-14"

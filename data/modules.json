@@ -1900,15 +1900,15 @@
     "zh": "日本實驗艙「希望號」（現在用的版本）",
     "en": "Japanese Experiment Module Kibo, pressurized module (version in use)"
    },
-   "file": "assets/kibo-shell.glb",
+   "file": "assets/kibo-shell-2024.glb",
    "from": {
     "sourceId": "astrobee-media",
     "group": "astrobee_iss/meshes/jpm.dae"
    },
    "position": [
-    2.125,
-    -0.012,
-    16.212
+    7.29,
+    0.0,
+    16.214
    ],
    "quaternion": [
     0,
@@ -1917,8 +1917,8 @@
     1
    ],
    "localOrigin": {
-    "zh": "kibo-shell 自己的原點：靠節點二那一端（x＝0），+X 朝氣閘、+Y 朝上；三個軸跟全站一樣，只需要平移",
-    "en": "kibo-shell's own origin: the Node 2 end (x = 0), +X towards the airlock, +Y up; its axes already match the station axes, so only a translation is needed"
+    "zh": "kibo-shell-2024 自己的原點：艙的正中間，+X 朝氣閘、+Y 朝上；三個軸跟全站一樣，只需要平移",
+    "en": "kibo-shell-2024's own origin: the middle of the module, +X towards the airlock, +Y up; its axes already match the station axes, so only a translation is needed"
    },
    "dims": {
     "length": {
@@ -1975,9 +1975,9 @@
       16.214
      ],
      "atLocal": [
-      -0.124,
-      0.012,
-      0.002
+      -5.289,
+      0.0,
+      0.0
      ],
      "how": "model vestibule Module_Connect005",
      "normal": [
@@ -1996,9 +1996,9 @@
       16.211
      ],
      "atLocal": [
-      7.623,
-      2.004,
-      -0.001
+      2.458,
+      1.992,
+      -0.003
      ],
      "how": "model vestibule Module_Connect006",
      "normal": [
@@ -2012,8 +2012,8 @@
    "notes": [],
    "alignment": {
     "method": {
-     "zh": "只平移、不旋轉：用 ICP（最近點反覆對齊）把 kibo-shell 的頂點對到 FBX 裡的希望號（astrobee_media 的 readme 把這套艙內模型記為 IGOAL 的 ISS Interior；FBX 是新版），分三段各對一次，取靠節點二的兩段。",
-     "en": "Translation only, no rotation: ICP (iterative closest point) between kibo-shell vertices and the Kibo in the FBX (the astrobee_media readme credits this interior model to IGOAL; the FBX is a newer version), run on three sections; the two sections nearest Node 2 are used."
+     "zh": "只平移、不旋轉：用 dev/convert.html 轉檔時記下的原點（FBX 的位置換成全站的軸，[10.670, -0.013, 15.054]）加上全站偏移 [-3.380, 0.013, 1.160]。其他 11 艙也是這樣算的，所以艙口彼此對得上：希望號的艙壁從 2.123 開始，接上節點二帶進來的通道（到 2.122）。",
+     "en": "Translation only, no rotation: the origin recorded by dev/convert.html when the module was converted (its FBX position in station axes, [10.670, -0.013, 15.054]) plus the station offset [-3.380, 0.013, 1.160]. The other 11 modules are placed the same way, so the hatches meet: the Kibo bulkhead starts at 2.123, against the vestibule packed with Node 2, which ends at 2.122."
     },
     "translationInFbx": [
      5.505,
@@ -2034,91 +2034,25 @@
    "triangles": 20458,
    "modelBox": {
     "min": [
-     -0.001,
-     -1.195,
-     -1.432
+     -5.167,
+     -2.072,
+     -2.075
     ],
     "max": [
-     10.174,
-     1.883,
-     1.429
+     5.167,
+     2.105,
+     2.071
     ],
     "note": {
-     "zh": "kibo-shell 自己座標裡的外框（公尺）。",
-     "en": "Bounding box in kibo-shell's own coordinates (metres)."
+     "zh": "這個 GLB 自己座標裡的外框（公尺）。是艙內模型的內壁與機架，不是艙外的殼。",
+     "en": "Bounding box in this GLB's own coordinates (metres). It is the interior model (inner walls and racks), not the outer hull."
     }
    },
    "alternative": {
-    "file": "assets/kibo-shell-2024.glb",
-    "position": [
-     7.29,
-     0.0,
-     16.214
-    ],
-    "quaternion": [
-     0,
-     0,
-     0,
-     1
-    ],
-    "bytes": 4920016,
-    "triangles": 26525,
-    "from": {
-     "sourceId": "nasa3d-iss-internal",
-     "group": "JPM",
-     "droppedMeshes": [
-      "JPM_Hatch_Nadir_Closed"
-     ]
-    },
-    "localOrigin": {
-     "zh": "希望號內部外框的中心",
-     "en": "Centre of the Kibo interior"
-    },
-    "modelBox": {
-     "min": [
-      -5.167,
-      -2.072,
-      -2.075
-     ],
-     "max": [
-      5.167,
-      2.105,
-      2.071
-     ]
-    },
-    "hatchMeshes": [
-     {
-      "name": "JPM_Hatch_Stbd",
-      "closed": false,
-      "centreLocal": [
-       -4.731,
-       1.338,
-       -0.002
-      ],
-      "size": [
-       0.198,
-       1.336,
-       1.343
-      ]
-     },
-     {
-      "name": "JPM_Hatch_Nadir",
-      "closed": false,
-      "centreLocal": [
-       3.831,
-       1.392,
-       -0.002
-      ],
-      "size": [
-       1.343,
-       0.185,
-       1.343
-      ]
-     }
-    ],
+    "file": "assets/kibo-shell.glb",
     "note": {
-     "zh": "同一個 FBX 轉出來的希望號（有法線貼圖，跟其他艙同一套燈光材質）。程式現在用的是 kibo-shell.glb，這份只是備用，沒有接進任何程式。",
-     "en": "Kibo converted from the same FBX (with normal maps, same material set as the other modules). The program uses kibo-shell.glb; this one is an unused alternative."
+     "zh": "NASA Astrobee 的希望號艙內模型（astrobee_media 的 jpm.dae，整艙一塊網格、沒有法線貼圖）。2026-12-30 之前程式用的是這一份，現在沒有程式用它，檔案還留著。它跟其他 11 艙不是同一個來源：機架面離艙軸只有 0.91 公尺（實際約 1.005）、沿艙軸差 0.27 公尺，機架與天花板、地板之間有縫，接上其他艙後看得到艙外。",
+     "en": "The Kibo interior from NASA Astrobee (jpm.dae in astrobee_media; one mesh for the whole module, no normal maps). The program used this file before 2026-12-30; nothing uses it now and the file is kept. It is not from the same source as the other 11 modules: its rack faces sit 0.91 m from the module axis (about 1.005 m in reality), it is 0.27 m off along the axis, and there are gaps between the racks and the ceiling and deck that show the outside once other modules are attached."
     }
    }
   }

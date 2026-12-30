@@ -4,7 +4,7 @@
 // 模型很大（12 艙約 42 MB，貼圖全部放進顯示卡約 600 MB）：只載鏡頭所在的艙和相鄰的艙，貼圖縮到 1024（手機 512），離開的艙放掉。
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { rackSlots, HATCHES, HOME, hatchTo } from './bays.js';
+import { HATCHES, HOME, hatchTo } from './bays.js';
 import { kindOf } from './parts.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -30,7 +30,7 @@ function trisOf(root) {
 }
 const longAxis = s => (s.x >= s.y && s.x >= s.z ? 'x' : s.z >= s.y ? 'z' : 'y');
 
-export async function createInside({ base = '', renderer, film = null, modules, start = 'kibo', cap = 1024, anisotropy = 8, onLoad = () => {}, onDrop = () => {}, onEnter = () => {} } = {}) {
+export async function createInside({ base = '', renderer, film = null, modules, racks = [], start = 'kibo', cap = 1024, anisotropy = 8, onLoad = () => {}, onDrop = () => {}, onEnter = () => {} } = {}) {
   const scene = new T.Scene(), loader = new GLTFLoader(), defs = new Map(modules.modules.map(m => [m.id, m])), mats = new Set();
   const near = new Map([...defs.keys()].map(k => [k, new Set()]));
   for (const c of modules.connections) if (c.state === 'open' && near.has(c.a.module) && near.has(c.b.module)) { near.get(c.a.module).add(c.b.module); near.get(c.b.module).add(c.a.module); }
@@ -38,6 +38,20 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     .applyMatrix4(new T.Matrix4().compose(new T.Vector3().fromArray(m.position), new T.Quaternion().fromArray(m.quaternion), new T.Vector3(1, 1, 1)))]));
   const live = new Map(), pending = new Map(); // live：載好的艙 id → { root, pick, tri, grid, reach }
   const pickables = [], extra = [];
+  // 每一格機架位一張看不見的靶面（places.js 給的位置與寬高）：模型裡的機架是一整片牆或一整塊網格，沒有靶面就點不到「這一格是哪一格」。
+  // 靶面只給射線打（noHit：不進碰撞，也不畫出來），而且在 hitAt() 裡排在設備後面：點到冰箱、抽屜、艙口還是那一件，點到平的機架面才算這一格。
+  const bayFaces = new Map(); for (const r of racks) { if (!bayFaces.has(r.module)) bayFaces.set(r.module, []); bayFaces.get(r.module).push(r); }
+  const invisible = new T.MeshBasicMaterial({ visible: false });
+  function plates(id, root) {
+    const out = [];
+    for (const r of bayFaces.get(id) ?? []) {
+      const m = new T.Mesh(new T.PlaneGeometry(r.width, r.height), invisible), c = new T.Vector3().fromArray(r.point);
+      m.position.copy(c); m.lookAt(c.clone().add(new T.Vector3().fromArray(r.normal)));
+      m.userData = { module: id, part: r.code, kind: 'rack', rack: r.code, placeId: r.id, slot: r, noHit: true, plate: true };
+      root.attach(m); out.push(m);
+    }
+    return out;
+  }
 
   // ── 燈：天光加一組跟著鏡頭換艙的點光源（每艙都放燈會讓著色器太重）；燈條本身會發光 ──
   scene.add(new T.HemisphereLight(0xfff8ef, 0x9aa1a8, .6));
@@ -46,11 +60,12 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     const b = boxes.get(id), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), ax = longAxis(s), side = ax === 'y' ? 'x' : 'y';
     lamps.forEach((l, i) => { const row = i % 2 ? 1 : -1, k = Math.floor(i / 2); l.position.copy(c); l.position[ax] += ((k + .5) / 4 - .5) * s[ax] * .8; l.position[side] += row * .55; if (side !== 'y') l.position.y += .3; });
   }
-  let envAt = null;
+  let envAt = null, envRT = null;
   function reflect(id) { // 艙裡的反光：在艙的中間拍一張全景當環境光。換艙才重拍
     if (!renderer || envAt === id) return; envAt = id;
     const rt = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType }), cube = new T.CubeCamera(.05, 40, rt); cube.position.copy(boxes.get(id).getCenter(new T.Vector3())); scene.add(cube); cube.update(renderer, scene); scene.remove(cube);
-    const pm = new T.PMREMGenerator(renderer), old = scene.environment; scene.environment = pm.fromCubemap(rt.texture).texture; scene.environmentIntensity = .7; pm.dispose(); rt.dispose(); old?.dispose();
+    const pm = new T.PMREMGenerator(renderer), old = envRT; // 丟整個算圖目標，不是只丟上面那張貼圖：只丟貼圖的話，它的 framebuffer 與深度緩衝每換一次艙就多留一份
+    envRT = pm.fromCubemap(rt.texture); scene.environment = envRT.texture; scene.environmentIntensity = .7; pm.dispose(); rt.dispose(); old?.dispose();
   }
 
   // ── 載入與放掉 ──
@@ -62,10 +77,11 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     if (live.has(id)) return Promise.resolve(live.get(id)); if (pending.has(id)) return pending.get(id);
     const d = defs.get(id); if (!d) return Promise.reject(new Error(`inside：沒有「${id}」這個艙`));
     const p = (async () => {
-      const root = (await loader.loadAsync(base + d.file)).scene, textures = new Set(), pick = [];
+      const root = (await loader.loadAsync(base + d.file)).scene, textures = new Set(), own = new Set(), pick = [];
       root.position.fromArray(d.position); root.quaternion.fromArray(d.quaternion);
       root.traverse(o => { if (!o.isMesh) return; const part = o.name || o.parent?.name || '';
         o.material = [].concat(o.material).map(m => { for (const k of ['map', 'emissiveMap']) if (m[k]) textures.add(m[k]);
+          for (const k of Object.keys(m)) if (m[k]?.isTexture) own.add(m[k]); // 這一艙帶進來的每一張圖（法線、粗糙度、遮蔽…），放掉這一艙時要一起丟：換過去的材質只留顏色那一張，其他張沒人丟就會一直留著
           if (m.map) { m.map.anisotropy = anisotropy; m.map.colorSpace = T.SRGBColorSpace; }
           const lamp = LAMP.test(part) || /Light/.test(m.name), glass = /Glass/i.test(m.name) || /Glass/i.test(part);
           const s = new T.MeshStandardMaterial({ name: m.name, map: m.map ?? null, color: m.map ? 0xffffff : m.color, roughness: glass ? .05 : .82, metalness: 0, side: T.DoubleSide,
@@ -74,14 +90,13 @@ export async function createInside({ base = '', renderer, film = null, modules, 
         if (o.material.length === 1) o.material = o.material[0];
         o.userData = { module: id, part, kind: kindOf(part, [].concat(o.material)[0]?.name) }; pick.push(o); });
       await shrink(textures);
-      if (id === 'kibo') { // 希望號只有一塊網格：24 個機櫃位置與通往艙外的氣閘，用看不見的面讓射線打
-        const hidden = new T.MeshBasicMaterial({ visible: false }), off = new T.Vector3().fromArray(d.position);
-        for (const r of rackSlots()) { const m = new T.Mesh(new T.PlaneGeometry(r.width - .03, 1.66), hidden); const c = new T.Vector3().fromArray(r.center).add(off);
-          m.position.copy(c); m.lookAt(c.clone().sub(new T.Vector3().fromArray(r.normal))); m.userData = { module: id, part: r.id, kind: 'rack', rack: r.id, slot: r, noHit: true }; root.attach(m); pick.unshift(m); }
-        for (const h of HATCHES.filter(x => x.id === 'airlock')) { const m = new T.Mesh(new T.PlaneGeometry(2 * h.half, 2 * h.half), hidden); const c = new T.Vector3().fromArray(h.at).add(off);
+      pick.unshift(...plates(id, root)); // 這一艙每一格機架位的靶面
+      if (id === 'kibo') { // 希望號通往艙外的氣閘：模型裡沒有這塊，用看不見的面讓射線打
+        const off = new T.Vector3().fromArray(d.position);
+        for (const h of HATCHES.filter(x => x.id === 'airlock')) { const m = new T.Mesh(new T.PlaneGeometry(2 * h.half, 2 * h.half), invisible); const c = new T.Vector3().fromArray(h.at).add(off);
           m.position.copy(c); m.lookAt(c.clone().add(new T.Vector3().fromArray(h.n))); m.userData = { module: id, part: 'JEM_Airlock', kind: 'hatch', to: 'outside', noHit: true }; root.attach(m); pick.unshift(m); }
       }
-      scene.add(root); const tri = trisOf(root), L = { root, pick, tri, grid: gridOf(tri), reach: boxes.get(id).clone().expandByScalar(R + CELL) };
+      scene.add(root); const tri = trisOf(root), L = { root, pick, tri, own, grid: gridOf(tri), reach: boxes.get(id).clone().expandByScalar(R + CELL) };
       live.set(id, L); pickables.push(...pick); onLoad(id); if (!wanted.has(id)) drop(id); return L; // 載到一半鏡頭已經走了：直接放掉，不要留到下一次換艙
     })();
     pending.set(id, p); p.finally(() => pending.delete(id)).catch(() => {}); return p;
@@ -90,9 +105,10 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     const L = live.get(id); if (!L) return; live.delete(id); scene.remove(L.root); onDrop(id);
     for (const o of L.pick) { const i = pickables.indexOf(o); if (i >= 0) pickables.splice(i, 1); }
     L.root.traverse(o => { if (!o.isMesh) return; o.geometry.dispose();
-      for (const m of [].concat(o.material)) { mats.delete(m);
+      for (const m of [].concat(o.material)) { if (m === invisible) continue; mats.delete(m); // 靶面那張看不見的材質是全站共用的，不能丟
         for (const k of Object.keys(m)) { const v = m[k]; if (v?.isTexture) { v.dispose(); v.image?.close?.(); } } // 一個材質可能掛好幾張圖（顏色、法線、粗糙度…），只丟 map 的話其他張會留在顯示卡裡
         m.dispose(); } });
+    for (const t of L.own) { t.dispose(); t.image?.close?.(); } // 原始模型帶進來、換材質時沒接過去的那幾張
   }
   let wanted = new Set();
   function around(id) { // 鏡頭在 id 這一艙：它和相鄰的艙要在，其餘放掉
@@ -165,7 +181,15 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   function hitAt(cx, cy, el) {
     const b = el.getBoundingClientRect(); ndc.set((cx - b.left) / b.width * 2 - 1, 1 - (cy - b.top) / b.height * 2); ray.setFromCamera(ndc, camera);
-    const h = ray.intersectObjects([...marks.values(), ...extra, ...pickables], false)[0]; if (!h) return null;
+    const all = ray.intersectObjects([...marks.values(), ...extra, ...pickables], false);
+    // 機架位的靶面貼在機架前緣：擋在它前面的如果是真的東西（冰箱、抽屜、艙口、燈、實驗的圓點）就算那一件，
+    // 是平的機架面或艙壁才算這一格。只比「是哪一類」，不比差幾公分，模型裡機架面與靶面本來就在同一個深度
+    const real = all.find(x => !x.object.userData.plate) ?? null, plate = all.find(x => x.object.userData.plate) ?? null;
+    const front = real?.object.userData;
+    // 擋在靶面前面的如果是模型裡有名字的設備（冰箱、抽屜、艙口、燈），就算那一件；是平的機架面、艙壁，或是整艙一塊網格、那一塊沒有名字，才算這一格。
+    // 另加一條：靶面比擋著的東西遠超過 30 公分，就是隔著牆打到別的艙，不算
+    const flat = !real || ((!front.part || front.kind === 'rack' || front.kind === 'wall') && plate?.distance <= real.distance + .3);
+    const h = plate && flat ? plate : real; if (!h) return null;
     const u = h.object.userData, n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : ray.ray.direction.clone().negate(); if (n.dot(ray.ray.direction) > 0) n.negate();
     // 點到艙口：最近的那個接口通往哪一艙、開著還是關著（modules.json 的 ports）
     const port = u.kind === 'hatch' && !u.to ? (defs.get(u.module)?.ports ?? []).map(q => [q, h.point.distanceToSquared(cp.fromArray(q.at))]).sort((a, b) => a[1] - b[1])[0]?.[0] : null;
@@ -180,7 +204,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   function frame(h, colour = 0xffffff) {
     if (!h || h.kind === 'wall' || h.kind === 'light') { glow.visible = false; return; }
     const b = boundsOf(h.object), s = b.getSize(new T.Vector3()); if (s.length() > 4.5 && !h.slot) { glow.visible = false; return; }
-    if (h.slot) { h.object.getWorldPosition(glow.position).add(new T.Vector3().fromArray(h.slot.normal).multiplyScalar(-.01)); h.object.getWorldQuaternion(glow.quaternion); glow.scale.set(h.slot.width - .04, 1.62, .02); } // 機櫃面掛在艙底下：要全站座標，不是艙內座標
+    if (h.slot) { h.object.getWorldPosition(glow.position).addScaledVector(new T.Vector3().fromArray(h.slot.normal), .01); h.object.getWorldQuaternion(glow.quaternion); glow.scale.set(h.slot.width - .02, h.slot.height - .04, .02); } // 機架面掛在艙底下：要全站座標，不是艙內座標。normal 朝艙內，往那邊挪 1 公分才不會跟機架面疊在一起閃爍
     else { b.getCenter(glow.position); glow.quaternion.identity(); glow.scale.copy(s).addScalar(.02); }
     edgeMat.color.set(colour); boxMat.color.set(colour); glow.visible = true;
   }

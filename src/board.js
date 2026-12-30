@@ -13,6 +13,8 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, rid
   const $ = id => document.getElementById(id), { esc } = ctx, T = () => ctx.T(), L = x => ctx.L(x);
   const lab = createLab({ raw, field, make: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
   const places = placesOf(iss, modules), bud = loadBudget(budget), real = realCapacity(bud).perYear, names = new Map(modules.modules.map(m => [m.id, m.name]));
+  // 關著、而且另一頭沒有艙內模型的艙口（俄羅斯段、三個 PMA、來訪貨運船的停靠口）：滑過去要講真實那一頭是什麼，不要只寫「關著」
+  const behind = new Map((modules.closedPortsWithoutModule ?? []).map(c => [`${c.module}:${c.face}`, c.real?.note ?? null]));
   const lib = loadOps(ops, { iss: loadIss(iss), budget: bud }), pw = loadPower(power, { iss: loadIss(iss) }), sf = loadSafety(safety);
   // 安全審查要的是成分名：自己配的配方用配出來的那幾味，原廠配方用它化學模型裡那幾層的代號（water、m-cresol、glycerol…）
   const partsOf = o => { const c = ctx.cands()[o.cands[0]]?.cand; if (!c) return [];
@@ -81,7 +83,7 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
   }
   function card() {
     const o = open; if (!o) return ''; const p = o.place, t = T(), cabinC = raw.env.cabin.tempC.value;
-    const temps = p.outside ? `<span class="why">${esc(t.outTemp)}</span>` : `<select id="cardT">${p.temps.map((x, i) => `<option value="${i}"${i === o.t ? ' selected' : ''}>${esc(t.tempSet(x.value))}</option>`).join('')}<option value="-1"${o.t < 0 ? ' selected' : ''}>${esc(t.tempCabin(cabinC))}</option></select>`;
+    const temps = p.outside ? `<span class="why">${esc(t.outTemp)}</span>` : `<select id="cardT">${p.temps.map((x, i) => `<option value="${i}"${i === o.t ? ' selected' : ''}>${esc(t.tempSet(x.value, x.fac ? L(x.fac) : ''))}</option>`).join('')}<option value="-1"${o.t < 0 ? ' selected' : ''}>${esc(t.tempCabin(cabinC))}</option></select>`;
     return `<button type="button" class="x" id="cardX" aria-label="${esc(t.cardClose)}">×</button>
       <h3>${esc(placeName(p))}</h3><p class="why">${esc(p.outside ? t.labOutWhere : L(names.get(p.module) ?? { zh: p.module, en: p.module }))}${p.asOf ? `${t.dot}${esc(t.asOf(p.asOf))}` : ''}</p>
       <div class="form"><span class="l">${esc(t.cardDose)}</span><div>${doseLine(p)}</div><span class="l">${esc(t.cardTemp)}</span><div>${temps}</div>
@@ -197,12 +199,13 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
   function pick(h) {
     if (!h) return;
     if (h.kind === 'mark') { over(h, [...byPlace.values()].flat().find(e => e.place.id === h.key)?.place); return; }
-    if (h.kind === 'hatch') { if (h.to === 'outside') go(OUT); else if (h.to && h.state === 'open') stage.inside?.goto(h.to); return; }
+    if (h.kind === 'hatch') { if (h.to === 'outside') go(OUT); else if (h.to && h.state === 'open') stage.inside?.goto(h.to); else stage.inside?.goto(h.module, h.point, h.normal); return; } // 關著的艙口過不去，但飛過去看得到它、提示框會寫另一頭真的是什麼
     over(h, placeOf(h, places, iss));
   }
   function hover(h, x, y) {
     const el = $('vtip'); if (!h) { el.hidden = true; return; } const t = T();
-    const what = h.kind === 'mark' ? t.tipMark((byPlace.get(h.key) ?? []).length) : h.kind === 'hatch' ? (h.to === 'outside' ? t.tipAirlock : h.to && h.state === 'open' ? t.tipHatch(L(names.get(h.to) ?? { zh: h.to, en: h.to })) : t.tipClosed) : null;
+    const shut = h.kind === 'hatch' && h.to !== 'outside' && !(h.to && h.state === 'open') && (h.to ? t.tipClosedTo(L(names.get(h.to) ?? { zh: h.to, en: h.to })) : t.tipClosed(behind.has(`${h.module}:${h.face}`) ? L(behind.get(`${h.module}:${h.face}`) ?? { zh: '', en: '' }) : ''));
+    const what = h.kind === 'mark' ? t.tipMark((byPlace.get(h.key) ?? []).length) : h.kind === 'hatch' ? (h.to === 'outside' ? t.tipAirlock : h.to && h.state === 'open' ? t.tipHatch(L(names.get(h.to) ?? { zh: h.to, en: h.to })) : shut) : null;
     const name = h.kind === 'mark' || h.kind === 'hatch' ? '' : L(placeOf(h, places, iss).label);
     el.innerHTML = `${name ? `<b>${esc(name)}</b><br>` : ''}${esc(what ?? t.tipPut)}`; el.hidden = false;
     const b = $('stage').getBoundingClientRect(); el.style.left = `${Math.max(4, Math.min(x - b.left + 14, b.width - el.offsetWidth - 4))}px`; el.style.top = `${Math.min(y - b.top + 16, b.height - el.offsetHeight - 4)}px`;

@@ -9,7 +9,7 @@ import { utcMs } from './env.js';
 
 const R = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export async function createStage(canvas, { base = '', env, modules, onPick = () => {}, onHover = () => {}, onState = () => {}, onInsidePick = () => {}, onInsideHover = () => {} } = {}) {
+export async function createStage(canvas, { base = '', env, modules, racks = [], onPick = () => {}, onHover = () => {}, onState = () => {}, onInsidePick = () => {}, onInsideHover = () => {} } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.VSMShadowMap;
   const film = createFilm(renderer, { glare: .03 }), samples = createSamples(film), rack = samples.group, camera = new T.PerspectiveCamera(31, 1, .03, 400);
@@ -18,7 +18,7 @@ export async function createStage(canvas, { base = '', env, modules, onPick = ()
 
   // ── 艙內：整座太空站，只載鏡頭所在的艙和隔壁的艙 ──
   const subject = new T.Group(), forget = () => film.forget(subject); // 艙載進來或放掉以後，film 依主角分組的快取要作廢，不然新的艙會在「主角」那一趟被整個再畫一次
-  const inside = await createInside({ base, renderer, film, modules, cap: coarse ? 512 : 1024, onLoad: forget, onDrop: forget }); inside.scene.add(subject); // film.js 要一個主角：給空的，整個艙都當背景曝光
+  const inside = await createInside({ base, renderer, film, modules, racks, cap: coarse ? 512 : 1024, onLoad: forget, onDrop: forget }); inside.scene.add(subject); // film.js 要一個主角：給空的，整個艙都當背景曝光
   const hands = { onPick: onInsidePick, onHover: onInsideHover }, veil = canvas.parentElement?.querySelector('#veil');
   /** 到某一艙的某一點前面：換艙時畫面先暗下來再亮，同一艙裡用飛的 */
   let goTok = 0;
