@@ -1,0 +1,2124 @@
+{
+ "id": "insulin-regular-u100",
+ "name": {
+  "zh": "人類胰島素藥水（Humulin R 配方，每毫升 100 單位）",
+  "en": "Human insulin solution (Humulin R formula, 100 units/mL)"
+ },
+ "generatedBy": "dev/make-assay-data.py（產出物，不要手改）",
+ "limitPct": 90.0,
+ "grades": {
+  "算": {
+   "name": {
+    "zh": "算出來的",
+    "en": "Calculated"
+   },
+   "text": {
+    "zh": "有算出數字",
+    "en": "A number was calculated"
+   }
+  },
+  "文": {
+   "name": {
+    "zh": "文獻寫的",
+    "en": "Literature"
+   },
+   "text": {
+    "zh": "文獻直接寫",
+    "en": "Stated directly in the literature"
+   }
+  },
+  "理": {
+   "name": {
+    "zh": "只有原理",
+    "en": "Principle only"
+   },
+   "text": {
+    "zh": "只有原理沒有數字",
+    "en": "Principle only, no number"
+   }
+  },
+  "空": {
+   "name": {
+    "zh": "沒查到",
+    "en": "Not found"
+   },
+   "text": {
+    "zh": "沒查到",
+    "en": "Nothing was found"
+   }
+  },
+  "—": {
+   "name": {
+    "zh": "不適用",
+    "en": "Not applicable"
+   },
+   "text": {
+    "zh": "不適用",
+    "en": "Does not apply to this part"
+   }
+  }
+ },
+ "axes": [
+  {
+   "id": "radiation",
+   "name": {
+    "zh": "輻射",
+    "en": "Radiation"
+   }
+  },
+  {
+   "id": "temperature",
+   "name": {
+    "zh": "溫度",
+    "en": "Temperature"
+   }
+  },
+  {
+   "id": "freezing",
+   "name": {
+    "zh": "結冰",
+    "en": "Freezing"
+   }
+  },
+  {
+   "id": "vacuum",
+   "name": {
+    "zh": "真空（容器漏氣時）",
+    "en": "Vacuum (if the container leaks)"
+   }
+  },
+  {
+   "id": "microgravity",
+   "name": {
+    "zh": "微重力",
+    "en": "Microgravity"
+   }
+  },
+  {
+   "id": "light",
+   "name": {
+    "zh": "光",
+    "en": "Light"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "water",
+   "layer": {
+    "zh": "最小成分",
+    "en": "Smallest unit"
+   },
+   "name": {
+    "zh": "水（溶劑，約 54 莫耳／公升）",
+    "en": "Water (solvent, about 54 mol/L)"
+   },
+   "concMolPerL": 54.28975853455454,
+   "solute": "water",
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": {
+    "reason": {
+     "zh": "水是溶劑：氫氧自由基就是在水裡產生、在水裡擴散的，碰到水不會被用掉。",
+     "en": "Water is the solvent: hydroxyl radicals are formed in it and diffuse through it; meeting water does not use them up."
+    },
+    "kOHBelow": null,
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 沒有水這一列（化合物索引）",
+     "en": "Table 8 has no entry for water (compound index)"
+    }
+   },
+   "computes": [],
+   "note": "不參與競爭：見 noCompete",
+   "cells": {
+    "radiation": {
+     "grade": "算",
+     "text": {
+      "zh": "吸收幾乎全部的能量；每戈雷在每公升裡打出 0.61 微莫耳自由基與 0.07 微莫耳過氧化氫",
+      "en": "Absorbs almost all of the energy; each gray produces 0.61 µmol of radicals and 0.07 µmol of hydrogen peroxide per litre"
+     },
+     "source": "Chatgilialoglu 等 2021，Int J Mol Sci，第 2 節"
+    },
+    "temperature": {
+     "grade": "理",
+     "text": {
+      "zh": "本身不變；溫度決定其他反應多快",
+      "en": "Does not change itself; temperature sets how fast the other reactions run"
+     },
+     "source": ""
+    },
+    "freezing": {
+     "grade": "理",
+     "text": {
+      "zh": "0 °C 結冰；溶在裡面的東西會被擠到還沒結冰的地方",
+      "en": "Freezes at 0 °C; dissolved substances are pushed into the part that is not yet frozen"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "文",
+     "text": {
+      "zh": "25 °C 蒸氣壓 23.75 mmHg，是三個小分子裡最高的，漏氣時最先跑掉",
+      "en": "Vapour pressure 23.75 mmHg at 25 °C, the highest of the three small molecules; the first to escape in a leak"
+     },
+     "source": "PubChem：間甲酚、甘油、水"
+    },
+    "microgravity": {
+     "grade": "理",
+     "text": {
+      "zh": "沒有浮力對流，氣泡不會浮上去",
+      "en": "No buoyant convection; bubbles do not rise"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    }
+   }
+  },
+  {
+   "id": "m-cresol",
+   "layer": {
+    "zh": "最小成分",
+    "en": "Smallest unit"
+   },
+   "name": {
+    "zh": "間甲酚（防腐劑，23.1 毫莫耳／公升）",
+    "en": "m-Cresol (preservative, 23.1 mmol/L)"
+   },
+   "concMolPerL": 0.023118180136859626,
+   "solute": "m-cresol",
+   "kOH": 3800000000.0,
+   "kOHRef": {
+    "pH": "7",
+    "sources": [
+     "Sharma、Choure、Rao 1998，APAC98 會議論文 6D055，表 1"
+    ],
+    "where": {
+     "zh": "表 1，第 2 頁",
+     "en": "Table 1, p. 2"
+    },
+    "note": {
+     "zh": "只有這一份原始文件讀得到間甲酚自己的數值。同一個研究團隊 1997 年論文的摘要寫三種甲酚約 1×10¹⁰，1999 年另一篇摘要寫 1.4×10¹⁰，兩篇全文都沒讀到。這裡用比較小的值，算出來的保護效果偏小。",
+     "en": "The only original document found with a value for m-cresol itself. The abstract of a 1997 paper by the same group gives about 1×10¹⁰ for the cresols and a 1999 abstract gives 1.4×10¹⁰; neither full text could be read. The smaller value used here understates the protection."
+    }
+   },
+   "noCompete": null,
+   "computes": [],
+   "note": "",
+   "cells": {
+    "radiation": {
+     "grade": "文",
+     "source": "Sharma、Choure、Rao 1998，APAC98 會議論文 6D055，表 1",
+     "text": {
+      "zh": "跟氫氧自由基的反應速率常數是每莫耳每秒 3.8×10⁹ 公升（pH 7）；會搶走多少，看它跟誰配在一起",
+      "en": "Rate constant with hydroxyl radicals: 3.8×10⁹ L/(mol·s) at pH 7; how much it takes depends on what it is mixed with"
+     }
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "25–37 °C 來回 12 週後，剩標示量的 92.7–97.7%（幾種胰島素製劑）",
+      "en": "After 12 weeks of cycling between 25 and 37 °C, 92.7–97.7% of the labelled amount remained (several insulin products)"
+     },
+     "source": "Kaufmann 等 2021，PLoS One"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "文",
+     "text": {
+      "zh": "蒸氣壓 0.11 mmHg，約是水的 1/216、甘油的 655 倍；漏氣時也會跑掉一些（後半句是推論）",
+      "en": "Vapour pressure 0.11 mmHg, about 1/216 that of water and 655 times that of glycerol; some would also escape in a leak (the second half is inference)"
+     },
+     "source": "PubChem：間甲酚、甘油、水"
+    },
+    "microgravity": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    }
+   }
+  },
+  {
+   "id": "glycerol",
+   "layer": {
+    "zh": "最小成分",
+    "en": "Smallest unit"
+   },
+   "name": {
+    "zh": "甘油（調整滲透壓，174 毫莫耳／公升）",
+    "en": "Glycerol (tonicity agent, 174 mmol/L)"
+   },
+   "concMolPerL": 0.1737355310878016,
+   "solute": "glycerol",
+   "kOH": 1500000000.0,
+   "kOHRef": {
+    "pH": "7",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 705 列，第 723 頁",
+     "en": "Table 8, entry 705, p. 723"
+    },
+    "note": {
+     "zh": "六個值從 1.5×10⁹ 到 2.1×10⁹，平均 1.9×10⁹；這裡用表列 pH 7 的那一個。",
+     "en": "Six values from 1.5×10⁹ to 2.1×10⁹, average 1.9×10⁹; the one tabulated at pH 7 is used here."
+    }
+   },
+   "noCompete": null,
+   "computes": [],
+   "note": "",
+   "cells": {
+    "radiation": {
+     "grade": "文",
+     "source": "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8",
+     "text": {
+      "zh": "跟氫氧自由基的反應速率常數是每莫耳每秒 1.5×10⁹ 公升（pH 7）；會搶走多少，看它跟誰配在一起",
+      "en": "Rate constant with hydroxyl radicals: 1.5×10⁹ L/(mol·s) at pH 7; how much it takes depends on what it is mixed with"
+     }
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "含甘油的製劑，胰島素互相接成共價二聚體比較快",
+      "en": "In formulations containing glycerol, insulin forms covalent dimers faster"
+     },
+     "source": "Brange 等 1992，胰島素化學安定性 2（摘要）"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "文",
+     "text": {
+      "zh": "蒸氣壓 0.000168 mmHg，幾乎不會跑掉",
+      "en": "Vapour pressure 0.000168 mmHg; almost none escapes"
+     },
+     "source": "PubChem：間甲酚、甘油、水"
+    },
+    "microgravity": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "文",
+     "text": {
+      "zh": "不吸收 290 奈米以上的光",
+      "en": "Does not absorb light above 290 nm"
+     },
+     "source": "PubChem：間甲酚、甘油、水"
+    }
+   }
+  },
+  {
+   "id": "zinc",
+   "layer": {
+    "zh": "最小成分",
+    "en": "Smallest unit"
+   },
+   "name": {
+    "zh": "鋅離子（0.23 毫莫耳／公升）",
+    "en": "Zinc ion (0.23 mmol/L)"
+   },
+   "concMolPerL": 0.00022942795962067913,
+   "solute": "zinc",
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": {
+    "reason": {
+     "zh": "原始文件寫不反應，只給上限（每莫耳每秒不到 5×10⁵ 公升），沒寫 pH。",
+     "en": "The source states no reaction and gives only an upper limit (below 5×10⁵ L/mol/s); no pH is given."
+    },
+    "kOHBelow": 500000.0,
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 238 列，第 693 頁",
+     "en": "Table 8, entry 238, p. 693"
+    }
+   },
+   "computes": [],
+   "note": "不參與競爭：見 noCompete",
+   "cells": {
+    "radiation": {
+     "grade": "理",
+     "text": {
+      "zh": "是離子，不會被分解",
+      "en": "It is an ion and does not decompose"
+     },
+     "source": ""
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "廠商資料：25 與 37 °C 存放後仍在規格內（摘要沒寫放多久）",
+      "en": "Manufacturer data: still within specification after storage at 25 and 37 °C (the abstract does not say for how long)"
+     },
+     "source": "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    }
+   }
+  },
+  {
+   "id": "amino-acids",
+   "layer": {
+    "zh": "最小成分",
+    "en": "Smallest unit"
+   },
+   "name": {
+    "zh": "胺基酸（51 個、17 種）",
+    "en": "Amino acids (51 residues, 17 kinds)"
+   },
+   "concMolPerL": 0.0005974899567448266,
+   "solute": "insulin",
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": null,
+   "computes": [
+    "radiation"
+   ],
+   "note": "缺：整個胰島素分子跟氫氧自由基的反應速率常數（實測值沒查到），改用各胺基酸加總。濃度是胰島素分子的濃度",
+   "cells": {
+    "radiation": {
+     "grade": "算",
+     "text": {
+      "zh": "自由基最可能打在白胺酸、酪胺酸、苯丙胺酸、雙硫鍵、組胺酸，五種合計 83%",
+      "en": "Radicals are most likely to hit leucine, tyrosine, phenylalanine, disulfide bonds and histidine; the five together account for 83%"
+     },
+     "source": "Huang 等 2015，Biophys J，表 1"
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "中性的藥水裡，主要是 B3 位的天門冬醯胺被水解；酸性裡是 A21 位",
+      "en": "In neutral solution, mainly the asparagine at B3 is hydrolysed; in acidic solution, the one at A21"
+     },
+     "source": "Brange 等 1992，胰島素化學安定性 1（摘要）"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "文",
+     "text": {
+      "zh": "標示寫要避光；哪一種胺基酸吸光沒查",
+      "en": "The label says to protect from light; which amino acid absorbs the light was not looked up"
+     },
+     "source": "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+    }
+   }
+  },
+  {
+   "id": "chains",
+   "layer": {
+    "zh": "一級結構",
+    "en": "Primary structure"
+   },
+   "name": {
+    "zh": "兩條鏈（A 鏈 21＋B 鏈 30）＋3 個雙硫鍵",
+    "en": "Two chains (A chain 21 + B chain 30) + 3 disulfide bonds"
+   },
+   "concMolPerL": 0.0005974899567448266,
+   "solute": "insulin",
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": null,
+   "computes": [
+    "radiation"
+   ],
+   "note": "缺：整個胰島素分子跟氫氧自由基的反應速率常數（實測值沒查到），改用各胺基酸加總。濃度是胰島素分子的濃度",
+   "cells": {
+    "radiation": {
+     "grade": "算",
+     "text": {
+      "zh": "整個分子的反應性＝各胺基酸加總；沒有扣掉被包在裡面的",
+      "en": "Reactivity of the whole molecule = sum over its amino acids; buried residues were not subtracted"
+     },
+     "source": "Huang 等 2015，Biophys J，表 1"
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "水解比接成高分子量產物快約十倍",
+      "en": "Hydrolysis is about ten times faster than formation of high-molecular-weight products"
+     },
+     "source": "Brange 等 1992，胰島素化學安定性 2（摘要）"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    }
+   }
+  },
+  {
+   "id": "fold",
+   "layer": {
+    "zh": "三級結構",
+    "en": "Tertiary structure"
+   },
+   "name": {
+    "zh": "一個胰島素分子怎麼摺",
+    "en": "How one insulin molecule folds"
+   },
+   "concMolPerL": 0.0005974899567448266,
+   "solute": "insulin",
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": null,
+   "computes": [],
+   "note": "缺：整個胰島素分子跟氫氧自由基的反應速率常數（實測值沒查到），改用各胺基酸加總。濃度是胰島素分子的濃度",
+   "cells": {
+    "radiation": {
+     "grade": "理",
+     "text": {
+      "zh": "被包在裡面的胺基酸打不到；要有結構座標才算得出來",
+      "en": "Buried amino acids cannot be hit; structure coordinates are needed to calculate this"
+     },
+     "source": ""
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "B3 附近越鬆，水解越快；結晶比溶在水裡慢很多；含酚的中性藥水水解較少，可能是酚讓這一段摺成螺旋",
+      "en": "The looser the region around B3, the faster the hydrolysis; much slower in crystals than in solution; less hydrolysis in neutral solutions containing phenol, possibly because phenol makes this segment fold into a helix"
+     },
+     "source": "Brange 等 1992，胰島素化學安定性 1（摘要）"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "文",
+     "text": {
+      "zh": "部分鬆開的分子會互相黏成纖維，疏水的界面會促成（地面的資料）；微重力下會不會更嚴重沒查到",
+      "en": "Partly unfolded molecules stick together into fibrils, promoted by hydrophobic interfaces (ground data); whether this is worse in microgravity was not found"
+     },
+     "source": "Brange 等 1997，胰島素纖維化（摘要）"
+    },
+    "light": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    }
+   }
+  },
+  {
+   "id": "hexamer",
+   "layer": {
+    "zh": "四級結構",
+    "en": "Quaternary structure"
+   },
+   "name": {
+    "zh": "六聚體（6 個胰島素＋鋅，約 2.3 個鋅）",
+    "en": "Hexamer (6 insulin molecules + zinc, about 2.3 zinc)"
+   },
+   "concMolPerL": null,
+   "solute": "insulin",
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": null,
+   "computes": [],
+   "note": "缺：整個胰島素分子跟氫氧自由基的反應速率常數（實測值沒查到），改用各胺基酸加總；缺：六聚體的濃度（推估.py 沒有算有多少胰島素結成六聚體）",
+   "cells": {
+    "radiation": {
+     "grade": "理",
+     "text": {
+      "zh": "多一層鄰居擋著；同樣要結構座標",
+      "en": "Neighbouring molecules add another layer of shielding; structure coordinates are needed here too"
+     },
+     "source": ""
+    },
+    "temperature": {
+     "grade": "文",
+     "text": {
+      "zh": "共價二聚體看來是同一個六聚體裡的分子互相接上的",
+      "en": "Covalent dimers appear to form between molecules within the same hexamer"
+     },
+     "source": "Brange 等 1992，胰島素化學安定性 2（摘要）"
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "—",
+     "text": {
+      "zh": "不適用",
+      "en": "Not applicable"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "文",
+     "text": {
+      "zh": "把六聚體穩住是防纖維化最有效的辦法之一（地面的資料）",
+      "en": "Stabilising the hexamer is one of the most effective ways to prevent fibrillation (ground data)"
+     },
+     "source": "Brange 等 1997，胰島素纖維化（摘要）"
+    },
+    "light": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    }
+   }
+  },
+  {
+   "id": "solution",
+   "layer": {
+    "zh": "配方",
+    "en": "Formulation"
+   },
+   "name": {
+    "zh": "整瓶藥水（pH 7.0–7.8）",
+    "en": "The whole solution (pH 7.0–7.8)"
+   },
+   "concMolPerL": null,
+   "solute": null,
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": null,
+   "computes": [
+    "radiation",
+    "temperature",
+    "freezing"
+   ],
+   "note": "整瓶是混合物，沒有單一的濃度與反應速率",
+   "cells": {
+    "radiation": {
+     "grade": "算",
+     "text": {
+      "zh": "火星任務 0.5 戈雷：最多 0.057% 的胰島素被改動",
+      "en": "Mars mission, 0.5 Gy: at most 0.057% of the insulin is altered"
+     },
+     "source": "Chatgilialoglu 等 2021，Int J Mol Sci，第 2 節"
+    },
+    "temperature": {
+     "grade": "算",
+     "text": {
+      "zh": "25 °C 每月約 0.57%、37 °C 每月約 2.87%；5 °C 外推每月約 0.028%",
+      "en": "About 0.57% per month at 25 °C and about 2.87% per month at 37 °C; about 0.028% per month at 5 °C by extrapolation"
+     },
+     "source": "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+    },
+    "freezing": {
+     "grade": "文",
+     "text": {
+      "zh": "標示：結冰過就不能用；壞多少沒查",
+      "en": "Label: do not use if it has been frozen; how much is damaged was not looked up"
+     },
+     "source": "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+    },
+    "vacuum": {
+     "grade": "理",
+     "text": {
+      "zh": "容器完好就不受影響；漏氣時水先跑，藥水變濃",
+      "en": "Not affected while the container is intact; in a leak the water escapes first and the solution becomes more concentrated"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "文",
+     "text": {
+      "zh": "標示：要避光",
+      "en": "Label: protect from light"
+     },
+     "source": "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+    }
+   }
+  },
+  {
+   "id": "container",
+   "layer": {
+    "zh": "容器",
+    "en": "Container"
+   },
+   "name": {
+    "zh": "玻璃瓶或筆芯、橡膠塞、筆身",
+    "en": "Glass vial or cartridge, rubber stopper, pen body"
+   },
+   "concMolPerL": null,
+   "solute": null,
+   "kOH": null,
+   "kOHRef": null,
+   "noCompete": {
+    "reason": {
+     "zh": "容器不是溶在藥水裡的東西，不參與分配。",
+     "en": "The container is not dissolved in the solution, so it takes no share."
+    },
+    "kOHBelow": null,
+    "sources": [],
+    "where": null
+   },
+   "computes": [],
+   "note": "容器不是溶質，沒有濃度",
+   "cells": {
+    "radiation": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "temperature": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "freezing": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "vacuum": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "microgravity": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    },
+    "light": {
+     "grade": "空",
+     "text": {
+      "zh": "沒查到",
+      "en": "Not found"
+     },
+     "source": ""
+    }
+   }
+  }
+ ],
+ "residues": [
+  {
+   "name": {
+    "zh": "白胺酸",
+    "en": "Leucine"
+   },
+   "abbr": {
+    "zh": "Leu",
+    "en": "Leu"
+   },
+   "count": 6,
+   "positions": [
+    "A13",
+    "A16",
+    "B6",
+    "B11",
+    "B15",
+    "B17"
+   ],
+   "relativeReactivity": 9.3,
+   "relativeTotal": 55.800000000000004,
+   "sharePct": 24.57500220206113,
+   "kOH": 1700000000.0,
+   "kOHRef": {
+    "pH": "5.5–6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 849 列，第 732 頁",
+     "en": "Table 8, entry 849, p. 732"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "酪胺酸",
+    "en": "Tyrosine"
+   },
+   "abbr": {
+    "zh": "Tyr",
+    "en": "Tyr"
+   },
+   "count": 4,
+   "positions": [
+    "A14",
+    "A19",
+    "B16",
+    "B26"
+   ],
+   "relativeReactivity": 12.0,
+   "relativeTotal": 48.0,
+   "sharePct": 21.139786840482692,
+   "kOH": 13000000000.0,
+   "kOHRef": {
+    "pH": "7",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 1249 列，第 757 頁",
+     "en": "Table 8, entry 1249, p. 757"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "苯丙胺酸",
+    "en": "Phenylalanine"
+   },
+   "abbr": {
+    "zh": "Phe",
+    "en": "Phe"
+   },
+   "count": 3,
+   "positions": [
+    "B1",
+    "B24",
+    "B25"
+   ],
+   "relativeReactivity": 11.2,
+   "relativeTotal": 33.599999999999994,
+   "sharePct": 14.797850788337882,
+   "kOH": 6900000000.0,
+   "kOHRef": {
+    "pH": "7–8",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 1058 列，第 745 頁",
+     "en": "Table 8, entry 1058, p. 745"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "雙硫鍵",
+    "en": "Disulfide bond"
+   },
+   "abbr": {
+    "zh": "雙硫鍵",
+    "en": "Cys–Cys"
+   },
+   "count": 3,
+   "positions": [
+    "A6–A11",
+    "A7–B7",
+    "A20–B19"
+   ],
+   "relativeReactivity": 10.6,
+   "relativeTotal": 31.799999999999997,
+   "sharePct": 14.00510878181978,
+   "kOH": 2100000000.0,
+   "kOHRef": {
+    "pH": "6.5",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 497 列，第 710 頁",
+     "en": "Table 8, entry 497, p. 710"
+    },
+    "note": {
+     "zh": "用胱胺酸（兩個半胱胺酸接成的分子）的值。",
+     "en": "Value for cystine, the molecule made of two joined cysteines."
+    }
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1",
+    "Xu 與 Chance 2005，Anal Chem（摘要）"
+   ],
+   "note": "估：Phe 與 His 的中間"
+  },
+  {
+   "name": {
+    "zh": "組胺酸",
+    "en": "Histidine"
+   },
+   "abbr": {
+    "zh": "His",
+    "en": "His"
+   },
+   "count": 2,
+   "positions": [
+    "B5",
+    "B10"
+   ],
+   "relativeReactivity": 10.0,
+   "relativeTotal": 20.0,
+   "sharePct": 8.808244516867788,
+   "kOH": 5000000000.0,
+   "kOHRef": {
+    "pH": "6–7",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 774 列，第 728 頁",
+     "en": "Table 8, entry 774, p. 728"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "異白胺酸",
+    "en": "Isoleucine"
+   },
+   "abbr": {
+    "zh": "Ile",
+    "en": "Ile"
+   },
+   "count": 2,
+   "positions": [
+    "A2",
+    "A10"
+   ],
+   "relativeReactivity": 4.4,
+   "relativeTotal": 8.8,
+   "sharePct": 3.8756275874218273,
+   "kOH": 1800000000.0,
+   "kOHRef": {
+    "pH": "6.6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 838 列，第 731 頁",
+     "en": "Table 8, entry 838, p. 731"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "纈胺酸",
+    "en": "Valine"
+   },
+   "abbr": {
+    "zh": "Val",
+    "en": "Val"
+   },
+   "count": 4,
+   "positions": [
+    "A3",
+    "B2",
+    "B12",
+    "B18"
+   ],
+   "relativeReactivity": 1.9,
+   "relativeTotal": 7.6,
+   "sharePct": 3.3471329164097594,
+   "kOH": 850000000.0,
+   "kOHRef": {
+    "pH": "6.9",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 1260 列，第 758 頁",
+     "en": "Table 8, entry 1260, p. 758"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "蘇胺酸",
+    "en": "Threonine"
+   },
+   "abbr": {
+    "zh": "Thr",
+    "en": "Thr"
+   },
+   "count": 3,
+   "positions": [
+    "A8",
+    "B27",
+    "B30"
+   ],
+   "relativeReactivity": 1.6,
+   "relativeTotal": 4.800000000000001,
+   "sharePct": 2.1139786840482695,
+   "kOH": 510000000.0,
+   "kOHRef": {
+    "pH": "6.6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 1198 列，第 754 頁",
+     "en": "Table 8, entry 1198, p. 754"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "絲胺酸",
+    "en": "Serine"
+   },
+   "abbr": {
+    "zh": "Ser",
+    "en": "Ser"
+   },
+   "count": 3,
+   "positions": [
+    "A9",
+    "A12",
+    "B9"
+   ],
+   "relativeReactivity": 1.4,
+   "relativeTotal": 4.199999999999999,
+   "sharePct": 1.8497313485422353,
+   "kOH": 320000000.0,
+   "kOHRef": {
+    "pH": "5.5–6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 1148 列，第 751 頁",
+     "en": "Table 8, entry 1148, p. 751"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "精胺酸",
+    "en": "Arginine"
+   },
+   "abbr": {
+    "zh": "Arg",
+    "en": "Arg"
+   },
+   "count": 1,
+   "positions": [
+    "B22"
+   ],
+   "relativeReactivity": 2.9,
+   "relativeTotal": 2.9,
+   "sharePct": 1.2771954549458293,
+   "kOH": 3500000000.0,
+   "kOHRef": {
+    "pH": "6.5–7.5",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 334 列，第 700 頁",
+     "en": "Table 8, entry 334, p. 700"
+    },
+    "note": {
+     "zh": "Masuda 等 1973 用另一種方法量到 5.7×10⁸，差六倍。",
+     "en": "Masuda et al. 1973 measured 5.7×10⁸ with another method, six times lower."
+    }
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "麩胺酸",
+    "en": "Glutamic acid"
+   },
+   "abbr": {
+    "zh": "Glu",
+    "en": "Glu"
+   },
+   "count": 4,
+   "positions": [
+    "A4",
+    "A17",
+    "B13",
+    "B21"
+   ],
+   "relativeReactivity": 0.69,
+   "relativeTotal": 2.76,
+   "sharePct": 1.2155377433277548,
+   "kOH": 230000000.0,
+   "kOHRef": {
+    "pH": "6.5",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 697 列，第 723 頁",
+     "en": "Table 8, entry 697, p. 723"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "離胺酸",
+    "en": "Lysine"
+   },
+   "abbr": {
+    "zh": "Lys",
+    "en": "Lys"
+   },
+   "count": 1,
+   "positions": [
+    "B29"
+   ],
+   "relativeReactivity": 2.2,
+   "relativeTotal": 2.2,
+   "sharePct": 0.9689068968554568,
+   "kOH": 350000000.0,
+   "kOHRef": {
+    "pH": "6.6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 853 列，第 732 頁",
+     "en": "Table 8, entry 853, p. 732"
+    },
+    "note": {
+     "zh": "掃描檔這一列的 pH 模糊；它引用的 Masuda 等 1973 表 1 寫 6.6。",
+     "en": "The pH in this row is blurred in the scan; the paper it cites, Masuda et al. 1973, Table 1, gives 6.6."
+    }
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "麩醯胺酸",
+    "en": "Glutamine"
+   },
+   "abbr": {
+    "zh": "Gln",
+    "en": "Gln"
+   },
+   "count": 3,
+   "positions": [
+    "A5",
+    "A15",
+    "B4"
+   ],
+   "relativeReactivity": 0.66,
+   "relativeTotal": 1.98,
+   "sharePct": 0.872016207169911,
+   "kOH": 540000000.0,
+   "kOHRef": {
+    "pH": "6.0",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 699 列，第 723 頁",
+     "en": "Table 8, entry 699, p. 723"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "天門冬醯胺",
+    "en": "Asparagine"
+   },
+   "abbr": {
+    "zh": "Asn",
+    "en": "Asn"
+   },
+   "count": 3,
+   "positions": [
+    "A18",
+    "A21",
+    "B3"
+   ],
+   "relativeReactivity": 0.44,
+   "relativeTotal": 1.32,
+   "sharePct": 0.581344138113274,
+   "kOH": 49000000.0,
+   "kOHRef": {
+    "pH": "6.6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 338 列，第 700 頁",
+     "en": "Table 8, entry 338, p. 700"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "脯胺酸",
+    "en": "Proline"
+   },
+   "abbr": {
+    "zh": "Pro",
+    "en": "Pro"
+   },
+   "count": 1,
+   "positions": [
+    "B28"
+   ],
+   "relativeReactivity": 1.0,
+   "relativeTotal": 1.0,
+   "sharePct": 0.4404122258433894,
+   "kOH": 310000000.0,
+   "kOHRef": {
+    "pH": "6.9",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 1082 列，第 746 頁",
+     "en": "Table 8, entry 1082, p. 746"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "甘胺酸",
+    "en": "Glycine"
+   },
+   "abbr": {
+    "zh": "Gly",
+    "en": "Gly"
+   },
+   "count": 4,
+   "positions": [
+    "A1",
+    "B8",
+    "B20",
+    "B23"
+   ],
+   "relativeReactivity": 0.04,
+   "relativeTotal": 0.16,
+   "sharePct": 0.0704659561349423,
+   "kOH": 17000000.0,
+   "kOHRef": {
+    "pH": "5.8–6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 710 列，第 724 頁",
+     "en": "Table 8, entry 710, p. 724"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  },
+  {
+   "name": {
+    "zh": "丙胺酸",
+    "en": "Alanine"
+   },
+   "abbr": {
+    "zh": "Ala",
+    "en": "Ala"
+   },
+   "count": 1,
+   "positions": [
+    "B14"
+   ],
+   "relativeReactivity": 0.14,
+   "relativeTotal": 0.14,
+   "sharePct": 0.061657711618074526,
+   "kOH": 77000000.0,
+   "kOHRef": {
+    "pH": "5.5–6",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "表 8 第 294 列，第 697 頁",
+     "en": "Table 8, entry 294, p. 697"
+    },
+    "note": null
+   },
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1"
+   ],
+   "note": ""
+  }
+ ],
+ "model": {
+  "kRefPerMonth": {
+   "value": 0.005754128753011604,
+   "unit": "1/月",
+   "sources": [
+    "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+   ],
+   "note": "25 °C 的流失速度。一級反應、通過原點的最小平方法：-ln(剩下的比例) = k × 月。"
+  },
+  "refTempC": {
+   "value": 25,
+   "unit": "°C",
+   "sources": [
+    "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+   ],
+   "note": ""
+  },
+  "activationEnergy": {
+   "value": 103865.01479553041,
+   "unit": "J/mol",
+   "sources": [
+    "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+   ],
+   "note": "由 25 °C 與 37 °C 兩個速度算出來"
+  },
+  "gasConstant": {
+   "value": 8.314,
+   "unit": "J/(mol·K)",
+   "sources": [],
+   "note": "推估.py 沒有寫出處"
+  },
+  "daysPerMonth": {
+   "value": 30.4375,
+   "unit": "天",
+   "sources": [],
+   "note": "推估.py 沒有寫出處"
+  },
+  "yieldAll": {
+   "value": 6.800000000000001e-07,
+   "unit": "mol/J",
+   "sources": [
+    "Chatgilialoglu 等 2021，Int J Mol Sci，第 2 節"
+   ],
+   "note": "三種自由基＋過氧化氫合計"
+  },
+  "proteinMolPerL": {
+   "value": 0.0005974899567448266,
+   "unit": "mol/L",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）",
+    "胰島素回顧（2025）：1 單位＝0.0347 毫克",
+    "UniProt P01308（人類胰島素）"
+   ],
+   "note": "胰島素；由每毫升單位數、每單位毫克數與分子量算出來"
+  },
+  "limit": {
+   "value": 90.0,
+   "unit": "%",
+   "sources": [
+    "Kaufmann 等 2021，PLoS One",
+    "Terryn 等 2007，Int J Pharm（摘要）"
+   ],
+   "note": "藥典可接受範圍 100% ± 10%（Kaufmann 2021；Terryn 2007 也寫 ≥90%）"
+  },
+  "minTempC": {
+   "value": 0.0,
+   "unit": "°C",
+   "sources": [],
+   "note": "0 °C 以下結冰，算法不適用"
+  },
+  "maxDataTempC": {
+   "value": 37,
+   "unit": "°C",
+   "sources": [
+    "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+   ],
+   "note": "廠商數據最高的溫度，再高是外推"
+  },
+  "protein": "insulin",
+  "proteinKOH": {
+   "measured": null,
+   "measuredRef": null,
+   "measuredNote": {
+    "zh": "整個胰島素分子的實測值沒查到。Elliot 等 1980 的摘要只寫反應很快、主要打在酪胺酸，摘要裡沒有這個數值，全文沒讀到。",
+    "en": "No measured value for the whole insulin molecule was found. The abstract of Elliot et al. 1980 says only that the reaction is fast and mainly at tyrosine; it gives no value, and the full text could not be read."
+   },
+   "residueSumRef": {
+    "pH": "5.5–8",
+    "sources": [
+     "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8"
+    ],
+    "where": {
+     "zh": "各胺基酸各自的列與頁碼記在資料檔（data/insulin.json）",
+     "en": "The entry and page for each amino acid are recorded in the data file (data/insulin.json)"
+    },
+    "note": {
+     "zh": "各胺基酸「個數 × 游離胺基酸的速率」加總。這是高估：摺起來的蛋白質裡，很多胺基酸碰不到。",
+     "en": "Sum over amino acids of count × rate for the free amino acid. This is an overestimate: in the folded protein many amino acids cannot be reached."
+    }
+   }
+  },
+  "explain": {
+   "heat": {
+    "zh": "流失照一級反應算，速度跟溫度的關係照阿瑞尼士公式，從 25 °C 與 37 °C 兩個溫度往下外推到 5 °C。",
+    "en": "Loss is treated as a first-order reaction; its rate follows the Arrhenius equation, extrapolated from two temperatures, 25 °C and 37 °C, down to 5 °C."
+   },
+   "radiation": {
+    "zh": "自由基全部算在胰島素頭上，沒有扣掉被間甲酚和甘油搶走的，所以是上限。",
+    "en": "All radicals are counted against the insulin, without subtracting those taken by m-cresol and glycerol, so this is an upper bound."
+   }
+  },
+  "heatData": {
+   "value": [
+    {
+     "tempC": 25,
+     "points": [
+      {
+       "months": 3,
+       "lossPctLow": 1.8,
+       "lossPctHigh": 1.8
+      },
+      {
+       "months": 6,
+       "lossPctLow": 3.2,
+       "lossPctHigh": 3.5
+      }
+     ]
+    },
+    {
+     "tempC": 37,
+     "points": [
+      {
+       "months": 1,
+       "lossPctLow": 2.2,
+       "lossPctHigh": 2.8
+      },
+      {
+       "months": 2,
+       "lossPctLow": 5.7,
+       "lossPctHigh": 5.7
+      },
+      {
+       "months": 3,
+       "lossPctLow": 8.3,
+       "lossPctHigh": 8.6
+      }
+     ]
+    }
+   ],
+   "unit": "月、%",
+   "sources": [
+    "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+   ],
+   "note": "Novo Nordisk 給 Cochrane 的短效人類胰島素資料（月、流失 % 的下限、上限）"
+  },
+  "k37PerMonth": {
+   "value": 0.02911075323459744,
+   "unit": "1/月",
+   "sources": [
+    "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）"
+   ],
+   "note": "37 °C 的流失速度"
+  },
+  "yields": {
+   "value": {
+    "hydratedElectron": 0.27,
+    "hydroxylRadical": 0.28,
+    "hydrogenAtom": 0.06,
+    "hydrogenPeroxide": 0.07
+   },
+   "unit": "µmol/J",
+   "sources": [
+    "Chatgilialoglu 等 2021，Int J Mol Sci，第 2 節"
+   ],
+   "note": "水被輻射打出來的東西，每焦耳幾微莫耳（γ 射線、中性的水）"
+  },
+  "yieldRadicals": {
+   "value": 6.100000000000001e-07,
+   "unit": "mol/J",
+   "sources": [
+    "Chatgilialoglu 等 2021，Int J Mol Sci，第 2 節"
+   ],
+   "note": "三種自由基合計，不含過氧化氫"
+  },
+  "unitsPerMl": {
+   "value": 100.0,
+   "unit": "單位/mL",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": ""
+  },
+  "mgPerUnit": {
+   "value": 0.0347,
+   "unit": "mg/單位",
+   "sources": [
+    "胰島素回顧（2025）：1 單位＝0.0347 毫克"
+   ],
+   "note": ""
+  },
+  "proteinMolarMass": {
+   "value": 5807.629,
+   "unit": "g/mol",
+   "sources": [
+    "UniProt P01308（人類胰島素）"
+   ],
+   "note": "由胺基酸加出來；標示寫 5808"
+  },
+  "labelMolarMass": {
+   "value": 5808.0,
+   "unit": "g/mol",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": ""
+  },
+  "glycerolMgPerMl": {
+   "value": 16.0,
+   "unit": "mg/mL",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": ""
+  },
+  "cresolMgPerMl": {
+   "value": 2.5,
+   "unit": "mg/mL",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": ""
+  },
+  "zincMgPerMl": {
+   "value": 0.015,
+   "unit": "mg/mL",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": "每 100 單位約 0.015 毫克"
+  },
+  "phRange": {
+   "value": "7.0–7.8",
+   "unit": "pH",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": ""
+  },
+  "atomicMass": {
+   "value": {
+    "C": 12.011,
+    "H": 1.008,
+    "N": 14.007,
+    "O": 15.999,
+    "S": 32.06,
+    "Zn": 65.38
+   },
+   "unit": "g/mol",
+   "sources": [],
+   "note": "標準原子量"
+  },
+  "zincPerHexamer": {
+   "value": 2.3039178185081584,
+   "unit": "個",
+   "sources": [
+    "Humulin R 美國標示（DailyMed，2026-09-07 版）"
+   ],
+   "note": ""
+  },
+  "relativeReactivityTotal": {
+   "value": 227.06,
+   "unit": "相對值，脯胺酸＝1",
+   "sources": [
+    "Huang 等 2015，Biophys J，表 1",
+    "Xu 與 Chance 2005，Anal Chem（摘要）"
+   ],
+   "note": "個數×相對反應性的加總；沒有扣掉被包在裡面的"
+  },
+  "issDoseMilligrayPerDay": {
+   "value": 0.287,
+   "unit": "mGy/天",
+   "sources": [
+    "NASA OSDR 環境資料，11 趟任務艙內每日劑量（本資料夾上一層 research/09 第六節）"
+   ],
+   "note": "11 趟任務的中位數（範圍 0.204–0.362）"
+  },
+  "issDoseRangeMilligrayPerDay": {
+   "value": [
+    0.204,
+    0.362
+   ],
+   "unit": "mGy/天",
+   "sources": [
+    "NASA OSDR 環境資料，11 趟任務艙內每日劑量（本資料夾上一層 research/09 第六節）"
+   ],
+   "note": ""
+  },
+  "marsDoseGy": {
+   "value": 0.5,
+   "unit": "Gy",
+   "sources": [
+    "Blue 等 2019，npj Microgravity"
+   ],
+   "note": "Blue 2019：整趟火星任務累積約 0.5 戈雷"
+  },
+  "sterilizeKGy": {
+   "value": [
+    25,
+    50
+   ],
+   "unit": "kGy",
+   "sources": [
+    "Blue 等 2019，npj Microgravity"
+   ],
+   "note": "Blue 2019：地面滅菌用的劑量"
+  },
+  "irradiationCheckKGy": {
+   "value": 10,
+   "unit": "kGy",
+   "sources": [
+    "Terryn 等 2007，Int J Pharm（摘要）"
+   ],
+   "note": "Terryn 2007：沒加保護劑的水溶液照 10 千戈雷，胰島素幾乎全壞"
+  },
+  "bondKJPerMol": {
+   "value": 350.0,
+   "unit": "kJ/mol",
+   "sources": [],
+   "note": "打斷一個共價鍵的能量取每莫耳 350 千焦（一般共價鍵 300–400 的中間，教科書數量級，沒有另外找出處）。"
+  },
+  "vapourPressureMmHg25C": {
+   "value": {
+    "water": 23.75,
+    "m-cresol": 0.11,
+    "glycerol": 0.000168
+   },
+   "unit": "mmHg",
+   "sources": [
+    "PubChem：間甲酚、甘油、水"
+   ],
+   "note": "25 °C"
+  },
+  "assumptions": [
+   "拿 Humulin R 的配方代表筆裡的藥水。美國標示上它是小瓶裝，不是筆芯。",
+   "流失速度用的是 Novo Nordisk 的短效人類胰島素，配方用的是 Lilly 的 Humulin R。兩家配方是否相同沒查。",
+   "一個自由基或一個過氧化氫最多改動一個胰島素分子，沒有連鎖反應。",
+   "自由基全部算在胰島素頭上，沒有扣掉被間甲酚和甘油搶走的，所以是上限。",
+   "產率用的是 γ 射線的數字。太空裡有重離子，產率不一樣（教科書的說法是自由基少一些、過氧化氫多一些，這次沒有找出處），這裡沒有修正。",
+   "藥水的密度當成每公升 1 公斤。",
+   "流失照一級反應算，速度跟溫度的關係照阿瑞尼士公式，從 25 °C 與 37 °C 兩個溫度往下外推到 5 °C。",
+   "只算含量。雜質、高分子量產物、無菌、外觀都沒算，所以不能當保存期限。",
+   "打斷一個共價鍵的能量取每莫耳 350 千焦（一般共價鍵 300–400 的中間，教科書數量級，沒有另外找出處）。"
+  ]
+ },
+ "scenarios": [
+  {
+   "mission": {
+    "zh": "太空站 18 天",
+    "en": "Space station, 18 days"
+   },
+   "storage": {
+    "zh": "放冰箱 5 °C",
+    "en": "Refrigerated, 5 °C"
+   },
+   "days": 18,
+   "doseGy": 0.005166,
+   "tempC": 5,
+   "heatLossPct": 0.016724342624108157,
+   "radLossPct": 0.0005879395896691642,
+   "remainingPct": 99.98268771778623,
+   "belowLimit": false
+  },
+  {
+   "mission": {
+    "zh": "太空站 18 天",
+    "en": "Space station, 18 days"
+   },
+   "storage": {
+    "zh": "放室溫 25 °C",
+    "en": "Room temperature, 25 °C"
+   },
+   "days": 18,
+   "doseGy": 0.005166,
+   "tempC": 25,
+   "heatLossPct": 0.3397069181730439,
+   "radLossPct": 0.0005879395896691642,
+   "remainingPct": 99.65970514223729,
+   "belowLimit": false
+  },
+  {
+   "mission": {
+    "zh": "太空站 180 天",
+    "en": "Space station, 180 days"
+   },
+   "storage": {
+    "zh": "放冰箱 5 °C",
+    "en": "Refrigerated, 5 °C"
+   },
+   "days": 180,
+   "doseGy": 0.05166,
+   "tempC": 5,
+   "heatLossPct": 0.16711761572266726,
+   "radLossPct": 0.005879395896691642,
+   "remainingPct": 99.82700298838063,
+   "belowLimit": false
+  },
+  {
+   "mission": {
+    "zh": "太空站 180 天",
+    "en": "Space station, 180 days"
+   },
+   "storage": {
+    "zh": "放室溫 25 °C",
+    "en": "Room temperature, 25 °C"
+   },
+   "days": 180,
+   "doseGy": 0.05166,
+   "tempC": 25,
+   "heatLossPct": 3.3456064702039545,
+   "radLossPct": 0.005879395896691642,
+   "remainingPct": 96.64851413389934,
+   "belowLimit": false
+  },
+  {
+   "mission": {
+    "zh": "火星任務 3 年",
+    "en": "Mars mission, 3 years"
+   },
+   "storage": {
+    "zh": "放冰箱 5 °C",
+    "en": "Refrigerated, 5 °C"
+   },
+   "days": 1095,
+   "doseGy": 0.5,
+   "tempC": 5,
+   "heatLossPct": 1.0123237530810791,
+   "radLossPct": 0.056904722190201734,
+   "remainingPct": 98.93077152472873,
+   "belowLimit": false
+  },
+  {
+   "mission": {
+    "zh": "火星任務 3 年",
+    "en": "Mars mission, 3 years"
+   },
+   "storage": {
+    "zh": "放室溫 25 °C",
+    "en": "Room temperature, 25 °C"
+   },
+   "days": 1095,
+   "doseGy": 0.5,
+   "tempC": 25,
+   "heatLossPct": 18.698591884868343,
+   "radLossPct": 0.056904722190201734,
+   "remainingPct": 81.24450339294147,
+   "belowLimit": true
+  }
+ ],
+ "sources": [
+  {
+   "text": "Humulin R 美國標示（DailyMed，2026-09-07 版）",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f"
+  },
+  {
+   "text": "胰島素回顧（2025）：1 單位＝0.0347 毫克",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12308096/"
+  },
+  {
+   "text": "UniProt P01308（人類胰島素）",
+   "url": "https://www.uniprot.org/uniprotkb/P01308"
+  },
+  {
+   "text": "Huang 等 2015，Biophys J，表 1",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4286602/"
+  },
+  {
+   "text": "Xu 與 Chance 2005，Anal Chem（摘要）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/16013872/"
+  },
+  {
+   "text": "Chatgilialoglu 等 2021，Int J Mol Sci，第 2 節",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8657892/"
+  },
+  {
+   "text": "Richter 等 2023，Cochrane 回顧（摘要裡的廠商資料）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37930742/"
+  },
+  {
+   "text": "Kaufmann 等 2021，PLoS One",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7857579/"
+  },
+  {
+   "text": "Terryn 等 2007，Int J Pharm（摘要）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/17537599/"
+  },
+  {
+   "text": "Blue 等 2019，npj Microgravity",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6554299/"
+  },
+  {
+   "text": "Brange 等 1992，胰島素化學安定性 1（摘要）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/1409351/"
+  },
+  {
+   "text": "Brange 等 1992，胰島素化學安定性 2（摘要）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/1409352/"
+  },
+  {
+   "text": "Brange 等 1997，胰島素纖維化（摘要）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/9145374/"
+  },
+  {
+   "text": "PubChem：間甲酚、甘油、水",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/compound/342"
+  },
+  {
+   "text": "NASA OSDR 環境資料，11 趟任務艙內每日劑量（本資料夾上一層 research/09 第六節）",
+   "url": null
+  },
+  {
+   "text": "Buxton 等 1988，J Phys Chem Ref Data 17:513，表 8",
+   "url": "https://srd.nist.gov/JPCRD/jpcrd343.pdf"
+  },
+  {
+   "text": "Sharma、Choure、Rao 1998，APAC98 會議論文 6D055，表 1",
+   "url": "https://epaper.kek.jp/a98/APAC98/6D055.PDF"
+  }
+ ],
+ "reference": {
+  "kAt": [
+   {
+    "tempC": 5,
+    "perMonth": 0.00028282763931392703
+   },
+   {
+    "tempC": 25,
+    "perMonth": 0.005754128753011604
+   },
+   {
+    "tempC": 30,
+    "perMonth": 0.01148464887944893
+   },
+   {
+    "tempC": 37,
+    "perMonth": 0.02911075323459744
+   },
+   {
+    "tempC": 40,
+    "perMonth": 0.04281939832601248
+   }
+  ],
+  "heatLossPct": [
+   {
+    "tempC": 5,
+    "months": 1,
+    "pct": 0.028278764734745998
+   },
+   {
+    "tempC": 5,
+    "months": 36,
+    "pct": 1.0130136016208713
+   },
+   {
+    "tempC": 25,
+    "months": 6,
+    "pct": 3.393559245792921
+   },
+   {
+    "tempC": 30,
+    "months": 3,
+    "pct": 3.386716767330189
+   },
+   {
+    "tempC": 37,
+    "months": 3,
+    "pct": 8.362742863374306
+   },
+   {
+    "tempC": 40,
+    "months": 24,
+    "pct": 64.21586545071742
+   }
+  ],
+  "radLossPct": [
+   {
+    "gy": 0.005,
+    "pct": 0.0005690472219020173
+   },
+   {
+    "gy": 0.5,
+    "pct": 0.056904722190201734
+   },
+   {
+    "gy": 10,
+    "pct": 1.1380944438040346
+   },
+   {
+    "gy": 87,
+    "pct": 9.9014216610951
+   }
+  ],
+  "monthsToLimit": [
+   {
+    "tempC": 5,
+    "gy": 0.0,
+    "months": 372.52552796256396
+   },
+   {
+    "tempC": 25,
+    "gy": 0.0,
+    "months": 18.31042025305439
+   },
+   {
+    "tempC": 25,
+    "gy": 0.5,
+    "months": 18.200573060420037
+   },
+   {
+    "tempC": 30,
+    "gy": 20.0,
+    "months": 6.999260823721912
+   },
+   {
+    "tempC": 37,
+    "gy": 87.0,
+    "months": 0.03387990633907846
+   },
+   {
+    "tempC": 25,
+    "gy": 100.0,
+    "months": 0.0
+   }
+  ],
+  "designMoves": [
+   {
+    "name": "起點",
+    "months": 35.97535934291581,
+    "gy": 0.5,
+    "tempC": 25,
+    "remainingPct": 81.24450339294147
+   },
+   {
+    "name": "降溫到 5 °C",
+    "months": 35.97535934291581,
+    "gy": 0.5,
+    "tempC": 5,
+    "remainingPct": 98.93077152472873
+   },
+   {
+    "name": "擋掉 99% 的輻射",
+    "months": 35.97535934291581,
+    "gy": 0.005,
+    "tempC": 25,
+    "remainingPct": 81.30083906790976
+   },
+   {
+    "name": "18 個月內用完",
+    "months": 18.0,
+    "gy": 0.25017123287671234,
+    "tempC": 25,
+    "remainingPct": 90.13242963849811
+   }
+  ],
+  "gyWall": 87.86617010953331
+ }
+}

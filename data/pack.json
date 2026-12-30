@@ -1,0 +1,1220 @@
+{
+ "schema": "pack/1",
+ "generatedBy": "本檔是手寫的研究結果，不是程式產出物；改數字要連 sources 一起改。",
+ "fetchedAt": "2026-12-30",
+ "what": {
+  "zh": "容器本身擋掉多少：氧氣與水蒸氣透過率、290–450 奈米的透光、面密度與由它推的輻射衰減、真空下的失重。七種藥用容器，每一個數字都對應 sources 裡的一條；查不到的留 null，不用 0 代替，也不拿別的材料頂替。",
+  "en": "How much the container itself keeps out: oxygen and water vapour transmission, light over 290-450 nm, areal density and the radiation attenuation derived from it, and mass loss in vacuum. Seven pharmaceutical containers, every number tied to an entry in sources; what could not be found is left null rather than set to 0 or filled in from another material."
+ },
+ "premiseCorrections": [
+  {
+   "zh": "交辦說 Du 等 2011 的結論是「包裝才是主因」。回原文核對：不是。地面對照組用一模一樣的包裝，所以包裝解釋不了飛行與地面的差別；作者的原話是輻射與分裝容器「appear to influence」安定性，並把差別歸給「溫度與濕度以外的環境因素」，還自稱初步研究。本檔照原文寫。",
+   "en": "The brief states that Du et al. 2011 concluded packaging was the main cause. Checked against the paper: it does not. The ground controls used identical packaging, so packaging cannot explain the flight-versus-ground difference; the authors write that radiation and the dispensers 'appear to influence' stability, attribute the difference to environmental factors other than temperature and humidity, and call the study preliminary. This file follows the paper."
+  },
+  {
+   "zh": "交辦說 ICH Q1B 把遮光定義在 290–450 奈米。查過 Q1B 全文：沒有這個範圍，它只寫光源（近紫外燈 320–400 奈米、能量峰值 350–370、劑量計讀 400，以及 320 以下要濾掉）。290–450 奈米是 USP <660> 與歐洲藥典 3.2.1 對有色玻璃容器的規定。本檔照 USP <660>。",
+   "en": "The brief states that ICH Q1B defines light protection over 290-450 nm. The full Q1B text was searched: that range is not in it. Q1B specifies only the light sources (a near-UV lamp at 320-400 nm, peak emission 350-370 nm, the actinometer read at 400 nm, and filtering below 320 nm). The 290-450 nm range is set by USP <660> and Ph. Eur. 3.2.1 for coloured glass containers. This file follows USP <660>."
+  }
+ ],
+ "sources": [
+  {
+   "id": "du2011",
+   "kind": "literature",
+   "citation": "Du B, Daniels VR, Vaksman Z, Boyd JL, Crady C, Putcha L. Evaluation of physical and chemical changes in pharmaceuticals flown on space missions. AAPS J. 2011;13(2):299-308.",
+   "doi": "10.1208/s12248-011-9270-0",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3085701/",
+   "fetchedAt": "2026-12-30",
+   "quote": "Cumulative low-dose radiation and dispensers used for solid dosages in space appear to influence stability",
+   "quoteLocation": "Conclusion",
+   "note": {
+    "zh": "在太空站放了最久 880 天（約 29 個月）的真實藥品研究。24 種固體劑型裡有 22 種被改裝進聚丙烯飛行藥瓶。**原文沒有說包裝是主因**：地面對照組用的是一模一樣的包裝，所以包裝本身解釋不了飛行與地面的差別；作者把差別歸給「溫度與濕度以外的環境因素」，並說輻射與分裝容器「看起來會影響」安定性，用詞是 appear to influence，而且自稱是初步研究。",
+    "en": "A study of real medicines stowed on the ISS for up to 880 days (about 29 months). 22 of 24 solid dosage forms were repackaged into polypropylene flight bottles. **The paper does not say packaging was the main cause**: the ground controls used identical packaging, so packaging alone cannot explain the flight-versus-ground difference; the authors attribute it to environmental factors other than temperature and humidity and say radiation and the dispensers 'appear to influence' stability. They call the study preliminary."
+   }
+  },
+  {
+   "id": "narici2017",
+   "kind": "literature",
+   "citation": "Narici L, Casolino M, Di Fino L, Larosa M, Picozza P, Rizzo A, Zaconte V. Performances of Kevlar and Polyethylene as radiation shielding on-board the International Space Station in high latitude radiation environment. Sci Rep. 2017;7:1644.",
+   "doi": "10.1038/s41598-017-01707-2",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5432003/",
+   "fetchedAt": "2026-12-30",
+   "quote": "a dose rate reduction of 32 ± 2% and a dose equivalent rate reduction of 55 ± 4% (for a shield of 10 g/cm2)",
+   "quoteLocation": "Abstract",
+   "note": {
+    "zh": "太空站 Columbus 艙內用 ALTEA 偵測器實際量到的遮蔽效果，高緯度段的資料。擋 10 g/cm² 只擋掉三成吸收劑量——這是本模組輻射衰減的唯一校正點。注意量的是聚乙烯與克維拉（含氫量高），每公克的遮蔽效果比玻璃、鋁好，所以拿它推玻璃會高估玻璃的本事。原文另外說最厚那一塊有一到兩成的離子從側面進出，效果被低估。",
+    "en": "Shielding measured in situ with the ALTEA detector in the ISS Columbus module, high-latitude data. 10 g/cm² removes only about a third of the absorbed dose; this is the single calibration point for this module's radiation attenuation. Note the measured materials were polyethylene and Kevlar, which are hydrogen-rich and shield better per gram than glass or aluminium, so applying it to glass overstates what glass can do. The paper also notes 10-20% of ions entered or left the thickest tile from the sides, which understates its effect."
+   }
+  },
+  {
+   "id": "liveo",
+   "kind": "datasheet",
+   "citation": "Liveo Research. Pharmaceutical Packaging Innovations — Product Overview. Barrier chart.",
+   "url": "https://www.cphi-online.com/brochure/liveo-research-pharma-packaging-product-range/260924-ppi-product-overview.pdf",
+   "fetchedAt": "2026-12-30",
+   "quote": "Conditions: ASTM F-1249 | 38° C/90 % r.h. ... Conditions: ASTM D-3985 | 23° C/50 % r.h. Base film 250 µm (PP base film 300 µm)",
+   "quoteLocation": "BARRIER CHART",
+   "note": {
+    "zh": "薄膜廠商的阻隔表，依 ISO 15378 生產、符合 Ph. Eur. 與 USP。本模組的聚丙烯、PVC／PVDC、鋁箔三項透過率都出自這一張表。",
+    "en": "A film maker's barrier chart; the films are produced to ISO 15378 and stated to comply with Ph. Eur. and USP. The polypropylene, PVC/PVDC and aluminium transmission rates in this module all come from this chart."
+   }
+  },
+  {
+   "id": "solvay",
+   "kind": "datasheet",
+   "citation": "Solvay Specialty Polymers. Diofan® PVDC for Thermoformed and Blister Packaging, EN 2.5.",
+   "url": "https://www.solvay.com/sites/g/files/srpend221/files/2018-10/Diofan-PVDC-Thermoformed-and-Blister-Packaging_EN-2.5_0.pdf",
+   "fetchedAt": "2026-12-30",
+   "quote": "Oxygen permeation (OTr) cm³/(m²·d·bar) at 23°C, 50 % r. h. ... Water vapor transmission (WVTr) g/(m²·d) at 38°C, 90 % r. h.",
+   "quoteLocation": "阻隔圖表",
+   "note": {
+    "zh": "另一家廠商的同類數字，拿來跟 Liveo 對帳：250 µm 單層聚丙烯約 315 與 1.1；PVC／PVDC 60 g/m² 是 0.55 與 0.5。兩家在同一個量級，而且氧氣那一欄明寫是「每 bar」，本模組換算氧氣分壓就是照這一點。",
+    "en": "A second maker's figures for the same structures, used here as a cross-check against Liveo: 250 µm mono PP about 315 and 1.1; PVC/PVDC at 60 g/m² 0.55 and 0.5. The two agree to within the same order, and this sheet states the oxygen column explicitly as 'per bar', which is what lets this module scale by oxygen partial pressure."
+   }
+  },
+  {
+   "id": "usp660",
+   "kind": "standard",
+   "citation": "USP General Chapter <660> Containers—Glass, Spectral Transmission for Colored Glass Containers (USP 38–NF 33 S2).",
+   "url": "https://www.drugfuture.com/Pharmacopoeia/usp38/data/v38332/usp38nf33s2_c660.html",
+   "fetchedAt": "2026-12-30",
+   "quote": "Maximum Percentage of Spectral Transmission at Any Wavelength between 290 nm and 450 nm",
+   "quoteLocation": "Table 7",
+   "note": {
+    "zh": "290–450 奈米這個範圍出自這裡，不是 ICH Q1B。表 7 是注射劑用有色玻璃的限值，照標稱容量分級：火焰封口的瓶子 1 毫升以下 50%、1–2 毫升 45%、2–5 毫升 40%、5–10 毫升 35%、10–20 毫升 30%、20 毫升以上 25%；有蓋子的依序是 25%、20%、15%、13%、12%、10%。非注射劑一律不得超過 10%。原文另外寫明：透明瓶子要靠不透光的外盒才算遮光。這些是**限值**，不是量到的穿透率。",
+    "en": "The 290-450 nm range comes from here, not from ICH Q1B. Table 7 gives limits for coloured glass for parenteral products by nominal volume: flame-sealed containers 50% at NMT 1 mL, 45% at 1-2, 40% at 2-5, 35% at 5-10, 30% at 10-20 and 25% above 20 mL; containers with closures 25%, 20%, 15%, 13%, 12% and 10%. For non-parenteral products the limit is 10% at any wavelength. The chapter also states that a clear container is light-resistant only inside an opaque enclosure. These are limits, not measured transmissions."
+   }
+  },
+  {
+   "id": "ichq1b",
+   "kind": "standard",
+   "citation": "ICH Q1B. Photostability Testing of New Active Substances and Medicinal Products (CPMP/ICH/279/95).",
+   "url": "https://www.ema.europa.eu/en/documents/scientific-guideline/ich-q-1-b-photostability-testing-new-active-substances-and-medicinal-products-step-5_en.pdf",
+   "fetchedAt": "2026-12-30",
+   "quote": "A near UV fluorescent lamp having a spectral distribution from 320 nm to 400 nm with a maximum energy emission between 350 nm and 370 nm",
+   "quoteLocation": "光源那一節（選項二）",
+   "note": {
+    "zh": "**ICH Q1B 沒有把遮光定義在 290–450 奈米**。全文查過，只出現 320–400（近紫外燈）、350–370（能量峰值）與 400（醌寧光化學劑量計讀吸光度）三處波長，另有「光源在 320 奈米以下有明顯輻射時要加濾片」。遮光包裝的 290–450 奈米是 USP <660> 與歐洲藥典 3.2.1 的規定。Q1B 管的是照光測試要怎麼照，不是容器要擋到多少。",
+    "en": "**ICH Q1B does not define light protection over 290-450 nm.** The full text was searched: the only wavelengths in it are 320-400 nm (the near-UV lamp), 350-370 nm (its peak emission) and 400 nm (where the quinine actinometer is read), plus a note to filter radiation below 320 nm. The 290-450 nm range for light-resistant packaging is set by USP <660> and Ph. Eur. 3.2.1. Q1B governs how a photostability test is lit, not how much a container must block."
+   }
+  },
+  {
+   "id": "schottVial",
+   "kind": "datasheet",
+   "citation": "SCHOTT. Pharmaceutical vials — dimensions, brimful capacity and mass according to ISO 8362-1.",
+   "url": "https://media.schott.com/api/public/content/0815cb6af9774080a9ff85e150f8a724",
+   "fetchedAt": "2026-12-30",
+   "quote": "2R | 4 | ... | 16 ±0.15 | ... | 35 | 22 | ... | 1 ±0.04 | ... | 4.4",
+   "quoteLocation": "ISO 8362-1 尺寸表（2R 那一列）",
+   "note": {
+    "zh": "2R 管瓶：外徑 d1 = 16 毫米（公差 ±0.15）、總高 h1 = 35 毫米、管壁 s1 = 1 毫米（公差 ±0.04）、滿口容量 4 毫升、重量約 4.4 公克。本專案 src/params.js 的 vialR、vialH、vialWall 也是引這一份。",
+    "en": "The 2R tubing vial: outer diameter d1 = 16 mm (tolerance ±0.15), overall height h1 = 35 mm, wall s1 = 1 mm (tolerance ±0.04), brimful capacity 4 mL, mass about 4.4 g. This project's src/params.js cites the same sheet for vialR, vialH and vialWall."
+   }
+  },
+  {
+   "id": "schottFiolaxClear",
+   "kind": "datasheet",
+   "citation": "SCHOTT. FIOLAX® clear — technical data sheet, 01/2025.",
+   "url": "https://media.schott.com/api/public/content/3f86fbf7361c44d09f4157dafe12ec54",
+   "fetchedAt": "2026-12-30",
+   "quote": "Density at 25 °C: 2.34 g/cm³",
+   "quoteLocation": "物理性質",
+   "note": {
+    "zh": "第一型硼矽玻璃管材的密度 2.34 g/cm³（25 °C）。同系列的琥珀色是 2.42 g/cm³。注意本專案 src/thermal.js 用的是 2230 kg/m³（硼矽 3.3 的值），跟管瓶實際用的 FIOLAX 差約 5%；這裡照管瓶的材料寫。",
+    "en": "Density of the Type I borosilicate tubing, 2.34 g/cm³ at 25 °C; the amber grade of the same family is 2.42 g/cm³. Note this project's src/thermal.js uses 2230 kg/m³, the value for borosilicate 3.3, about 5% below the FIOLAX actually used for vials; this file follows the vial material."
+   }
+  },
+  {
+   "id": "acgAlumpack",
+   "kind": "datasheet",
+   "citation": "ACG. Alumpack — cold form aluminium blister laminate, product specification.",
+   "url": "https://www.acg-world.com/sites/default/files/2023-08/Alumpack.pdf",
+   "fetchedAt": "2026-12-30",
+   "quote": "25 oPA / 45 Al / 60 PVC",
+   "quoteLocation": "結構表第一列",
+   "note": {
+    "zh": "冷成型鋁箔的標準結構：25 微米延伸尼龍／45 微米鋁／60 微米 PVC。同一張表還有 50 與 60 微米鋁、100 微米 PVC 的版本。鋁那一層就是阻隔層，也是不透光的那一層。",
+    "en": "The standard cold-form aluminium structure: 25 µm oriented polyamide / 45 µm aluminium / 60 µm PVC. The same sheet also lists 50 and 60 µm aluminium and a 100 µm PVC version. The aluminium layer is both the barrier and the opaque layer."
+   }
+  },
+  {
+   "id": "alduchov1996",
+   "kind": "literature",
+   "citation": "Alduchov OA, Eskridge RE. Improved Magnus form approximation of saturation vapor pressure. J Appl Meteorol. 1996;35(4):601-609.",
+   "doi": "10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2",
+   "url": "https://doi.org/10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2",
+   "fetchedAt": "2026-12-30",
+   "quote": "es(T) = 6.1094 exp[17.625 T / (T + 243.04)]",
+   "quoteLocation": "改良後的 Magnus 式",
+   "note": {
+    "zh": "水的飽和蒸氣壓公式，T 用攝氏、結果是百帕。拿來把廠商在 38 °C／90% 相對濕度量的水蒸氣透過率換算到實際溫濕度的推動力。",
+    "en": "Saturation vapour pressure of water, with T in °C and the result in hPa. Used to rescale a maker's water vapour transmission rate, measured at 38 °C and 90% relative humidity, to the driving force at the actual temperature and humidity."
+   }
+  },
+  {
+   "id": "astmE595",
+   "kind": "standard",
+   "citation": "ASTM E595 — Total Mass Loss (TML) and Collected Volatile Condensable Materials (CVCM) from Outgassing in a Vacuum Environment; as described in the NASA Goddard outgassing database user guide and NASA RP-1124.",
+   "url": "https://etd.gsfc.nasa.gov/capabilities/outgassing-database/user-guide/",
+   "fetchedAt": "2026-12-30",
+   "quote": "Samples are heated to 398 K (125° C) for 24 hours in vacuum",
+   "quoteLocation": "試驗方法",
+   "note": {
+    "zh": "真空失重的標準試法：125 °C 真空放 24 小時，量總失重百分比（TML）與凝結揮發物（CVCM），篩選門檻是 TML ≤ 1.0%、CVCM ≤ 0.10%。這是 125 °C 的篩選值，不是常溫儲存會掉多少，兩者不能混為一談。**本檔沒有任何容器填得出這個數字**：NASA 與歐洲太空總署的資料庫都是按商品牌號與批號列的，查不到對得上藥用包裝等級的那一筆。",
+    "en": "The standard vacuum mass-loss test: 24 hours at 125 °C in vacuum, reporting total mass loss (TML) and collected volatile condensable materials (CVCM), with screening thresholds of TML <= 1.0% and CVCM <= 0.10%. These are screening figures at 125 °C, not what a container loses in storage at ambient temperature; the two must not be conflated. **No container in this file carries a value for it**: the NASA and ESA databases are indexed by brand and lot, and no entry matching a pharmaceutical packaging grade could be found."
+   }
+  },
+  {
+   "id": "astmD4635",
+   "kind": "standard",
+   "citation": "ASTM D4635 — Standard Specification for Polyethylene Films Made from Low-Density Polyethylene for General Use and Packaging Applications.",
+   "url": "https://shop.standards.ie/en-ie/standards/astm-d-4635-2016-149241_saig_astm_astm_345893",
+   "fetchedAt": "2026-12-30",
+   "quote": "unpigmented, unsupported, low-density polyethylene and linear low-density polyethylene films",
+   "quoteLocation": "Scope",
+   "note": {
+    "zh": "低密度聚乙烯薄膜的規格，密度範圍 0.910–0.925 g/cm³。它只訂規格、不給透過率，所以聚乙烯安瓿那一欄還是空的。",
+    "en": "The specification for low-density polyethylene film, covering densities of 0.910-0.925 g/cm³. It specifies the material but gives no transmission rates, which is why the polyethylene ampoule rows are still empty."
+   }
+  }
+ ],
+ "method": {
+  "radiation": {
+   "formula": "attenuation = 1 - exp(-x / lambda)",
+   "lambdaGPerCm2": {
+    "value": 25.9294,
+    "unit": "g/cm²",
+    "grade": "理",
+    "basis": "derived",
+    "sourceIds": [
+     "narici2017"
+    ],
+    "note": {
+     "zh": "從實測的「10 g/cm² 擋掉 32% 吸收劑量」反推：lambda = 10 ÷ ln(1 ÷ (1 − 0.32)) = 25.93 g/cm²。只有一個校正點，所以指數衰減是硬套的形狀，不是量出來的曲線。",
+     "en": "Back-calculated from the measured 32% reduction in absorbed dose behind 10 g/cm²: lambda = 10 / ln(1 / (1 - 0.32)) = 25.93 g/cm². There is only one calibration point, so the exponential shape is imposed, not a measured curve."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": [
+     "Narici 2017 量到的 10 g/cm² → 32% 吸收劑量衰減"
+    ],
+    "referenceThicknessUm": null
+   },
+   "spectrum": {
+    "zh": "太空站軌道（高度約 420 公里、傾角 51.6°）艙內的混合輻射場：高能銀河宇宙射線與重離子，加上通過南大西洋異常區時的捕獲質子，而且已經先被太空站本身的結構擋過一輪。校正點量的是 Columbus 艙內高緯度段。",
+    "en": "The mixed radiation field inside the ISS (about 420 km altitude, 51.6° inclination): high-energy galactic cosmic rays and heavy ions plus trapped protons during South Atlantic Anomaly passes, already behind the station's own structure. The calibration point was measured in the Columbus module on high-latitude passes."
+   },
+   "caveats": [
+    {
+     "zh": "校正用的遮蔽材是聚乙烯與克維拉，含氫量高，每公克擋得比玻璃和鋁好。拿同一個 lambda 去算玻璃，算出來的衰減是高估。",
+     "en": "The calibration shield was polyethylene and Kevlar, which are hydrogen-rich and stop more per gram than glass or aluminium. Using the same lambda for glass overstates the attenuation."
+    },
+    {
+     "zh": "面密度不到約 1 g/cm² 時，高能粒子打在容器上產生的二次粒子可以抵銷甚至反轉這點衰減。本模組算得出來的所有容器都在這個範圍裡，所以算出來的百分之零點幾應該直接讀成「等於沒有」。",
+     "en": "Below about 1 g/cm² of areal density, secondaries produced by high-energy particles hitting the container can offset or even reverse the small reduction. Every container this module can compute falls in that range, so the fraction of a percent it returns should be read as 'no effect at all'."
+    },
+    {
+     "zh": "算的是吸收劑量，不是等效劑量。同一份資料的等效劑量衰減是 55 ± 4%，比吸收劑量多，因為重離子被打散成比較輕的粒子。容器壁薄到這個程度，兩種都還是等於沒有。",
+     "en": "This is absorbed dose, not dose equivalent. The same measurement gives a 55 +/- 4% reduction in dose equivalent, more than for absorbed dose because heavy ions are broken up into lighter ones. At these wall thicknesses both come to nothing."
+    }
+   ]
+  },
+  "water": {
+   "formula": "loss_g = WVTR x (dp_actual / dp_test) x area_m2 x days ; dp = es(T) x (RH_in - RH_out) / 100",
+   "testCondition": {
+    "value": 90.0,
+    "unit": "%",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo"
+    ],
+    "note": {
+     "zh": "廠商的水蒸氣透過率量在 38 °C、相對濕度 90% 對乾燥側（ASTM F-1249），推動力就是 38 °C 的飽和蒸氣壓乘 0.90。",
+     "en": "The maker's water vapour transmission rate is measured at 38 °C with 90% relative humidity against a dry side (ASTM F-1249), so the driving force is the saturation vapour pressure at 38 °C times 0.90."
+    },
+    "conditions": {
+     "zh": "38 °C／相對濕度 90%，ASTM F-1249",
+     "en": "38 °C / 90% r.h., ASTM F-1249"
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "testTempC": {
+    "value": 38.0,
+    "unit": "°C",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo"
+    ],
+    "note": {
+     "zh": "同上，試驗溫度。",
+     "en": "As above, the test temperature."
+    },
+    "conditions": {
+     "zh": "ASTM F-1249",
+     "en": "ASTM F-1249"
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "caveats": [
+    {
+     "zh": "只校正推動力（蒸氣壓差），沒有校正透過係數本身對溫度的依賴。透過係數隨溫度下降會變小，所以實際溫度低於 38 °C 時，算出來的流失量偏高——當成上限看。",
+     "en": "Only the driving force (the vapour pressure difference) is rescaled; the temperature dependence of the permeability coefficient itself is not. That coefficient falls as temperature falls, so below 38 °C the computed loss is too high and should be read as an upper bound."
+    },
+    {
+     "zh": "把容器當成一片均勻的膜：沒有算封口、蓋子、膠塞這些真正會漏的地方，也沒有算容器成形時被拉薄的部位。",
+     "en": "The container is treated as one uniform film: the seal, cap or stopper, which are where a container really leaks, are not included, and neither is the thinning that forming causes."
+    },
+    {
+     "zh": "藥水那一側當成相對濕度 100%。溶質多到會壓低水活度時（高濃度糖或鹽），這個假設會高估推動力。",
+     "en": "The solution side is taken as 100% relative humidity. Where the solutes are concentrated enough to lower the water activity, as in a strong sugar or salt solution, this overstates the driving force."
+    }
+   ]
+  },
+  "oxygen": {
+   "formula": "ingress_cm3 = OTR x pO2_bar x area_m2 x days ; mol = ingress_cm3 / Vm ; Vm = R x 273.15 / 101325",
+   "caveats": [
+    {
+     "zh": "廠商的氧氣透過率是 ASTM D-3985，23 °C、相對濕度 50%，試驗氣體是一個大氣壓的純氧，所以每天每平方公尺的數字對應的是 1 bar 氧分壓差。換到實際環境就乘上實際的氧分壓（bar）。",
+     "en": "The maker's oxygen transmission rate follows ASTM D-3985 at 23 °C and 50% relative humidity with pure oxygen at one atmosphere as the test gas, so the figure per square metre per day corresponds to a 1 bar oxygen partial pressure difference. It is scaled to the real environment by multiplying by the actual oxygen partial pressure in bar."
+    },
+    {
+     "zh": "標準狀況的莫耳體積用 R × 273.15 ÷ 101325 算，R 從傳進來的 product.model.gasConstant 取，不另外寫一份常數。",
+     "en": "The molar volume at standard conditions is computed as R x 273.15 / 101325, with R taken from the product.model.gasConstant that is passed in rather than duplicated here."
+    },
+    {
+     "zh": "只給進去多少莫耳氧氣，不換算成有效成分掉幾個百分比：那要知道這個分子跟氧氣的反應計量與速率，本模組沒有這些數字。",
+     "en": "Only the moles of oxygen that get in are reported, not a percentage of active ingredient lost: that would need the stoichiometry and rate of this molecule's reaction with oxygen, which this module does not have."
+    },
+    {
+     "zh": "容器裡原本頂空就有的氧氣不算在內，這裡只算從外面透進來的。",
+     "en": "Oxygen already in the container's headspace is not counted; only what permeates in from outside."
+    }
+   ]
+  },
+  "thickness": {
+   "formula": "rate_at_wall = rate_at_reference x (reference_um / wall_um)",
+   "caveats": [
+    {
+     "zh": "均勻薄膜的透過量跟厚度成反比（Fick 定律的穩態解）。廠商的數字量在 250 或 300 微米的薄膜上，瓶子的壁通常厚得多；呼叫端有給壁厚才換算，換算過的等級一律降成「理」。沒給就照原厚度的數字算，而且在 why 裡說明這是薄膜的值、不是瓶壁的值。",
+     "en": "Permeation through a uniform film is inversely proportional to its thickness (the steady-state solution of Fick's law). The maker's figures are measured on 250 or 300 µm film, while a bottle wall is usually much thicker; the rate is rescaled only when the caller supplies a wall thickness, and a rescaled value is always downgraded to 'derived'. Without one the film figure is used as it stands, and the explanation says so."
+    }
+   ]
+  }
+ },
+ "containers": [
+  {
+   "id": "glass-type1-vial",
+   "name": {
+    "zh": "第一型硼矽玻璃管瓶（ISO 8362-1 的 2R）",
+    "en": "Type I borosilicate tubing vial (2R, ISO 8362-1)"
+   },
+   "material": {
+    "zh": "硼矽玻璃（SCHOTT FIOLAX clear）",
+    "en": "Borosilicate glass (SCHOTT FIOLAX clear)"
+   },
+   "family": "glass",
+   "clear": true,
+   "otr": {
+    "value": null,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手的數字。玻璃本身對氣體與水蒸氣是絕對阻隔，會漏的是膠塞與封口，不是玻璃壁；要給整瓶的透過率就得量封蓋系統，而不是材料。查到的都是「玻璃不透氣」這種定性說法（產業文章與專利背景），沒有一筆能對到可引用的每瓶每天數值。",
+     "en": "No primary number was found. Glass itself is an absolute barrier to gases and water vapour; what leaks is the stopper and the seal, not the glass wall, so a whole-container rate would have to be measured on the closure system rather than on the material. What was found is only the qualitative statement that glass is impermeable, in trade articles and patent background, with no citable per-container per-day figure."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "wvtr": {
+    "value": null,
+    "unit": "g/(m²·d)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手的數字。玻璃本身對氣體與水蒸氣是絕對阻隔，會漏的是膠塞與封口，不是玻璃壁；要給整瓶的透過率就得量封蓋系統，而不是材料。查到的都是「玻璃不透氣」這種定性說法（產業文章與專利背景），沒有一筆能對到可引用的每瓶每天數值。",
+     "en": "No primary number was found. Glass itself is an absolute barrier to gases and water vapour; what leaks is the stopper and the seal, not the glass wall, so a whole-container rate would have to be measured on the closure system rather than on the material. What was found is only the qualitative statement that glass is impermeable, in trade articles and patent background, with no citable per-container per-day figure."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightTransmissionPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。這是透明玻璃，USP <660> 只給有色玻璃的限值，而且明寫透明瓶子要靠不透光外盒才算遮光；1 毫米透明硼矽玻璃在 290–450 奈米實際透多少，沒有查到可引用的量測。",
+     "en": "Not found. This is clear glass. USP <660> sets limits only for coloured glass and states that a clear container is light-resistant only inside an opaque enclosure; no citable measurement of what 1 mm of clear borosilicate actually transmits over 290-450 nm was found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": 20.0,
+    "unit": "%",
+    "grade": "文",
+    "basis": "limit",
+    "sourceIds": [
+     "usp660"
+    ],
+    "note": {
+     "zh": "USP <660> 表 7：標稱容量 1 到 2 毫升、有蓋子的注射劑有色玻璃瓶，290–450 奈米任一波長不得超過 20%。2R 標稱 2 毫升落在這一級。這是**琥珀色瓶子要達到的上限**，不是這個透明瓶子的穿透率。",
+     "en": "USP <660> Table 7: a coloured glass container with a closure holding a nominal 1 to 2 mL for parenteral use must not exceed 20% at any wavelength from 290 to 450 nm. The 2R vial's nominal 2 mL falls in that band. This is the ceiling an amber vial must meet, not the transmission of this clear vial."
+    },
+    "conditions": {
+     "zh": "290–450 奈米，每 20 奈米或連續掃描，對空氣",
+     "en": "290-450 nm, continuously or at 20 nm intervals, against air"
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": 0.234,
+    "unit": "g/cm²",
+    "grade": "理",
+    "basis": "derived",
+    "sourceIds": [
+     "schottVial",
+     "schottFiolaxClear"
+    ],
+    "note": {
+     "zh": "管壁 1.0 毫米 × 密度 2.34 g/cm³ = 0.234 g/cm²。拿廠商自己給的重量對帳：4.4 公克 ÷ 外表面積 21.6 平方公分 = 0.204 g/cm²，兩個差 15% 以內——差額是瓶頸與瓶肩比瓶身薄、而且算外表面積時把瓶子當成直圓柱。兩條路都指到 0.2 上下。",
+     "en": "Wall 1.0 mm x density 2.34 g/cm³ = 0.234 g/cm². Cross-checked against the maker's own mass: 4.4 g over an outer surface of 21.6 cm² gives 0.204 g/cm², within 15% of it; the gap is the neck and shoulder being thinner than the body, plus treating the vial as a plain cylinder when computing the area. Both routes land around 0.2."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": [
+     "管壁 1.0 毫米（schottVial）",
+     "密度 2.34 g/cm³ 於 25 °C（schottFiolaxClear）"
+    ],
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到，而且照材料看也不該有：玻璃是無機物、不揮發，ASTM E595 那套 125 °C 真空失重是給高分子與膠材篩選用的，資料庫裡沒有玻璃這一類。留 null，不填 0——沒有人量過就是沒有人量過。",
+     "en": "Not found, and on the material it should not exist: glass is inorganic and non-volatile, and the ASTM E595 screening at 125 °C in vacuum is meant for polymers and elastomers, with no glass category in the databases. Left null rather than set to 0, because nobody having measured it is not the same as zero."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": {
+    "outerDiameterMm": {
+     "value": 16.0,
+     "unit": "mm",
+     "grade": "文",
+     "basis": "measured",
+     "sourceIds": [
+      "schottVial"
+     ],
+     "note": {
+      "zh": "ISO 8362-1 尺寸表 2R 那一列的 d1，公差 ±0.15。",
+      "en": "d1 in the 2R row of the ISO 8362-1 dimension table, tolerance ±0.15."
+     },
+     "conditions": null,
+     "zeroReason": null,
+     "derivedFrom": null,
+     "referenceThicknessUm": null
+    },
+    "heightMm": {
+     "value": 35.0,
+     "unit": "mm",
+     "grade": "文",
+     "basis": "measured",
+     "sourceIds": [
+      "schottVial"
+     ],
+     "note": {
+      "zh": "同一列的 h1 總高。",
+      "en": "h1, the overall height, in the same row."
+     },
+     "conditions": null,
+     "zeroReason": null,
+     "derivedFrom": null,
+     "referenceThicknessUm": null
+    },
+    "wallThicknessUm": {
+     "value": 1000.0,
+     "unit": "µm",
+     "grade": "文",
+     "basis": "measured",
+     "sourceIds": [
+      "schottVial"
+     ],
+     "note": {
+      "zh": "同一列的 s1 管壁，1 毫米、公差 ±0.04。",
+      "en": "s1, the wall, 1 mm with a tolerance of ±0.04, in the same row."
+     },
+     "conditions": null,
+     "zeroReason": null,
+     "derivedFrom": null,
+     "referenceThicknessUm": null
+    },
+    "massG": {
+     "value": 4.4,
+     "unit": "g",
+     "grade": "文",
+     "basis": "measured",
+     "sourceIds": [
+      "schottVial"
+     ],
+     "note": {
+      "zh": "同一列的空瓶重量。",
+      "en": "The empty vial's mass in the same row."
+     },
+     "conditions": null,
+     "zeroReason": null,
+     "derivedFrom": null,
+     "referenceThicknessUm": null
+    },
+    "surfaceAreaCm2": {
+     "value": 21.614,
+     "unit": "cm²",
+     "grade": "理",
+     "basis": "derived",
+     "sourceIds": [
+      "schottVial"
+     ],
+     "note": {
+      "zh": "把瓶子當成直圓柱算外表面積：π × 1.6 × 3.5 + 2 × π × 0.8² = 21.6 平方公分。瓶頸比瓶身細，所以這是略為高估；透過量跟面積成正比，高估面積等於高估流失。",
+      "en": "The outer surface taken as a plain cylinder: pi x 1.6 x 3.5 + 2 x pi x 0.8^2 = 21.6 cm². The neck is narrower than the body, so this is a slight overestimate; permeation scales with area, so overstating the area overstates the loss."
+     },
+     "conditions": null,
+     "zeroReason": null,
+     "derivedFrom": [
+      "外徑 16 毫米（schottVial）",
+      "總高 35 毫米（schottVial）"
+     ],
+     "referenceThicknessUm": null
+    },
+    "fillMl": {
+     "value": 2.0,
+     "unit": "mL",
+     "grade": "理",
+     "basis": "derived",
+     "sourceIds": [
+      "schottVial"
+     ],
+     "note": {
+      "zh": "「2R」這個規格代號就是標稱 2 毫升；同一張表給的滿口容量是 4 毫升，裝一半是注射劑小瓶的慣例。本專案 src/params.js 的 vialFill 也是 2 毫升。",
+      "en": "The size designation '2R' means a nominal 2 mL; the same table gives a brimful capacity of 4 mL, and filling to half is the convention for injection vials. This project's src/params.js also uses 2 mL for vialFill."
+     },
+     "conditions": null,
+     "zeroReason": null,
+     "derivedFrom": [
+      "規格代號 2R 與滿口容量 4 毫升（schottVial）"
+     ],
+     "referenceThicknessUm": null
+    }
+   }
+  },
+  {
+   "id": "glass-type3-vial",
+   "name": {
+    "zh": "第三型鈉鈣玻璃瓶（模製）",
+    "en": "Type III soda-lime-silica glass vial (moulded)"
+   },
+   "material": {
+    "zh": "鈉鈣矽玻璃",
+    "en": "Soda-lime-silica glass"
+   },
+   "family": "glass",
+   "clear": true,
+   "otr": {
+    "value": null,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手的數字。玻璃本身對氣體與水蒸氣是絕對阻隔，會漏的是膠塞與封口，不是玻璃壁；要給整瓶的透過率就得量封蓋系統，而不是材料。查到的都是「玻璃不透氣」這種定性說法（產業文章與專利背景），沒有一筆能對到可引用的每瓶每天數值。",
+     "en": "No primary number was found. Glass itself is an absolute barrier to gases and water vapour; what leaks is the stopper and the seal, not the glass wall, so a whole-container rate would have to be measured on the closure system rather than on the material. What was found is only the qualitative statement that glass is impermeable, in trade articles and patent background, with no citable per-container per-day figure."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "wvtr": {
+    "value": null,
+    "unit": "g/(m²·d)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手的數字。玻璃本身對氣體與水蒸氣是絕對阻隔，會漏的是膠塞與封口，不是玻璃壁；要給整瓶的透過率就得量封蓋系統，而不是材料。查到的都是「玻璃不透氣」這種定性說法（產業文章與專利背景），沒有一筆能對到可引用的每瓶每天數值。",
+     "en": "No primary number was found. Glass itself is an absolute barrier to gases and water vapour; what leaks is the stopper and the seal, not the glass wall, so a whole-container rate would have to be measured on the closure system rather than on the material. What was found is only the qualitative statement that glass is impermeable, in trade articles and patent background, with no citable per-container per-day figure."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightTransmissionPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到，理由同第一型：透明玻璃沒有可引用的 290–450 奈米實測。",
+     "en": "Not found, for the same reason as Type I: there is no citable 290-450 nm measurement for clear glass."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": 10.0,
+    "unit": "%",
+    "grade": "文",
+    "basis": "limit",
+    "sourceIds": [
+     "usp660"
+    ],
+    "note": {
+     "zh": "USP <660>：非注射劑用的有色玻璃瓶，不分玻璃種類與容量，290–450 奈米任一波長不得超過 10%。模製鈉鈣瓶多半裝口服製劑，所以用這一條。一樣是**限值**不是穿透率。",
+     "en": "USP <660>: for non-parenteral products a coloured glass container must not exceed 10% at any wavelength from 290 to 450 nm, whatever the glass type or capacity. Moulded soda-lime vials mostly hold oral products, so this is the applicable line. Again a limit, not a transmission."
+    },
+    "conditions": {
+     "zh": "290–450 奈米，非注射劑",
+     "en": "290-450 nm, non-parenteral"
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": null,
+    "unit": "g/cm²",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。模製瓶的壁厚要看 ISO 8362-4 的尺寸表，沒有取得；鈉鈣玻璃的密度也沒有找到可引用的一手出處。兩個輸入缺一個就算不出來，不拿常見值頂替。",
+     "en": "Not found. The wall thickness of a moulded vial comes from the ISO 8362-4 dimension table, which was not obtained, and no citable primary source for the density of soda-lime glass was found either. With either input missing it cannot be computed, and a commonly quoted value is not substituted."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到，理由同第一型玻璃。",
+     "en": "Not found, for the same reason as Type I glass."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": null
+  },
+  {
+   "id": "pp-bottle",
+   "name": {
+    "zh": "聚丙烯瓶",
+    "en": "Polypropylene bottle"
+   },
+   "material": {
+    "zh": "聚丙烯",
+    "en": "Polypropylene"
+   },
+   "family": "plastic",
+   "clear": true,
+   "otr": {
+    "value": 310.0,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo",
+     "solvay"
+    ],
+    "note": {
+     "zh": "Liveo 的 BlisBa MP 聚丙烯薄膜，基材 300 微米。另一家 Solvay 量 250 微米單層聚丙烯是約 315，換算成同厚度兩家吻合。這是本模組裡最不耐氧的一個——比 PVC／PVDC 高四百多倍。",
+     "en": "Liveo's BlisBa MP polypropylene film on a 300 µm base. Solvay measures about 315 for 250 µm mono PP, and the two agree once scaled to the same thickness. This is the least oxygen-tight container in the module, more than four hundred times leakier than PVC/PVDC."
+    },
+    "conditions": {
+     "zh": "ASTM D-3985，23 °C／相對濕度 50%",
+     "en": "ASTM D-3985, 23 °C / 50% r.h."
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": 300.0
+   },
+   "wvtr": {
+    "value": 0.9,
+    "unit": "g/(m²·d)",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo",
+     "solvay"
+    ],
+    "note": {
+     "zh": "同一張表的 BlisBa MP，基材 300 微米。Solvay 量 250 微米單層聚丙烯是 1.1，比較薄所以比較高，方向一致。",
+     "en": "BlisBa MP from the same chart, on a 300 µm base. Solvay measures 1.1 for 250 µm mono PP, higher because it is thinner, which is consistent."
+    },
+    "conditions": {
+     "zh": "ASTM F-1249，38 °C／相對濕度 90%",
+     "en": "ASTM F-1249, 38 °C / 90% r.h."
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": 300.0
+   },
+   "lightTransmissionPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。聚丙烯瓶有透明、半透明、加遮光劑等好幾種，沒有查到對得上藥用瓶的 290–450 奈米實測。",
+     "en": "Not found. Polypropylene bottles come clear, translucent and pigmented, and no 290-450 nm measurement matching a pharmaceutical bottle was found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。塑膠容器的分光穿透率訂在 USP <671>，那一章的限值表沒有取得（現行版要訂閱）。不拿玻璃的 USP <660> 限值套到塑膠上。",
+     "en": "Not found. Spectral transmission for plastic containers is set in USP <671>, whose limits table was not obtained (the current text is behind a subscription). The USP <660> limits for glass are not carried over to plastic."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": null,
+    "unit": "g/cm²",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。藥用聚丙烯瓶的壁厚沒有查到可引用的規格，聚丙烯的密度也沒有找到一手出處（ISO 1183 只訂量法、不給值）。薄膜的 300 微米不能當瓶壁用。",
+     "en": "Not found. No citable specification for the wall thickness of a pharmaceutical polypropylene bottle was found, and no primary source for the density of polypropylene either (ISO 1183 gives the method, not a value). The film's 300 µm cannot stand in for a bottle wall."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。ASTM E595 的資料庫按商品牌號列，沒有查到對得上藥用聚丙烯的那一筆。",
+     "en": "Not found. The ASTM E595 databases are indexed by brand, and no entry matching a pharmaceutical polypropylene grade was found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": null
+  },
+  {
+   "id": "pe-ampoule",
+   "name": {
+    "zh": "聚乙烯安瓿（吹灌封）",
+    "en": "Polyethylene ampoule (blow-fill-seal)"
+   },
+   "material": {
+    "zh": "低密度聚乙烯",
+    "en": "Low-density polyethylene"
+   },
+   "family": "plastic",
+   "clear": true,
+   "otr": {
+    "value": null,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手數字。樹脂廠的聚乙烯透氣性技術報告連不上（404）；ASTM D4635 只訂密度 0.910–0.925 g/cm³ 這類規格，不給透過率；阻隔表上的聚乙烯都是當中間層，沒有單獨的數字。",
+     "en": "No primary number found. The resin maker's technical report on polyethylene permeability was unreachable (404); ASTM D4635 specifies properties such as a density of 0.910-0.925 g/cm³ but no transmission rates; and polyethylene appears in the barrier charts only as an interlayer, with no figure of its own."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "wvtr": {
+    "value": null,
+    "unit": "g/(m²·d)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手數字，理由同上。吹灌封容器會失水是公認的問題（所以常再套鋁箔外袋），但查到的都是定性說法，沒有可引用的每平方公尺每天數值。",
+     "en": "No primary number found, for the same reason. Water loss from blow-fill-seal containers is a recognised problem, which is why they are often oversealed in a foil pouch, but what was found is qualitative, with no citable rate per square metre per day."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightTransmissionPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到 290–450 奈米的實測。",
+     "en": "No 290-450 nm measurement found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到，理由同聚丙烯瓶：USP <671> 的限值表沒有取得。",
+     "en": "Not found, as for the polypropylene bottle: the USP <671> limits table was not obtained."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": null,
+    "unit": "g/cm²",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。安瓿壁厚沒有可引用的規格（吹灌封本來就不好控制厚度，查到的來源是這樣寫的）；密度有 ASTM D4635 的 0.910–0.925 g/cm³ 範圍，但缺厚度一樣算不出來。",
+     "en": "Not found. There is no citable specification for the ampoule wall thickness, and the source found says blow-fill-seal gives limited control over it; the density range of 0.910-0.925 g/cm³ is available from ASTM D4635, but without a thickness it still cannot be computed."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。",
+     "en": "Not found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": null
+  },
+  {
+   "id": "pvc-pvdc-blister",
+   "name": {
+    "zh": "PVC／PVDC 泡殼",
+    "en": "PVC/PVDC blister"
+   },
+   "material": {
+    "zh": "聚氯乙烯基材 250 微米，塗 60 g/m² 聚偏二氯乙烯",
+    "en": "250 µm PVC base coated with 60 g/m² PVDC"
+   },
+   "family": "blister",
+   "clear": true,
+   "otr": {
+    "value": 0.7,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo",
+     "solvay"
+    ],
+    "note": {
+     "zh": "Liveo 的 BlisBa 60（PVC 250 微米＋PVDC 60 g/m²）。Solvay 同一種結構量 0.55，同一個量級。沒有塗 PVDC 的純 PVC 是 16.0，差二十幾倍——阻隔靠的是那層塗佈，不是 PVC。",
+     "en": "Liveo's BlisBa 60 (250 µm PVC with 60 g/m² PVDC). Solvay measures 0.55 for the same structure, the same order. Uncoated PVC is 16.0, more than twenty times leakier: the barrier is the coating, not the PVC."
+    },
+    "conditions": {
+     "zh": "ASTM D-3985，23 °C／相對濕度 50%",
+     "en": "ASTM D-3985, 23 °C / 50% r.h."
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": 250.0
+   },
+   "wvtr": {
+    "value": 0.45,
+    "unit": "g/(m²·d)",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo",
+     "solvay"
+    ],
+    "note": {
+     "zh": "同一張表的 BlisBa 60。Solvay 量 0.5。沒有塗 PVDC 的純 PVC 是 3.30。塗厚一點更好：120 g/m² 是 0.25（Liveo）與 0.22（Solvay）。",
+     "en": "BlisBa 60 from the same chart; Solvay measures 0.5. Uncoated PVC is 3.30. A heavier coating does better: at 120 g/m² it is 0.25 (Liveo) and 0.22 (Solvay)."
+    },
+    "conditions": {
+     "zh": "ASTM F-1249，38 °C／相對濕度 90%",
+     "en": "ASTM F-1249, 38 °C / 90% r.h."
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": 250.0
+   },
+   "lightTransmissionPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。透明泡殼沒有查到 290–450 奈米的實測；加遮光劑的版本也沒有。",
+     "en": "Not found. No 290-450 nm measurement was found for clear blister film, nor for the pigmented versions."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到，USP <671> 的限值表沒有取得。",
+     "en": "Not found; the USP <671> limits table was not obtained."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": null,
+    "unit": "g/cm²",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。基材厚度 250 微米是廠商寫的，但聚氯乙烯的密度沒有找到一手出處，而且泡殼成形時被拉薄多少也沒有數字。缺一個輸入就不算。",
+     "en": "Not found. The 250 µm base thickness is the maker's, but no primary source for the density of PVC was found, and there is no figure for how much the film thins when the cavities are formed. With an input missing it is not computed."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。",
+     "en": "Not found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": null
+  },
+  {
+   "id": "alu-foil-pouch",
+   "name": {
+    "zh": "鋁箔袋／冷成型鋁箔泡殼",
+    "en": "Aluminium foil pouch / cold-form foil blister"
+   },
+   "material": {
+    "zh": "25 微米延伸尼龍／45 微米鋁／60 微米 PVC 疊層",
+    "en": "25 µm oriented polyamide / 45 µm aluminium / 60 µm PVC laminate"
+   },
+   "family": "foil",
+   "clear": false,
+   "otr": {
+    "value": 0.0,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo"
+    ],
+    "note": {
+     "zh": "Liveo 的 AluBa 冷成型鋁箔，表上印的就是 0。",
+     "en": "Liveo's AluBa cold-form aluminium; the chart prints 0."
+    },
+    "conditions": {
+     "zh": "ASTM D-3985，23 °C／相對濕度 50%",
+     "en": "ASTM D-3985, 23 °C / 50% r.h."
+    },
+    "zeroReason": {
+     "zh": "廠商表上印的是 0，意思是低於 ASTM D-3985 的偵測下限，不是證明它剛好等於零。鋁箔薄到一定程度會有針孔，45 微米這個等級通常算連續無孔，但那是「量不到」不是「沒有」。",
+     "en": "The maker's chart prints 0, meaning below the detection limit of ASTM D-3985, not a proof that it is exactly zero. Aluminium foil develops pinholes below a certain gauge; 45 µm is generally taken as continuous and pinhole-free, but this remains 'too small to measure' rather than 'none'."
+    },
+    "derivedFrom": null,
+    "referenceThicknessUm": 250.0
+   },
+   "wvtr": {
+    "value": 0.0,
+    "unit": "g/(m²·d)",
+    "grade": "文",
+    "basis": "measured",
+    "sourceIds": [
+     "liveo"
+    ],
+    "note": {
+     "zh": "同一張表的 AluBa，印的也是 0。對照同表最差的純 PVC 是 3.30，Aclar 最好的等級是 0.06。",
+     "en": "AluBa in the same chart, also printed as 0. For comparison the worst entry in the chart, uncoated PVC, is 3.30, and the best Aclar grade is 0.06."
+    },
+    "conditions": {
+     "zh": "ASTM F-1249，38 °C／相對濕度 90%",
+     "en": "ASTM F-1249, 38 °C / 90% r.h."
+    },
+    "zeroReason": {
+     "zh": "同上：印 0 等於低於 ASTM F-1249 的偵測下限。",
+     "en": "As above: a printed 0 means below the detection limit of ASTM F-1249."
+    },
+    "derivedFrom": null,
+    "referenceThicknessUm": 250.0
+   },
+   "lightTransmissionPct": {
+    "value": 0.0,
+    "unit": "%",
+    "grade": "理",
+    "basis": "derived",
+    "sourceIds": [
+     "acgAlumpack"
+    ],
+    "note": {
+     "zh": "疊層中間那 45 微米是連續的鋁，金屬不透光，所以 290–450 奈米全擋。這是由材料推的，不是量到的。",
+     "en": "The 45 µm in the middle of the laminate is continuous aluminium, and metal does not transmit light, so the whole 290-450 nm band is blocked. This is reasoned from the material, not measured."
+    },
+    "conditions": {
+     "zh": "290–450 奈米",
+     "en": "290-450 nm"
+    },
+    "zeroReason": {
+     "zh": "0 是由「45 微米連續鋁層不透光」推出來的物理結論，不是沒有數字時隨手填的代用值；沒有查到這個疊層的分光穿透率實測，所以等級是「理」不是「文」。",
+     "en": "The 0 is a physical conclusion from a continuous 45 µm aluminium layer being opaque, not a stand-in for missing data; no spectral transmission measurement of this laminate was found, which is why the grade is 'derived' and not 'literature'."
+    },
+    "derivedFrom": [
+     "45 微米連續鋁層（acgAlumpack）"
+    ],
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "—",
+    "basis": null,
+    "sourceIds": [
+     "usp660"
+    ],
+    "note": {
+     "zh": "不適用。USP <660> 管的是有色玻璃容器要透不到多少，鋁箔不在那一章的適用範圍；而且 <660> 自己寫明，不透光外殼包起來的容器不必測分光穿透率——鋁箔就是那個外殼。",
+     "en": "Does not apply. USP <660> sets how little a coloured glass container may transmit, and foil is outside that chapter's scope; <660> itself exempts containers made light-resistant by an opaque enclosure from the spectral transmission requirement, and the foil is that enclosure."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": null,
+    "unit": "g/cm²",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。三層的厚度都是廠商寫的（25／45／60 微米），但鋁、延伸尼龍、聚氯乙烯的密度都沒有找到一手出處，所以乘不出來。用常見的 2.70、1.14、1.38 會得到約 0.021 g/cm²，但那幾個密度沒有出處，不寫進數值欄。",
+     "en": "Not found. All three layer thicknesses are the maker's (25/45/60 µm), but no primary source was found for the densities of aluminium, oriented polyamide or PVC, so the product cannot be formed. The commonly quoted 2.70, 1.14 and 1.38 would give about 0.021 g/cm², but those densities have no source here and are not entered as a value."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。",
+     "en": "Not found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": null
+  },
+  {
+   "id": "pfs-glass-syringe",
+   "name": {
+    "zh": "預充填玻璃針筒",
+    "en": "Prefilled glass syringe"
+   },
+   "material": {
+    "zh": "硼矽玻璃筒身，膠塞與針頭護套",
+    "en": "Borosilicate glass barrel with an elastomeric plunger and tip cap"
+   },
+   "family": "glass",
+   "clear": true,
+   "otr": {
+    "value": null,
+    "unit": "cm³/(m²·d·bar)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手數字。玻璃筒身是阻隔，氧氣是從膠塞與針頭護套進去的，產業文獻確實是分開量每個零件、單位用 cc/package/day，但查不到可引用的實際數值。",
+     "en": "No primary number found. The glass barrel is a barrier and oxygen enters through the plunger and tip cap; the trade literature does measure each component separately in cc/package/day, but no citable value could be retrieved."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "wvtr": {
+    "value": null,
+    "unit": "g/(m²·d)",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到一手數字，理由同上。",
+     "en": "No primary number found, for the same reason."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightTransmissionPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到 290–450 奈米的實測。",
+     "en": "No 290-450 nm measurement found."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "lightLimitPct": {
+    "value": 45.0,
+    "unit": "%",
+    "grade": "文",
+    "basis": "limit",
+    "sourceIds": [
+     "usp660"
+    ],
+    "note": {
+     "zh": "USP <660> 表 7 裡「火焰封口容器」1 到 2 毫升那一級是 45%。預充填針筒不是火焰封口、也不是一般的膠塞瓶，哪一欄適用要看各國藥典怎麼歸類——這一格只是把同容量兩欄之中比較寬的那個擺出來當參考，不是說針筒就適用這一條。",
+     "en": "In USP <660> Table 7 the flame-sealed column gives 45% for 1 to 2 mL. A prefilled syringe is neither flame-sealed nor an ordinary stoppered vial, and which column applies depends on how a given pharmacopoeia classifies it; this row simply shows the looser of the two columns at that volume for reference, and does not assert that the line applies to syringes."
+    },
+    "conditions": {
+     "zh": "290–450 奈米，標稱 1 到 2 毫升",
+     "en": "290-450 nm, nominal 1 to 2 mL"
+    },
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "arealDensityGPerCm2": {
+    "value": null,
+    "unit": "g/cm²",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。玻璃密度有（2.34 g/cm³，跟管瓶同材料），但針筒筒身的壁厚要看 ISO 11040-4 的尺寸表，沒有取得。缺厚度就不算，不拿管瓶的 1 毫米套過來。",
+     "en": "Not found. The glass density is available (2.34 g/cm³, the same material as the vial), but the barrel wall thickness comes from the ISO 11040-4 dimension table, which was not obtained. Without a thickness it is not computed, and the vial's 1 mm is not carried over."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "vacuumMassLossPct": {
+    "value": null,
+    "unit": "%",
+    "grade": "空",
+    "basis": null,
+    "sourceIds": [],
+    "note": {
+     "zh": "查不到。玻璃不揮發，但膠塞是高分子，ASTM E595 的資料庫裡沒有查到對得上藥用膠塞的那一筆。",
+     "en": "Not found. Glass is non-volatile, but the plunger is a polymer and no entry matching a pharmaceutical closure could be found in the ASTM E595 databases."
+    },
+    "conditions": null,
+    "zeroReason": null,
+    "derivedFrom": null,
+    "referenceThicknessUm": null
+   },
+   "geometry": null
+  }
+ ]
+}

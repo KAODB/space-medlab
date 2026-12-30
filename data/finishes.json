@@ -1,0 +1,296 @@
+{
+ "schema": 1,
+ "finishes": {
+  "white": {
+   "name": {
+    "zh": "白色塑膠（Tedlar）",
+    "en": "White plastic (Tedlar)"
+   },
+   "alpha": {
+    "value": 0.39,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-white"
+    ],
+    "note": {
+     "zh": "太陽吸收率。報告第 8 頁。",
+     "en": "Solar absorptance. Report page 8."
+    }
+   },
+   "eps": {
+    "value": 0.87,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-white"
+    ],
+    "note": {
+     "zh": "紅外線放射率（垂直方向，約 300 K）。報告第 8 頁。",
+     "en": "Infrared emittance (normal, about 300 K). Report page 8."
+    }
+   }
+  },
+  "z93": {
+   "name": {
+    "zh": "白漆 Z-93",
+    "en": "White paint Z-93"
+   },
+   "alpha": {
+    "value": 0.17,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-z93"
+    ],
+    "note": {
+     "zh": "太陽吸收率。報告第 8 頁。",
+     "en": "Solar absorptance. Report page 8."
+    }
+   },
+   "eps": {
+    "value": 0.92,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-z93"
+    ],
+    "note": {
+     "zh": "紅外線放射率（垂直方向，約 300 K）。報告第 8 頁。",
+     "en": "Infrared emittance (normal, about 300 K). Report page 8."
+    }
+   }
+  },
+  "kapton": {
+   "name": {
+    "zh": "鍍鋁聚醯亞胺膜（Kapton，25 微米）",
+    "en": "Aluminium-backed Kapton film (1 mil)"
+   },
+   "alpha": {
+    "value": 0.38,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-kapton"
+    ],
+    "note": {
+     "zh": "太陽吸收率。報告第 15 頁，1.0 mil 那一列，膜朝外、鋁在背面。",
+     "en": "Solar absorptance. Report page 15, 1.0 mil row, film side out, aluminium behind."
+    }
+   },
+   "eps": {
+    "value": 0.67,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-kapton"
+    ],
+    "note": {
+     "zh": "紅外線放射率（垂直方向，約 300 K）。報告第 15 頁，1.0 mil 那一列，膜朝外、鋁在背面。",
+     "en": "Infrared emittance (normal, about 300 K). Report page 15, 1.0 mil row, film side out, aluminium behind."
+    }
+   }
+  },
+  "black": {
+   "name": {
+    "zh": "黑色陽極處理鋁",
+    "en": "Black anodized aluminium"
+   },
+   "alpha": {
+    "value": 0.86,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-black"
+    ],
+    "note": {
+     "zh": "太陽吸收率。報告第 10 頁，第二個 Black。同一張表另一片黑色試片是 0.65，跟鍍層厚度有關。",
+     "en": "Solar absorptance. Report page 10, second Black row. Another black sample in the same table is 0.65; coating thickness matters."
+    }
+   },
+   "eps": {
+    "value": 0.86,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-black"
+    ],
+    "note": {
+     "zh": "紅外線放射率（垂直方向，約 300 K）。報告第 10 頁，第二個 Black。",
+     "en": "Infrared emittance (normal, about 300 K). Report page 10, second Black row."
+    }
+   }
+  },
+  "aluminum": {
+   "name": {
+    "zh": "拋光鋁，沒有塗裝",
+    "en": "Buffed bare aluminium"
+   },
+   "alpha": {
+    "value": 0.16,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-aluminum"
+    ],
+    "note": {
+     "zh": "太陽吸收率。報告第 11 頁。放射率很小，差 0.01 溫度就差很多。",
+     "en": "Solar absorptance. Report page 11. The emittance is so small that 0.01 changes the temperature a lot."
+    }
+   },
+   "eps": {
+    "value": 0.03,
+    "unit": "",
+    "kind": "measured",
+    "sourceIds": [
+     "rp1121-aluminum"
+    ],
+    "note": {
+     "zh": "紅外線放射率（垂直方向，約 300 K）。報告第 11 頁。",
+     "en": "Infrared emittance (normal, about 300 K). Report page 11."
+    }
+   }
+  }
+ },
+ "insulation": {
+  "id": "cryogel",
+  "name": {
+   "zh": "氣凝膠毯（Cryogel）",
+   "en": "Aerogel blanket (Cryogel)"
+  },
+  "k": {
+   "value": 0.00155,
+   "unit": "W/(m K)",
+   "kind": "measured",
+   "sourceIds": [
+    "coffman-2010"
+   ],
+   "note": {
+    "zh": "真空 0.01 毫托、兩面約 78 K 與 293 K 之間的平均值；室溫附近會比這個高一些，論文沒有給那個數字。",
+    "en": "At 0.01 millitorr, averaged between boundaries of about 78 K and 293 K; near room temperature it is somewhat higher, which the paper does not quantify."
+   }
+  },
+  "rho": {
+   "value": 134,
+   "unit": "kg/m^3",
+   "kind": "measured",
+   "sourceIds": [
+    "coffman-2010-density"
+   ],
+   "note": {
+    "zh": "同一批試片（A112）裝上去之後的密度，原文 0.134 g/cc。",
+    "en": "Installed density of the same specimen (A112), 0.134 g/cc in the original."
+   }
+  },
+  "cp": {
+   "value": 803,
+   "unit": "J/(kg K)",
+   "kind": "measured",
+   "sourceIds": [
+    "lakatos-2025"
+   ],
+   "note": {
+    "zh": "別的牌子的氣凝膠毯（Slentex）在 10 °C 量的，借來用；沒有找到 Cryogel 自己的比熱。",
+    "en": "Measured on a different aerogel blanket (Slentex) at 10 °C and borrowed here; no value for Cryogel itself was found."
+   }
+  }
+ },
+ "sources": [
+  {
+   "id": "rp1121-white",
+   "type": "literature",
+   "org": "NASA Goddard Space Flight Center",
+   "title": "Henninger JH. Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings. NASA RP-1121, 1984",
+   "url": "https://ntrs.nasa.gov/citations/19840015630",
+   "coverage": "新做好、還沒上太空的試片",
+   "fetchedAt": "2026-12-27T09:28:07Z",
+   "license": "NTRS 標示 GOV_PUBLIC_USE_PERMITTED",
+   "quote": "Tedlar White Plastic 0.39 0.87",
+   "quoteLocation": "第 8 頁（PDF 第 12 頁），White Coatings"
+  },
+  {
+   "id": "rp1121-z93",
+   "type": "literature",
+   "org": "NASA Goddard Space Flight Center",
+   "title": "Henninger JH. Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings. NASA RP-1121, 1984",
+   "url": "https://ntrs.nasa.gov/citations/19840015630",
+   "coverage": "新做好、還沒上太空的試片",
+   "fetchedAt": "2026-12-27T09:28:07Z",
+   "license": "NTRS 標示 GOV_PUBLIC_USE_PERMITTED",
+   "quote": "Zerlauts Z-93 White Paint 0.17 0.92",
+   "quoteLocation": "第 8 頁（PDF 第 12 頁），White Coatings"
+  },
+  {
+   "id": "rp1121-kapton",
+   "type": "literature",
+   "org": "NASA Goddard Space Flight Center",
+   "title": "Henninger JH. Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings. NASA RP-1121, 1984",
+   "url": "https://ntrs.nasa.gov/citations/19840015630",
+   "coverage": "新做好、還沒上太空的試片",
+   "fetchedAt": "2026-12-27T09:28:07Z",
+   "license": "NTRS 標示 GOV_PUBLIC_USE_PERMITTED",
+   "quote": "Kapton Film (Aluminum Backing) 1.0 mil 0.38 0.67",
+   "quoteLocation": "第 15 頁（PDF 第 19 頁），Films and Tapes"
+  },
+  {
+   "id": "rp1121-black",
+   "type": "literature",
+   "org": "NASA Goddard Space Flight Center",
+   "title": "Henninger JH. Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings. NASA RP-1121, 1984",
+   "url": "https://ntrs.nasa.gov/citations/19840015630",
+   "coverage": "新做好、還沒上太空的試片",
+   "fetchedAt": "2026-12-27T09:28:07Z",
+   "license": "NTRS 標示 GOV_PUBLIC_USE_PERMITTED",
+   "quote": "Black 0.86 0.86",
+   "quoteLocation": "第 10 頁（PDF 第 14 頁），Anodized Aluminum Samples"
+  },
+  {
+   "id": "rp1121-aluminum",
+   "type": "literature",
+   "org": "NASA Goddard Space Flight Center",
+   "title": "Henninger JH. Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings. NASA RP-1121, 1984",
+   "url": "https://ntrs.nasa.gov/citations/19840015630",
+   "coverage": "新做好、還沒上太空的試片",
+   "fetchedAt": "2026-12-27T09:28:07Z",
+   "license": "NTRS 標示 GOV_PUBLIC_USE_PERMITTED",
+   "quote": "Buffed Aluminum 0.16 0.03",
+   "quoteLocation": "第 11 頁（PDF 第 15 頁），Metals and Conversion Coatings"
+  },
+  {
+   "id": "coffman-2010",
+   "type": "literature",
+   "org": "NASA Kennedy Space Center, Cryogenics Test Laboratory",
+   "title": "Coffman BE, Fesmire JE, White S, Gould G, Augustynowicz S. Aerogel Blanket Insulation Materials for Cryogenic Applications. Cryogenic Engineering Conference, 2009",
+   "url": "https://ntrs.nasa.gov/citations/20130011366",
+   "coverage": "試片 A112",
+   "fetchedAt": "2026-12-27T09:29:53Z",
+   "license": "NTRS 標示 PUBLIC_USE_PERMITTED",
+   "quote": "Boundary temperatures are approximately 78 K and 293 K; residual gas is nitrogen.",
+   "quoteLocation": "表 3（PDF 第 7 頁）的標題；數值是 0.01 millitorr 那一列、A112 那一欄：1.55 mW/m-K"
+  },
+  {
+   "id": "coffman-2010-density",
+   "type": "literature",
+   "org": "NASA Kennedy Space Center, Cryogenics Test Laboratory",
+   "title": "Coffman BE, Fesmire JE, White S, Gould G, Augustynowicz S. Aerogel Blanket Insulation Materials for Cryogenic Applications. Cryogenic Engineering Conference, 2009",
+   "url": "https://ntrs.nasa.gov/citations/20130011366",
+   "coverage": "試片 A112",
+   "fetchedAt": "2026-12-27T09:29:53Z",
+   "license": "NTRS 標示 PUBLIC_USE_PERMITTED",
+   "quote": "A112 C-100 Cryogel 2 22.6 0.134",
+   "quoteLocation": "表 2（PDF 第 5 頁）"
+  },
+  {
+   "id": "lakatos-2025",
+   "type": "literature",
+   "org": "University of Debrecen",
+   "title": "Lakatos A. Analysis of heat treatment forced thermal and structural changes of aerogel insulation blanket - a case study. Case Studies in Thermal Engineering 75 (2025) 107200",
+   "url": "https://doi.org/10.1016/j.csite.2025.107200",
+   "coverage": "Slentex 氣凝膠毯，沒有熱處理的那一組",
+   "fetchedAt": "2026-12-27T09:30:45Z",
+   "license": "CC BY 4.0",
+   "quote": "Results of measurements for thermal conductivity and specific heat capacity.",
+   "quoteLocation": "表 3（PDF 第 3 頁）的標題；數值是 Slentex 0 那一欄：803 J/kgK"
+  }
+ ]
+}

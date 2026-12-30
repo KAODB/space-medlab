@@ -1,0 +1,1456 @@
+{
+ "schema": "matl/1",
+ "what": {
+  "zh": "醫材常用材料在太空環境下的兩個量：（一）輻射耐受劑量，（二）真空出氣（ASTM E595 的 TML 與 CVCM）。問的是跟藥水同一套問題——放多久會壞、哪一條軸先出事——只是對象換成器材的材料。每一格要嘛有一手出處與材料牌號，要嘛是 null 加一句查不到；沒有估出來好看的數字。",
+  "en": "Two quantities for materials commonly used in medical devices: (1) radiation tolerance dose and (2) vacuum outgassing (TML and CVCM per ASTM E595). The question is the same one asked of a drug solution — how long until it fails, and which axis fails first — with a device material as the subject. Every cell either carries a primary source and the material grade tested, or is null with a note saying it was not found."
+ },
+ "source": {
+  "citation": "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+  "url": "https://www.nordion.com/wp-content/uploads/2017/01/Gamma_Compatibility_2017-01_PCCS-121E.pdf",
+  "outgassing": "NASA Goddard Space Flight Center Outgassing Database（ASTM E595），https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查",
+  "criterion": "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》",
+  "note": {
+   "zh": "輻射那一欄的主來源是 Nordion 的伽瑪相容性手冊；Nordion 自己在文件裡聲明「we do not verify radiation compatibility of the products listed」，並建議回去查 AAMI 的材料驗證技術報告。所以那些數字要當成「這一類高分子公布的耐受劑量」，不是任何一個牌號的實測值——本檔每一格用 basis 欄標出來（class／grade）。出氣那一欄每一格都是某一個牌號的單次測試，basis 一律是 grade，材料牌號與 GSFC 資料編號都記在格子裡。",
+   "en": "The radiation column comes mainly from Nordion's gamma compatibility guide, in which Nordion states that it \"does not verify radiation compatibility of the products listed\" and refers the reader to AAMI's material qualification report. Those figures are therefore published class-level tolerances, not measurements of any one grade; every cell records which it is in its basis field (class or grade). Every outgassing cell is a single test of one named grade, so its basis is always grade, and the grade and GSFC data reference are kept with the number."
+  }
+ },
+ "criteria": {
+  "radiation": {
+   "zh": "Nordion 的表頭只寫「Tolerance Level (kGy)」，沒有寫判準。同一份 AAMI TIR 17 的資料在 Sterigenics 的文件裡，判準寫的是「無應力試片的斷裂伸長率因輻射掉 25% 的那個劑量」，而且註明有殘留應力的零件會在更低的劑量就掉 25%。兩份文件是不是同一個判準，文件本身沒有明說。",
+   "en": "Nordion's column is headed only \"Tolerance Level (kGy)\" and states no criterion. The same AAMI TIR 17 data, as reproduced by Sterigenics, is defined as the dose at which a stress-free specimen loses 25% of its elongation at break, with the note that parts carrying residual stress reach that loss at a considerably lower dose. Neither document says whether the two are the same criterion."
+  },
+  "vacuum": {
+   "zh": "ASTM E595：試片在 125 °C、真空中放 24 小時。TML＝總質量損失佔起始質量的百分比，CVCM＝其中凝結在收集板上的百分比。NASA 的合格線是 TML ≤ 1.0%、CVCM ≤ 0.10%。",
+   "en": "ASTM E595: the specimen is held at 125 °C in vacuum for 24 hours. TML is the total mass lost as a percentage of the starting mass; CVCM is the part of it that condenses on the collector. NASA's screening criteria are TML ≤ 1.0% and CVCM ≤ 0.10%."
+  }
+ },
+ "limits": {
+  "nasaTmlPct": {
+   "value": 1.0,
+   "unit": "%",
+   "sources": [
+    "NASA GSFC 出氣資料庫使用指南：Section C 只收 TML ≤ 1.0%、CVCM ≤ 0.10% 的材料",
+    "Victrex plc《VICTREX PEEK Properties Guide》09/2018，第 18 頁 Table 5（ASTM E595）與第 19–20 頁 PEEK 450G 性質表"
+   ],
+   "note": "Victrex 的性質指南也寫「ASTM E595 specifies acceptable limits for TML as 1.0% maximum and for CVCM 0.1% maximum」。"
+  },
+  "nasaCvcmPct": {
+   "value": 0.1,
+   "unit": "%",
+   "sources": [
+    "NASA GSFC 出氣資料庫使用指南：Section C 只收 TML ≤ 1.0%、CVCM ≤ 0.10% 的材料",
+    "Victrex plc《VICTREX PEEK Properties Guide》09/2018，第 18 頁 Table 5（ASTM E595）與第 19–20 頁 PEEK 450G 性質表"
+   ],
+   "note": ""
+  },
+  "sterilizeKGy": {
+   "value": 25,
+   "unit": "kGy",
+   "sources": [
+    "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+    "Sobieraj MC, Rimnac CM. Ultra high molecular weight polyethylene: mechanics, morphology, and clinical behavior. J Mech Behav Biomed Mater. 2009;2(5):433-443. doi:10.1016/j.jmbbm.2008.12.006"
+   ],
+   "note": "Nordion 寫彈性體的「Typical sterilization processing dose: 20-50 kGy」；Sobieraj 與 Rimnac 2009 寫「gamma radiation sterilization in air at a dose level of approximately 25 kGy was a major sterilization method」。ISO 11137-2 是用來確認 25 或 15 kGy 當滅菌劑量的方法，但 ISO 的頁面這次連不上（HTTP 403），本檔沒有讀過標準本文，不拿它當出處。"
+  },
+  "issDoseMilligrayPerDay": {
+   "value": 0.287,
+   "unit": "mGy/天",
+   "sources": [
+    "NASA OSDR 艙內每日劑量，11 趟任務（本資料夾上一層 research/09-太空環境資料與太空實測數值.md 第六節）"
+   ],
+   "note": "11 趟任務的中位數（範圍 0.204–0.362）。跟 data/insulin.json 的 model.issDoseMilligrayPerDay 是同一個數字、同一個出處。"
+  },
+  "issDoseRangeMilligrayPerDay": {
+   "value": [
+    0.204,
+    0.362
+   ],
+   "unit": "mGy/天",
+   "sources": [
+    "NASA OSDR 艙內每日劑量，11 趟任務（本資料夾上一層 research/09-太空環境資料與太空實測數值.md 第六節）"
+   ],
+   "note": ""
+  },
+  "negligibleFraction": {
+   "value": 0.01,
+   "unit": null,
+   "sources": [],
+   "note": "本檔自己訂的門檻，不是查到的：劑量不到耐受劑量的 1% 就回 negligible。訂 1% 是因為再小的比例已經小於這些耐受劑量本身的不確定度（同一張表上同一種高分子的不同行就能差 10 到 100 倍），再細分沒有意義。"
+  }
+ },
+ "materials": [
+  {
+   "id": "pp",
+   "name": {
+    "zh": "聚丙烯（PP）",
+    "en": "Polypropylene (PP)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠",
+    "en": "Thermoplastic"
+   },
+   "use": {
+    "zh": "針筒、管路、不織布、拋棄式容器",
+    "en": "Syringes, tubing, nonwovens, disposable containers"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C3H6",
+    "atoms": {
+     "C": 3,
+     "H": 6
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 20,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "scission",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 表上「Polypropylene, natural」是 20 kGy，附註「Avoid use of unstabilized polypropylene」。同一張表的抗輻射安定均聚物是 20–50 kGy、丙烯-乙烯共聚物是 25–60 kGy——也就是說有沒有加安定劑比「是不是 PP」重要。Roxby 2024 在 30 與 55 kGy 量到 PP 的重量平均分子量下降（鏈斷裂），劑量越高斷得越多；該論文把牌號匿名成 PP-1 到 PP-4，所以不能把那組數字掛到任何一個市售牌號上。這 20 kGy 是「這一類」的數字，不是任何一個牌號的實測值。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》",
+     "Roxby P, Michel H, Huart C, Dorey S. Effect of Gamma and X-ray Irradiation on Polymers Commonly Used in Healthcare Products. Biomed Instrum Technol. 2024;58(1):7-17. doi:10.2345/0899-8205-58.1.7"
+    ]
+   },
+   "vacuum": {
+    "product": "IMPALENE TUBING STABILIZED POLYPROPYLENE",
+    "dataRef": "GSFC02609",
+    "manufacturerCode": "IMP",
+    "year": 1971,
+    "tmlPct": 0.29,
+    "cvcmPct": 0.04,
+    "wvrPct": null,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [
+     "wvrPct"
+    ],
+    "note": "過 NASA 的 TML ≤ 1.0%、CVCM ≤ 0.10% 兩條線。WVR 查不到：1975 年中以前的 GSFC 測試沒有量水氣回收，這一格資料庫是空白。同一個資料庫裡 PP 的其他牌號從 TML 0.05（TX 300 薄膜，GSFC14906）到 10.5（含壓敏膠的雙面膠帶，GSFC05032）都有，過不過關看的是那個牌號與它的加工物，不是「PP」兩個字。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC02609，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 IMPALENE 這個牌號的原始規格書（1971 年的產品），也沒有找到可以掛在這個牌號上的使用溫度範圍。",
+    "sources": []
+   }
+  },
+  {
+   "id": "uhmwpe",
+   "name": {
+    "zh": "超高分子量聚乙烯（UHMWPE）",
+    "en": "Ultra-high-molecular-weight polyethylene (UHMWPE)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠",
+    "en": "Thermoplastic"
+   },
+   "use": {
+    "zh": "人工關節襯墊、滑動面、導桿",
+    "en": "Joint-replacement bearings, wear surfaces, guides"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C2H4",
+    "atoms": {
+     "C": 2,
+     "H": 4
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 1000,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 把 LDPE、LLDPE、HDPE、UHMWPE 放同一列，1,000 kGy，附註「Crosslinks to gain strength, loses some elongation」。醫材這邊是反過來用這件事：Sobieraj 與 Rimnac 2009 寫「UHMWPE becomes highly crosslinked after an absorbed dose of ≥ 50 kGy」，第一代高交聯人工關節襯墊用的是 50–105 kGy，常規滅菌是約 25 kGy。也就是說 25 kGy 對 UHMWPE 不是「會不會壞」的問題，是「交聯多少」的問題。1,000 kGy 是這一類的數字，不是某個牌號的實測值。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sobieraj MC, Rimnac CM. Ultra high molecular weight polyethylene: mechanics, morphology, and clinical behavior. J Mech Behav Biomed Mater. 2009;2(5):433-443. doi:10.1016/j.jmbbm.2008.12.006"
+    ]
+   },
+   "vacuum": {
+    "product": "UHMW TIVAR 1000",
+    "dataRef": "GSFC28162",
+    "manufacturerCode": "TOT",
+    "year": 2002,
+    "tmlPct": 0.06,
+    "cvcmPct": 0.0,
+    "wvrPct": 0.0,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過，而且差很遠。CVCM 與 WVR 資料庫印的就是 0（低於可量測），不是本檔拿 0 代替「沒有數字」。同一個資料庫裡 SOLIDUR 10101 UV UHMW（GSFC19015）是 TML 0.63、CVCM 0.40，CVCM 過不了——同樣是 UHMWPE，差在牌號。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC28162，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": -200.0,
+    "maxC": 80.0,
+    "criterion": {
+     "zh": "上限＝空氣中連續可用溫度（20,000 小時）；下限＝最低使用溫度。兩個都是規格書自己的欄位名稱。",
+     "en": "Upper bound is the datasheet's \"continuous allowable service temperature in air (20,000 hrs)\"; lower bound is its \"min. service temperature\"."
+    },
+    "product": "TIVAR™ 1000 colors UHMW-PE",
+    "basis": "grade",
+    "grade": "文",
+    "notFound": [],
+    "note": "同一張規格書還寫熔點 135 °C（ISO 11357-1/-3）、熱變形溫度 42 °C（1.8 MPa，ISO 75-1/-2）。牌號跟上面出氣那一列的 TIVAR 1000 對得上，所以這兩個數字放在一起是同一個材料。規格書自己註明連續可用溫度「在很多情況下取決於受力的時間與大小」。",
+    "sources": [
+     "Mitsubishi Chemical Advanced Materials《TIVAR™ 1000 colors UHMW-PE》產品規格書（ISO 11357-1/-3、ISO 75-1/-2）"
+    ]
+   }
+  },
+  {
+   "id": "ldpe",
+   "name": {
+    "zh": "低密度聚乙烯（LDPE）",
+    "en": "Low-density polyethylene (LDPE)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠",
+    "en": "Thermoplastic"
+   },
+   "use": {
+    "zh": "軟袋、滴管、包裝膜",
+    "en": "Flexible bags, droppers, packaging film"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C2H4",
+    "atoms": {
+     "C": 2,
+     "H": 4
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 1000,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 同一列（1,000 kGy），附註「All polyethylene radiation stable, low density most resistant」。Roxby 2024 在 30 與 55 kGy 看到數個 LDPE 樣品有交聯傾向，但論文沒有指名是哪幾個牌號，所以不能把它當某牌號的值。1,000 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Roxby P, Michel H, Huart C, Dorey S. Effect of Gamma and X-ray Irradiation on Polymers Commonly Used in Healthcare Products. Biomed Instrum Technol. 2024;58(1):7-17. doi:10.2345/0899-8205-58.1.7"
+    ]
+   },
+   "vacuum": {
+    "product": "TENITE 18BOA LOW DENSITY POLYETHYLENE",
+    "dataRef": "GSFC19489",
+    "manufacturerCode": "EAC",
+    "year": 1991,
+    "tmlPct": 0.21,
+    "cvcmPct": 0.06,
+    "wvrPct": 0.0,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過。這是資料庫裡唯一一筆材料名稱直接寫「low density polyethylene」的紀錄。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC19489，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 TENITE 18BOA 這個牌號的原始規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "pvc_plasticized",
+   "name": {
+    "zh": "聚氯乙烯（PVC，含塑化劑）",
+    "en": "Plasticized poly(vinyl chloride) (PVC)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠",
+    "en": "Thermoplastic"
+   },
+   "use": {
+    "zh": "點滴袋、輸液管、導管、血袋",
+    "en": "IV bags, infusion sets, catheters, blood bags"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C2H3Cl",
+    "atoms": {
+     "C": 2,
+     "H": 3,
+     "Cl": 1
+    },
+    "massPct": null,
+    "plus": [
+     {
+      "what": {
+       "zh": "塑化劑（軟質 PVC 常用鄰苯二甲酸酯類，例如 DEHP，C24H38O4）",
+       "en": "Plasticiser (flexible PVC commonly uses phthalates such as DEHP, C24H38O4)"
+      },
+      "massPct": null
+     }
+    ],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [
+     "plus"
+    ],
+    "note": "atoms 只是 PVC 本體的重複單元。軟質 PVC 裡塑化劑通常佔相當大的重量比，但本檔引用的那個牌號（BELDEN 的 PVC 線材絕緣）沒有公開配方：是哪一種塑化劑、佔多少重量，查不到，所以 plus 那一條的 massPct 是 null。塑化劑遷移（往接觸的藥液或組織跑）是軟質 PVC 在醫材上最常被討論的問題，本檔沒有任何一個關於遷移速率的數字。",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 100,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion「Polyvinylchloride (PVC)」100 kGy，附註「Yellows, can be tinted for colour correction」。Sterigenics 表 2 寫 PVC「Cross-linking dominates and significant yellow color development occurs at doses > 30 kGy」，塑化過的 PVC 另列一行、寫「Cross-linking (stiffening) dominates」。也就是說 25 kGy 滅菌對 PVC 的問題是變色與變硬，不是斷鏈。塑化劑本身在輻射下會怎樣、會不會更容易遷移出來，這兩份文件都沒有給數字。100 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "BELDEN PVC THERMOPLASTIC WIRE INSULATION",
+    "dataRef": "GSFC02149",
+    "manufacturerCode": "BLD",
+    "year": 1970,
+    "tmlPct": 15.49,
+    "cvcmPct": 10.03,
+    "wvrPct": null,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [
+     "wvrPct"
+    ],
+    "note": "兩條線都過不了，而且差了一個數量級以上：TML 15.49% 是合格線的 15 倍，CVCM 10.03% 是 100 倍。同一個資料庫裡沒有塑化劑的硬質 PVC 薄膜（GENOTHERM D10B，GSFC05695）是 TML 0.12、CVCM 0.00，輕鬆過關。差的是塑化劑，不是 PVC 本身——這一條是整份資料裡「同一種高分子、不同配方差兩個數量級」最清楚的例子。WVR 查不到：1975 年中以前的 GSFC 測試沒有量。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC02149，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 BELDEN 這條線材絕緣（1970 年）的原始規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "pc",
+   "name": {
+    "zh": "聚碳酸酯（PC）",
+    "en": "Polycarbonate (PC)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠",
+    "en": "Thermoplastic"
+   },
+   "use": {
+    "zh": "三通活栓、氧合器外殼、透明機殼",
+    "en": "Stopcocks, oxygenator housings, clear enclosures"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C16H14O3",
+    "atoms": {
+     "C": 16,
+     "H": 14,
+     "O": 3
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "雙酚 A 型聚碳酸酯的重複單元。",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 1000,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 1,000 kGy，附註「Discolours, clarity recovers after aging」。Sterigenics 表 2 寫「Yellows—mechanical properties are not greatly affected; colorcorrected radiation formulations are available」。所以 PC 在滅菌劑量下先出事的是顏色，不是強度。1,000 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "AIR-LOCK, INC BAYER MAKROLON UC POLYCARBONATE SHEET",
+    "dataRef": "GSFC36120",
+    "manufacturerCode": "ALK",
+    "year": 2017,
+    "tmlPct": 0.2,
+    "cvcmPct": 0.0,
+    "wvrPct": 0.11,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過。同一個資料庫裡 LEXAN 的十幾個牌號（1964 年 SRI 測的）是 TML 0.06–0.20、CVCM 0.01–0.04，Stratasys 的 PC10 列印材（GSFC29488）是 TML 0.14、CVCM 0.00，結果一致。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC36120，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 Makrolon UC 這個牌號的 Covestro 規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "peek",
+   "name": {
+    "zh": "聚醚醚酮（PEEK）",
+    "en": "Polyetheretherketone (PEEK)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠（高性能）",
+    "en": "High-performance thermoplastic"
+   },
+   "use": {
+    "zh": "脊椎融合器、骨板、器械握把、可重複滅菌零件",
+    "en": "Spinal cages, bone plates, instrument handles, re-sterilizable parts"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C19H12O3",
+    "atoms": {
+     "C": 19,
+     "H": 12,
+     "O": 3
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 10000,
+    "rangeKGy": null,
+    "atLeast": true,
+    "behaviour": null,
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 寫的是「Polyketones (e.g., Polyetherketone) > 10,000 kGy」——是一個下限，不是一個值。本檔存 10,000，所以算出來的「佔上限幾成」是高估（真正的上限更高），這樣偏保守。旁證：Solvay 2017 技術公報把 KetaSpire PEEK 照 50 kGy 伽瑪，拉伸與彎曲性質「nominal effect」（ASTM D638／D790）；Victrex 的性質指南寫 PEEK 可以「be repeatedly sterilised by, high doses of ionising radiation」。兩份廠商文件的量化結果都在圖上（長條圖），沒有可抄的數字，所以只當旁證、不當數值。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Solvay Specialty Polymers 技術公報《Effects of Gamma Irradiation on Mechanical Properties of Specialty Polymers》v1.1，2017-11（ASTM D638／D790，50 kGy 伽瑪）",
+     "Victrex plc《VICTREX PEEK Properties Guide》09/2018，第 18 頁 Table 5（ASTM E595）與第 19–20 頁 PEEK 450G 性質表"
+    ]
+   },
+   "vacuum": {
+    "product": "VICTREX PEEK 450G",
+    "dataRef": null,
+    "manufacturerCode": "Victrex",
+    "year": 2018,
+    "tmlPct": 0.26,
+    "cvcmPct": 0.0,
+    "wvrPct": 0.12,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "這一列抄的是 Victrex 自己依 ASTM E595 測的（125 °C、24 小時、5×10⁻⁵ Torr），兩條線都過。NASA 資料庫另有一筆同一族的牌號 PEEK VICTREX 450G903 BLACK（GSFC32026，2010）是 TML 0.06、CVCM 0.00、WVR 0.04，也過關：兩個獨立來源同向，TML 差 4 倍（0.06 對 0.26），差異落在不同試片與不同實驗室的範圍內，兩個都照抄不取平均。",
+    "sources": [
+     "Victrex plc《VICTREX PEEK Properties Guide》09/2018，第 18 頁 Table 5（ASTM E595）與第 19–20 頁 PEEK 450G 性質表",
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC32026，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": 240.0,
+    "criterion": {
+     "zh": "上限取 UL 746B 的 RTI（Mechanical without impact）240 °C。同一張表的 RTI（Electrical）是 260 °C、RTI（Mechanical with impact）是 180 °C——要看承不承受衝擊，選 240 是中間那個、不是最寬鬆的。",
+     "en": "The upper bound is the UL 746B RTI (mechanical without impact), 240 °C. The same table gives RTI (electrical) 260 °C and RTI (mechanical with impact) 180 °C."
+    },
+    "product": "VICTREX PEEK 450G",
+    "basis": "grade",
+    "grade": "文",
+    "notFound": [
+     "minC"
+    ],
+    "note": "同一張表：熔點 343 °C、玻璃轉移起始 143 °C（都是 ISO 3146）、熱變形溫度 152 °C（1.8 MPa，ISO 75A-f）。下限查不到：Victrex 的指南只畫到 −55 °C 的衝擊數據，沒有給一個最低使用溫度。",
+    "sources": [
+     "Victrex plc《VICTREX PEEK Properties Guide》09/2018，第 18 頁 Table 5（ASTM E595）與第 19–20 頁 PEEK 450G 性質表"
+    ]
+   }
+  },
+  {
+   "id": "silicone",
+   "name": {
+    "zh": "矽膠（聚二甲基矽氧烷）",
+    "en": "Silicone (polydimethylsiloxane)"
+   },
+   "family": {
+    "zh": "彈性體",
+    "en": "Elastomer"
+   },
+   "use": {
+    "zh": "導管、引流管、墊片、植入物外殼",
+    "en": "Catheters, drains, gaskets, implant shells"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C2H6OSi",
+    "atoms": {
+     "C": 2,
+     "H": 6,
+     "O": 1,
+     "Si": 1
+    },
+    "massPct": null,
+    "plus": [
+     {
+      "what": {
+       "zh": "交聯劑、二氧化矽補強填料與觸媒（白金或過氧化物）",
+       "en": "Crosslinker, reinforcing silica filler and catalyst (platinum or peroxide)"
+      },
+      "massPct": null
+     }
+    ],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [
+     "plus"
+    ],
+    "note": "atoms 只是聚二甲基矽氧烷的重複單元。實際硫化過的矽膠還有交聯劑、二氧化矽補強填料與觸媒，比例看配方；本檔引用的牌號（Sylgard 184）沒有公開，所以查不到，plus 那一條的 massPct 是 null。",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 50,
+    "rangeKGy": [
+     50,
+     100
+    ],
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 彈性體那一段「Silicones (Peroxide & Platinum Catalyst Systems)」寫 50–100 kGy，附註「Crosslink density increases more in peroxide systems than in platinum systems」——差別在硫化系統，不在「是不是矽膠」。本檔的 limitKGy 取範圍的下緣 50，偏保守。Sterigenics 表 2 的矽膠黏著劑是「•• to •••（fair 到 good）」。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "SYLGARD 184 A/B AS 10/1 BW",
+    "dataRef": "GSFC02080",
+    "manufacturerCode": "DCC",
+    "year": 1970,
+    "tmlPct": 1.01,
+    "cvcmPct": 0.48,
+    "wvrPct": null,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [
+     "wvrPct"
+    ],
+    "note": "照一般 10:1 調配、沒有後處理的 Sylgard 184 兩條線都過不了（TML 1.01 > 1.0、CVCM 0.48 > 0.10）。同一個牌號做過脫揮發的批次（GSFC13338，1983）是 TML 0.19、CVCM 0.01，就過了；專門做低出氣的太空級矽膠（NuSil SCV1-2596，GSFC32095，2010）是 TML 0.01、CVCM 0.00。所以矽膠過不過關看的是配方與後處理，不是「矽膠」兩個字。WVR 查不到：1975 年中以前沒有量。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC02080，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 Sylgard 184 的 Dow 規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "tpu",
+   "name": {
+    "zh": "熱塑性聚氨酯（TPU）",
+    "en": "Thermoplastic polyurethane (TPU)"
+   },
+   "family": {
+    "zh": "熱塑性彈性體",
+    "en": "Thermoplastic elastomer"
+   },
+   "use": {
+    "zh": "中心靜脈導管、傷口敷料膜、軟管",
+    "en": "Central venous catheters, wound-dressing films, soft tubing"
+   },
+   "composition": {
+    "kind": "unknown",
+    "formula": null,
+    "atoms": null,
+    "massPct": null,
+    "plus": [],
+    "grade": "空",
+    "basis": null,
+    "notFound": [
+     "composition"
+    ],
+    "note": "查不到：TPU 是硬段（二異氰酸酯＋鏈延長劑）與軟段（聚醚或聚酯多元醇）的嵌段共聚物，沒有單一重複單元；本檔引用的牌號（ESTANE 58202）的配方沒有公開，所以寫不出原子組成。資料庫只告訴我們它是 polyether based（聚醚型）。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC27304，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 10000,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": null,
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "這一格要小心。Nordion 同一張表上「聚氨酯」出現三次：熱塑性那一段的 Polyurethane 是 10,000 kGy、熱固性那一段的 Polyurethanes 是 100–1,000 kGy、彈性體那一段的 Urethanes 是 100–200 kGy。TPU 是熱塑性，所以本檔抄 10,000；但 TPU 同時也是彈性體，照彈性體那一行就只有 100–200，差了 50 到 100 倍。表上沒有說一個熱塑性的聚氨酯彈性體該算哪一行。這個數字只能當「這一類」的參考，不確定度是兩個數量級，不是幾成。Sterigenics 表 2 的 Polyurethane (PU) 是「•• to ••••」，跨度一樣大，並註明「Aromatic discolors」。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "ESTANE 58202 TPU POLYETHER BASED POLYURETHANE",
+    "dataRef": "GSFC27304",
+    "manufacturerCode": "BFG",
+    "year": 2000,
+    "tmlPct": 2.3,
+    "cvcmPct": 1.03,
+    "wvrPct": 0.2,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過不了（TML 2.30 > 1.0、CVCM 1.03 > 0.10）。同一個牌號另一筆（GSFC27307，同年）是 TML 2.33、CVCM 1.01、WVR 0.19，兩次測量相差不到 2%，不是單次的量測誤差。資料庫裡另一筆只寫「BLUE TPU」（GSFC36267，2018）是 TML 0.75、CVCM 0.11：TML 過了、CVCM 差一點點過不了，但那筆沒有牌號。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC27304，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 ESTANE 58202 的 Lubrizol 規格書（官網這次擋住，回 403）。",
+    "sources": []
+   }
+  },
+  {
+   "id": "abs",
+   "name": {
+    "zh": "ABS（丙烯腈-丁二烯-苯乙烯）",
+    "en": "Acrylonitrile butadiene styrene (ABS)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠",
+    "en": "Thermoplastic"
+   },
+   "use": {
+    "zh": "器械外殼、3D 列印治具與原型",
+    "en": "Equipment housings, 3D-printed jigs and prototypes"
+   },
+   "composition": {
+    "kind": "unknown",
+    "formula": null,
+    "atoms": null,
+    "massPct": null,
+    "plus": [],
+    "grade": "空",
+    "basis": null,
+    "notFound": [
+     "composition"
+    ],
+    "note": "查不到：ABS 是三元聚合物，丙烯腈（C3H3N）、丁二烯（C4H6）、苯乙烯（C8H8）三段的比例決定組成，而本檔引用的牌號（Stratasys ABS-ESD7）沒有公開比例，也沒有公開它的導電填料是什麼、佔多少。三個單體的化學式是確定的，比例不確定，所以原子個數算不出來。",
+    "sources": [
+     "Stratasys《ABS-ESD7 Material Datasheet》mds_fdm_absesd7_1026a，Mechanical/Thermal 表（ASTM D648）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 1000,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 1,000 kGy，附註「Protected by Benzene ring structure. Avoid high dose on high impact grades」。Sterigenics 表 2 寫高衝擊級別因為丁二烯比例高、沒有標準級別耐輻射。所以同樣叫 ABS，丁二烯多的那種會先出事。1,000 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "ABS-ESD7 (ACRYLONITRILE BUTADIENE STYRENE - ESD)",
+    "dataRef": "GSFC35106",
+    "manufacturerCode": "SYS",
+    "year": 2014,
+    "tmlPct": 0.75,
+    "cvcmPct": 0.01,
+    "wvrPct": 0.25,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過，但 TML 0.75 離 1.0 的合格線不遠——同一批工件換個厚度或換個列印參數就可能過不了。這是 Stratasys 的 FDM 列印材，不是射出成型的通用 ABS。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC35106，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": 101.4,
+    "criterion": {
+     "zh": "上限取熱變形溫度（264 psi／1.8 MPa，ASTM D648）101.4 °C。熱變形溫度不是連續使用溫度，是試片在固定荷重下變形到規定量的溫度，實際能連續用到幾度規格書沒寫。",
+     "en": "The upper bound is the heat deflection temperature at 264 psi (1.8 MPa) per ASTM D648, 101.4 °C. HDT is not a continuous-use rating; the datasheet gives no continuous service temperature."
+    },
+    "product": "ABS-ESD7",
+    "basis": "grade",
+    "grade": "文",
+    "notFound": [
+     "minC"
+    ],
+    "note": "同一張規格書的 66 psi（0.45 MPa）熱變形溫度是 104.6 °C。下限查不到：規格書沒有給。",
+    "sources": [
+     "Stratasys《ABS-ESD7 Material Datasheet》mds_fdm_absesd7_1026a，Mechanical/Thermal 表（ASTM D648）"
+    ]
+   }
+  },
+  {
+   "id": "pla",
+   "name": {
+    "zh": "聚乳酸（PLA）",
+    "en": "Polylactic acid (PLA)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠（可生物降解）",
+    "en": "Biodegradable thermoplastic"
+   },
+   "use": {
+    "zh": "3D 列印原型、可吸收骨釘與縫線",
+    "en": "3D-printed prototypes, resorbable pins and sutures"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C3H4O2",
+    "atoms": {
+     "C": 3,
+     "H": 4,
+     "O": 2
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "乳酸酯的重複單元。",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 5,
+    "rangeKGy": [
+     5,
+     50
+    ],
+    "atLeast": false,
+    "behaviour": "scission",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 的「Bioabsorbables / Polylactides」是 5–50 kGy，附註「Avoid multiple sterilization」。這是本檔所有高分子裡最低的一組，而且範圍的下緣 5 kGy 低於常用的 25 kGy 滅菌劑量——也就是說輻射滅菌對 PLA 本來就可能是個問題，這跟太空沒有關係。本檔的 limitKGy 取 5，偏保守。Nordion 沒有說 5 到 50 的差別來自什麼（分子量？結晶度？共聚比例？），表上沒寫，本檔也不補。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄"
+    ]
+   },
+   "vacuum": {
+    "product": "3D printed PLA (Yellow)",
+    "dataRef": "GFC36822",
+    "manufacturerCode": null,
+    "year": 2020,
+    "tmlPct": 0.75,
+    "cvcmPct": 0.01,
+    "wvrPct": 0.3,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過，TML 0.75 一樣離合格線不遠。資料庫這一列只寫「3D printed PLA (Yellow)」，沒有寫線材廠牌、沒有寫列印參數，製造商代碼也是空的——所以這是「某一捲黃色 PLA 線材印出來的件」的實測值，不能當成 PLA 的通用值。資料庫裡搜 polylactic 與 polylactide 都是 0 筆，這一筆是唯一的 PLA 紀錄。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GFC36822，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：那一列沒有牌號，沒有可以對應的規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "ss316l",
+   "name": {
+    "zh": "316L 不鏽鋼",
+    "en": "316L stainless steel"
+   },
+   "family": {
+    "zh": "金屬（沃斯田鐵系不鏽鋼）",
+    "en": "Metal (austenitic stainless steel)"
+   },
+   "use": {
+    "zh": "手術器械、骨釘骨板、支架、管路接頭",
+    "en": "Surgical instruments, bone screws and plates, stents, fittings"
+   },
+   "composition": {
+    "kind": "alloyMassPct",
+    "formula": null,
+    "atoms": null,
+    "massPct": {
+     "Cr": [
+      16.0,
+      18.0
+     ],
+     "Ni": [
+      10.0,
+      14.0
+     ],
+     "Mo": [
+      2.0,
+      3.0
+     ],
+     "Mn": [
+      null,
+      2.0
+     ],
+     "Si": [
+      null,
+      0.75
+     ],
+     "N": [
+      null,
+      0.1
+     ],
+     "P": [
+      null,
+      0.045
+     ],
+     "C": [
+      null,
+      0.03
+     ],
+     "S": [
+      null,
+      0.03
+     ],
+     "Fe": "balance"
+    },
+    "plus": [],
+    "grade": "文",
+    "basis": "class",
+    "notFound": [],
+    "note": "這是規格的成分範圍（UNS S31603；ASTM A240／ASME SA-240），不是某一爐的化驗值。[下限, 上限]；下限 null＝規格只訂上限。Fe 寫 balance＝其餘全部。",
+    "sources": [
+     "ATI《ATI 316L Austenitic Stainless Steel》產品頁成分表（UNS S31603；ASTM A240／ASME SA-240）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": null,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": null,
+    "product": null,
+    "basis": null,
+    "grade": "理",
+    "notFound": [
+     "limitKGy"
+    ],
+    "note": "查不到 316L 的輻射耐受劑量，而且這一格很可能本來就不該有數字。Nordion 與 AAMI TIR 17 那張表從頭到尾只有高分子，沒有任何一列是金屬；判準本身（斷裂伸長率掉 25%）是針對輻射讓高分子斷鏈或交聯設計的，金屬的晶格裡沒有這兩個機制。量級上：25 kGy＝25 kJ/kg 的吸收能量，若全部變成熱也只是讓鋼升溫數十 K 的量級（這一步是推的，本檔沒有引不鏽鋼的比熱）。Pérez Fontenla 2024 寫加速器的高分子常態劑量是 0.1–20 MGy、「Radiation effects generally become measurable above about 0.1 MGy」，那是高分子的門檻；金屬要出現位移損傷靠的是中子或離子的撞擊，不是伽瑪的劑量。本檔不因此填一個「很大的數字」：沒有查到 316L 在 25 kGy 下的機械性質實測，就留 null、等級記「理」。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Pérez Fontenla AT.《Plastics and Composite Materials》. CERN Accelerator School Proceedings, Sint-Michielsgestel, 2024. arXiv:2605.13506，第 1.7 節"
+    ]
+   },
+   "vacuum": {
+    "product": null,
+    "dataRef": null,
+    "manufacturerCode": null,
+    "year": null,
+    "tmlPct": null,
+    "cvcmPct": null,
+    "wvrPct": null,
+    "grade": "空",
+    "basis": null,
+    "notFound": [
+     "tmlPct",
+     "cvcmPct",
+     "wvrPct"
+    ],
+    "note": "查不到 316L 的 ASTM E595 實測。NASA 的庫是給有機材料用的，裸金屬很少送測。庫裡有的是別的牌號：302/304 不鏽鋼紮線帶（GSFC13545，1984）TML 0.00、CVCM 0.00、WVR 0.00，與 303 硫化不鏽鋼棒（GSFC08009，1976）TML 0.01、CVCM 0.00、WVR 0.00。同是沃斯田鐵系，但那不是 316L 的實測值，本檔不拿來頂替。真的要擔心的是表面：切削油、鈍化殘留、包裝接觸到的東西會出氣，金屬本體不會。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC13545，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查",
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC08009，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到一份寫明 316L 使用溫度範圍的一手規格書（ATI 的頁面是成分與機械性質）。",
+    "sources": []
+   }
+  },
+  {
+   "id": "ti64",
+   "name": {
+    "zh": "鈦合金 Ti-6Al-4V",
+    "en": "Titanium alloy Ti-6Al-4V"
+   },
+   "family": {
+    "zh": "金屬（α+β 鈦合金）",
+    "en": "Metal (α+β titanium alloy)"
+   },
+   "use": {
+    "zh": "人工關節柄、骨釘骨板、牙根植體",
+    "en": "Joint stems, bone screws and plates, dental implants"
+   },
+   "composition": {
+    "kind": "alloyMassPct",
+    "formula": null,
+    "atoms": null,
+    "massPct": {
+     "Al": [
+      5.5,
+      6.75
+     ],
+     "V": [
+      3.5,
+      4.5
+     ],
+     "Fe": [
+      null,
+      0.4
+     ],
+     "O": [
+      null,
+      0.2
+     ],
+     "C": [
+      null,
+      0.08
+     ],
+     "N": [
+      null,
+      0.05
+     ],
+     "H": [
+      null,
+      0.015
+     ],
+     "otherEach": [
+      null,
+      0.1
+     ],
+     "otherTotal": [
+      null,
+      0.4
+     ],
+     "Ti": "balance"
+    },
+    "plus": [],
+    "grade": "文",
+    "basis": "class",
+    "notFound": [],
+    "note": "規格的成分範圍，規格書 Table 1 的表頭寫的是 ASTM B348（棒材）；同一份文件的規格一覽還列了 ASTM B265、B381、F136 與 ISO 5832-3（F136 與 ISO 5832-3 是植入物級的 ELI）。不是某一爐的化驗值。",
+    "sources": [
+     "voestalpine Specialty Metals Europe《Titanium Grade 5 (Ti6Al4V)》規格書，Table 1 成分（ASTM B348）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": null,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": null,
+    "product": null,
+    "basis": null,
+    "grade": "理",
+    "notFound": [
+     "limitKGy"
+    ],
+    "note": "跟 316L 同一個理由：Nordion／AAMI TIR 17 的表沒有金屬那一列，斷裂伸長率掉 25% 的判準是為高分子設計的。查不到 Ti-6Al-4V 在 25 kGy 下的機械性質實測，留 null、等級記「理」。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Pérez Fontenla AT.《Plastics and Composite Materials》. CERN Accelerator School Proceedings, Sint-Michielsgestel, 2024. arXiv:2605.13506，第 1.7 節"
+    ]
+   },
+   "vacuum": {
+    "product": null,
+    "dataRef": null,
+    "manufacturerCode": null,
+    "year": null,
+    "tmlPct": null,
+    "cvcmPct": null,
+    "wvrPct": null,
+    "grade": "空",
+    "basis": null,
+    "notFound": [
+     "tmlPct",
+     "cvcmPct",
+     "wvrPct"
+    ],
+    "note": "查不到 Ti-6Al-4V 的 ASTM E595 實測。庫裡跟鈦有關的只有「TIFIN300 ANODIZE ON TITANIUM COUPON」（GSFC28429，2003）TML 0.00、CVCM 0.00、WVR 0.00——那量的是鈦試片上的陽極處理層，而且沒有寫合金牌號，不是 Ti-6Al-4V 的實測值。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC28429，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": 400.0,
+    "criterion": {
+     "zh": "上限抄規格書的「Temperature resistance up to approx. 400 °C」，同一份文件內文寫「remains mechanically stable up to approx. 400 °C」。規格書用的是 approx.，本檔照抄不精確化。",
+     "en": "The upper bound is the datasheet's \"Temperature resistance up to approx. 400 °C\"; the text says the alloy \"remains mechanically stable up to approx. 400 °C\". The source says approx.; it is copied as such."
+    },
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [
+     "minC"
+    ],
+    "note": "出處是 voestalpine 的《Titanium Grade 5 (Ti6Al4V)》規格書。basis 記 class、product 欄留空，是因為 400 °C 是整個 Grade 5 的說法，不是在某一爐、某一個產品形式上量出來的，不可以掛成某個牌號的實測值。下限查不到：規格書沒有給。",
+    "sources": [
+     "voestalpine Specialty Metals Europe《Titanium Grade 5 (Ti6Al4V)》規格書，Table 1 成分（ASTM B348）"
+    ]
+   }
+  },
+  {
+   "id": "nbr",
+   "name": {
+    "zh": "丁腈橡膠（NBR）",
+    "en": "Nitrile rubber (NBR)"
+   },
+   "family": {
+    "zh": "彈性體",
+    "en": "Elastomer"
+   },
+   "use": {
+    "zh": "手套、O 形環、活塞墊、瓶塞",
+    "en": "Gloves, O-rings, piston seals, vial stoppers"
+   },
+   "composition": {
+    "kind": "unknown",
+    "formula": null,
+    "atoms": null,
+    "massPct": null,
+    "plus": [],
+    "grade": "空",
+    "basis": null,
+    "notFound": [
+     "composition"
+    ],
+    "note": "查不到：NBR 是丁二烯（C4H6）與丙烯腈（C3H3N）的共聚物，丙烯腈含量（常見 18–50%）決定組成，而本檔引用的牌號（Marco Rubber B1000，70 Shore A）沒有公開丙烯腈含量，也沒有公開硫化系統與填料。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GFC37358，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 200,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 彈性體那一段「Nitrile」200 kGy，附註「Avoid multiple sterilization」。同一段的總註寫「All elastomers are subject to cross-linking. Avoid folds, coils, curves in the shape packaged」——也就是說彈性體在輻射下最常出事的不是整體強度，是被折著、繞著照出來的那個形狀被定死。Sterigenics 表 2 的 Nitrile 是「••• to ••••」，附註「Discolors」。200 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "Buna-N (NBR, Nitrile, Buna) O-Ring, Marco Rubber & Plastics B1000, 70 Shore A",
+    "dataRef": "GFC37358",
+    "manufacturerCode": null,
+    "year": 2023,
+    "tmlPct": 8.22,
+    "cvcmPct": 4.4,
+    "wvrPct": 0.34,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "差得很遠：TML 8.22% 是合格線的 8 倍、CVCM 4.40% 是 44 倍。同庫 PARKER N1818-75 黑色丁腈（GSFC20650，1992）是 TML 1.69、CVCM 0.25，也過不了；O-RING 1109（GSFC08123，1976）是 TML 8.35、CVCM 3.31。查到的丁腈牌號沒有一個過關。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GFC37358，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 Marco Rubber B1000 的規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "latex",
+   "name": {
+    "zh": "天然乳膠（天然橡膠）",
+    "en": "Natural rubber latex"
+   },
+   "family": {
+    "zh": "彈性體",
+    "en": "Elastomer"
+   },
+   "use": {
+    "zh": "手套、導管氣球、止血帶、瓶塞",
+    "en": "Gloves, catheter balloons, tourniquets, stoppers"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C5H8",
+    "atoms": {
+     "C": 5,
+     "H": 8
+    },
+    "massPct": null,
+    "plus": [
+     {
+      "what": {
+       "zh": "硫、硫化促進劑、填料，以及天然乳膠本身帶的蛋白質",
+       "en": "Sulfur, vulcanisation accelerators, fillers, and the proteins that come with natural latex"
+      },
+      "massPct": null
+     }
+    ],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [
+     "plus"
+    ],
+    "note": "atoms 只是順式-1,4-聚異戊二烯的重複單元。硫化後還有硫、促進劑與填料，天然乳膠還帶著蛋白質（乳膠過敏的來源）；本檔引用的那一列只有批號、沒有配方，比例查不到，plus 那一條的 massPct 是 null。",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 100,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "crosslink",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 彈性體那一段「Natural Rubber (Isoprene)」100 kGy，附註「Very stable with sulfur or resin cure systems」——耐不耐看硫化系統。Sterigenics 表 2 的 Natural rubber 是「••• to ••••」。100 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "LATEX GLOVE, LOT # 2429040185",
+    "dataRef": "GSFC29662",
+    "manufacturerCode": "MLP",
+    "year": 2006,
+    "tmlPct": 1.95,
+    "cvcmPct": 0.23,
+    "wvrPct": 0.29,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線都過不了（TML 1.95 > 1.0、CVCM 0.23 > 0.10），但沒有丁腈那麼離譜。同庫其他天然橡膠更糟：CP 1006 天然橡膠（GSFC04808，1973）TML 10.09、CVCM 3.14；乳膠外科管（GSFC06800，1975）TML 6.16、CVCM 1.44。另有兩筆 1986 年的乳膠手套（GSFC15350／15352）TML 2.18／2.22、CVCM 0.56／0.67，其中一筆是酒精萃取過的，萃取沒有把它救回合格線內。這一列只有批號、沒有廠牌與配方，所以是「某一批手套」的實測值。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC29662，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：那一列只有批號，沒有規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "epoxy",
+   "name": {
+    "zh": "環氧樹脂",
+    "en": "Epoxy resin"
+   },
+   "family": {
+    "zh": "熱固性塑膠",
+    "en": "Thermoset"
+   },
+   "use": {
+    "zh": "黏著、灌封、電子件固定、複合材料基材",
+    "en": "Adhesive bonding, potting, component staking, composite matrix"
+   },
+   "composition": {
+    "kind": "unknown",
+    "formula": null,
+    "atoms": null,
+    "massPct": null,
+    "plus": [],
+    "grade": "空",
+    "basis": null,
+    "notFound": [
+     "composition"
+    ],
+    "note": "查不到：環氧樹脂是樹脂與硬化劑現場混合反應出來的網狀結構，組成看配方與混合比；本檔引用的牌號（Hysol EA 9394）沒有公開配方。",
+    "sources": []
+   },
+   "radiation": {
+    "limitKGy": 1000,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": null,
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 熱固性那一段「Epoxies」1,000 kGy，附註「Many good formulations available. Success depends on joint design and application process」。但同一張表的黏著劑那一段，「Epoxy」只有 50–100 kGy，差了十倍，表上沒有解釋為什麼（可能是因為黏著層會先在界面出事，不是樹脂本體先壞，但表上沒寫，本檔不替它補）。本檔抄熱固性那一行的 1,000。Sterigenics 表 2 的 Epoxy 單次與重複滅菌都是最高等級。這是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "HYSOL EA 9394 A/B T/P",
+    "dataRef": "GSFC35745",
+    "manufacturerCode": "LTC",
+    "year": 2016,
+    "tmlPct": 1.73,
+    "cvcmPct": 0.01,
+    "wvrPct": 0.26,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "兩條線一過一不過：CVCM 0.01% 很低（合格線 0.10），TML 1.73% 過不了（合格線 1.0）。同一個牌號另外兩筆也一樣：GSFC09485（1967）TML 1.27、CVCM 0.01；GSFC36291（2018）TML 1.48、CVCM 0.02。三筆橫跨 51 年、不同製造商代碼，都是 TML 不過、CVCM 很低——跑掉的是不會凝結的小分子（多半是水與殘留溶劑），不是會在光學面結霧的那種。這是「不合格」不等於「會害到別人」的例子：TML 與 CVCM 要分開看。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC35745，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 Hysol EA 9394 的 Henkel 規格書。",
+    "sources": []
+   }
+  },
+  {
+   "id": "ptfe",
+   "name": {
+    "zh": "聚四氟乙烯（PTFE）",
+    "en": "Polytetrafluoroethylene (PTFE)"
+   },
+   "family": {
+    "zh": "熱塑性塑膠（氟聚合物）",
+    "en": "Fluoropolymer thermoplastic"
+   },
+   "use": {
+    "zh": "導管內襯、血管移植物、密封、低摩擦面",
+    "en": "Catheter liners, vascular grafts, seals, low-friction surfaces"
+   },
+   "composition": {
+    "kind": "repeatUnit",
+    "formula": "C2F4",
+    "atoms": {
+     "C": 2,
+     "F": 4
+    },
+    "massPct": null,
+    "plus": [],
+    "grade": "理",
+    "basis": "class",
+    "notFound": [],
+    "note": "",
+    "sources": [
+     "高分子的重複單元化學式（教科書常識；本檔只記原子個數，不另外算質量）"
+    ]
+   },
+   "radiation": {
+    "limitKGy": 5,
+    "rangeKGy": null,
+    "atLeast": false,
+    "behaviour": "scission",
+    "product": null,
+    "basis": "class",
+    "grade": "文",
+    "notFound": [],
+    "note": "Nordion 氟聚合物那一段「Polytetrafluoroethylene (PTFE)」5 kGy，附註「Liberates fluorine gas, disintegrates to powder. Avoid use.」——是整張表最低的幾個之一，而且低於常用的 25 kGy 滅菌劑量。Sterigenics 表 2 給 PTFE 單次滅菌「•（poor）」、重複滅菌「NL（not likely）」。本檔收 PTFE 是當對照組：它出氣極低但極不耐輻射，正好證明這兩條軸是分開的，不能互相推。5 kGy 是這一類的數字。",
+    "sources": [
+     "Nordion (Canada) Inc.《Gamma Compatible Materials Reference Guide》PCCS 121E，2017-01，〈Radiation Stability of Selected Medical Grade Polymers〉表的 Tolerance Level (kGy) 欄",
+     "Sterigenics《Material Consideration — Radiation Processing》WEB v3，表 2 與圖 A；該文件註明表 2 與圖 A 的原始資料是 AAMI TIR 17《Compatibility of materials subject to sterilization》"
+    ]
+   },
+   "vacuum": {
+    "product": "DYNEON TFM MODIFIED PTFE",
+    "dataRef": "GSFC34003",
+    "manufacturerCode": "MMM",
+    "year": 2013,
+    "tmlPct": 0.01,
+    "cvcmPct": 0.0,
+    "wvrPct": 0.0,
+    "grade": "文",
+    "basis": "grade",
+    "notFound": [],
+    "note": "整份資料裡出氣最低的一個：TML 0.01%、CVCM 0.00%、WVR 0.00%，離合格線兩個數量級。牌號是 3M 的 Dyneon TFM，屬於改質 PTFE（主鏈摻了少量全氟丙基乙烯醚），不是純 PTFE，資料庫材料名稱就這樣寫。同庫的純 PTFE 電纜絕緣與擠出披覆也都在 TML 0.01–0.03。但金屬背的 PTFE 軸承（DU-B，GSFC36411，2019）是 TML 4.38、CVCM 1.60——出事的是黏著層與基材，不是 PTFE。",
+    "sources": [
+     "NASA GSFC 出氣資料庫（ASTM E595：125 °C、24 小時、真空）資料編號 GSFC34003，https://etd.gsfc.nasa.gov/capabilities/outgassing-database/ ，2026-12-30 查"
+    ]
+   },
+   "temperature": {
+    "minC": null,
+    "maxC": null,
+    "criterion": null,
+    "product": null,
+    "basis": null,
+    "grade": "空",
+    "notFound": [
+     "minC",
+     "maxC"
+    ],
+    "note": "查不到：沒有回到 Dyneon TFM 的 3M 規格書。",
+    "sources": []
+   }
+  }
+ ]
+}

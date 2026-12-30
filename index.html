@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模擬太空醫材實驗室</title>
+<meta name="claude:search" content="模擬的太空醫材實驗室：鏡頭畫面上疊著現在的時間、太空站此刻的位置、世界地圖與今天的太空天氣（X 光、質子、地磁、太陽風）。把胰島素藥水拆成十層成分，放進艙內、冷藏或艙外，預測每個性質隨時間變多少。結果有六個軸的用量表、可以轉動的多維度向量圖、時間曲線與測試報告，可以改設計再比較，介面有中文與英文。環境數值取自公開的衛星與太空站資料；全部是預測，不是量測。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root {
+  /* 版面構想：左邊是一扇看進實驗室的窗（照片等級的畫面），四周是淺色的分析報告；數字一律等寬字，顏色只留給資料與狀態。 */
+  color-scheme: light;
+  --paper: #f2f3f4; --sheet: #ffffff; --ink: #191919; --mute: #666666; --rule: #d6d9dc; --accent: #0f4a96;
+  --cur: #257de0; --base: #f47230;                      /* 資料：現在的設計、基準 */
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;    /* 狀態：一定跟形狀與文字一起出現 */
+  /* 虛實光譜的兩端，只講證據強度、不講好壞。判定是否超標另外用形狀與文字表示，兩套視覺語言不可以混。
+     紅在安定性報告裡容易被讀成「不穩定」，所以圖例固定放在光譜條旁邊，不放在頁面邊角。 */
+  --spec-real: #ffffff; --spec-pred: #c62f30;
+  --display: "IBM Plex Sans Condensed", "Noto Sans TC", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Noto Sans TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; } /* 桌機：左右兩欄各自捲，整頁不捲 */
+body { background: var(--paper); color: var(--ink); font: 14px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { text-wrap: balance; }
+.num, td.num, output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+#app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(440px, 38vw, 600px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "view head" "view panel"; height: 100%; }
+
+/* ── 左：實驗室的畫面（上面疊著現在的時間、位置、世界地圖與今天的太空天氣），下面是時間軸 ── */
+#view { grid-area: view; display: grid; grid-template-rows: minmax(290px, 1fr) auto auto; min-width: 0; padding: 12px 0 0 12px; overflow-y: auto; }
+#feed { position: relative; display: grid; min-height: 0; }
+#stage { position: relative; background: #000; border-radius: 3px; overflow: hidden; min-height: 0; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#gl:focus-visible { outline-offset: -3px; outline-color: #fff; }
+.hud { position: absolute; color: #fff; font: 12px/1.4 var(--body); pointer-events: none; }
+#busy { background: rgba(12, 14, 16, .66); padding: 3px 8px; border-radius: 2px; text-wrap: balance; }
+#ovs { position: absolute; z-index: 2; inset: 10px 10px auto 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+.ov { color: #fff; background: rgba(12, 14, 16, .7); border-radius: 2px; font: 11.5px/1.55 var(--mono); font-variant-numeric: tabular-nums; min-width: 0; }
+#pos { flex: 0 1 auto; padding: 7px 11px 8px; }
+#pos .t { font-size: 15px; line-height: 1.4; } #pos .t b { font: 600 12px/1 var(--body); margin-right: 7px; padding: 2px 6px; border-radius: 2px; background: #fff; color: #111; vertical-align: 1.5px; }
+#pos .t.sim b { background: var(--warn); }
+#pos .dot::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; border: 1.5px solid #fff; } #pos .dot.on::before { background: #fff; }
+#pos .hot { box-shadow: inset 3px 0 0 var(--warn); padding-left: 8px; max-width: 46ch; }
+#pos .tag { font-family: var(--body); color: #d9d9d9; }
+#side { flex: 0 0 clamp(214px, 32%, 296px); padding: 6px; pointer-events: auto; }
+#side.big #wxs { display: none; }
+@media (min-width: 941px) { #feed { container-type: size; } }
+@media (min-width: 941px) and (max-width: 1060px) { #view { grid-template-rows: minmax(340px, 1fr) auto auto; } } /* 左欄窄的時候，左上的時間塊會折成比較多行：鏡頭畫面要留高一點，樣品座才有地方放 */
+@container (min-width: 640px) { #side.big { flex: 0 1 min(640px, calc((100cqh - 124px) * 2)); min-width: clamp(214px, 32%, 296px); } #ovs:has(#side.big) #pos { flex-shrink: 0; } } /* 放大的地圖連同圖說不能比鏡頭畫面高，也不能把左邊的時間擠掉；畫面不夠寬就不放大 */
+#mapBtn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; } #side.big #mapBtn { cursor: zoom-out; } #mapBtn:focus-visible { outline-color: #fff; }
+#map { display: block; width: 100%; aspect-ratio: 2 / 1; background: #0d2238; }
+#mapKey { font: 11px/1.5 var(--body); margin: 5px 2px 0; color: #ececec; }
+#wxs { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 9px; margin: 6px 2px 1px; align-items: baseline; }
+#wxs .h { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; margin-bottom: 1px; font: 600 12px/1.5 var(--body); } #wxs .h b { text-wrap: balance; } #wxs .h span { font-weight: 400; font-size: 11px; color: #d9d9d9; white-space: nowrap; }
+#wxs .h span.old { color: #fff; box-shadow: inset 3px 0 0 var(--warn); padding-left: 7px; }
+#wxs .k { font-family: var(--body); color: #d9d9d9; white-space: nowrap; } #wxs .n { text-align: right; font-weight: 500; white-space: nowrap; } #wxs .s { font-family: var(--body); color: #ececec; overflow-wrap: anywhere; } /* 放不下就換行，不截掉：有事件時等級（R2、S1、G3）一定要看得到 */
+#wxs .s.ev { color: #fff; box-shadow: inset 3px 0 0 var(--warn); padding-left: 7px; }
+#tele { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 8px 12px 0 0; font: 12px/1.45 var(--mono); font-variant-numeric: tabular-nums; }
+#tele span { background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px; padding: 2px 8px; }
+#tele b { font-family: var(--body); font-weight: 600; margin-right: 2px; }
+#tele .hot { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--warn); }
+#wx { min-width: 0; }
+.wxgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; } .wxside { grid-column: 1 / -1; min-width: 0; } #wxFx { margin: 4px 0 0; color: var(--ink); }
+#wxAt { color: var(--mute); } .key i.tri { width: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 6px solid var(--ink); } .key i.shade { height: 10px; box-sizing: border-box; border: 1px solid var(--rule); background: rgba(25, 25, 25, .06); }
+#fc { font-size: 11.5px; } #fc th { white-space: normal; word-break: keep-all; vertical-align: bottom; line-height: 1.25; } #fc th, #fc td { padding: 3px 6px; } #fc caption { caption-side: bottom; text-align: left; font-size: 11px; color: var(--mute); padding-top: 3px; }
+#now[aria-pressed="true"] { background: var(--ink); color: #fff; } #now::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; margin-right: 6px; } #now[aria-pressed="true"]::before { background: currentColor; }
+#busy { top: 50%; left: 50%; transform: translate(-50%, -50%); font: 13px var(--body); padding: 8px 14px; }
+#vtip { position: absolute; z-index: 3; pointer-events: none; }
+#veil { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .28s; }
+#veil.on { opacity: 1; }
+#time { padding: 10px 12px 8px 0; min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.tabs { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; margin-left: auto; }
+.tabs button { border: 0; background: var(--sheet); padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.tabs button + button { border-left: 1px solid var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.tabs button:focus-visible, #more:focus-visible { outline-offset: -3px; } .tabs button[aria-selected="true"]:focus-visible { outline-color: #fff; } /* 外框畫在按鈕裡面：畫在外面會被外層的圓角框與捲動範圍切掉 */
+#legend { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px 14px; font-size: 12px; color: var(--ink); min-height: 18px; margin-bottom: 2px; } /* 靠上排：預留兩行高度、只有一行字的時候，字不會被擺到中間 */
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 18px; height: 0; border-top: 2.5px solid var(--c, var(--ink)); }
+.key i.box { height: 10px; border: 0; background: var(--c); opacity: .5; }
+.key i.tick { width: 2px; height: 9px; border: 0; background: var(--ink); }
+.key i.dash { border-top: 2px dashed var(--c); }
+.plot { position: relative; } #chart { min-height: 150px; } /* 沒有曲線可畫時也留著圖的高度，上面的鏡頭畫面才不會跟著變大、樣品座跟著移位 */
+.plot svg { display: block; max-width: 100%; }
+.tip { position: absolute; z-index: 4; background: var(--ink); color: #fff; font: 12px/1.45 var(--body); padding: 6px 9px; border-radius: 3px; pointer-events: none; max-width: 240px; white-space: nowrap; }
+@media (min-width: 941px) { /* 左右兩欄的版面：一般的圖與「太空天氣」放在同一格，藏起來的那一個照樣佔位置，切分頁時整塊高度不變、上面的鏡頭與分頁那一列不會動 */
+  #time { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; } #time > .bar { grid-row: 1; } #legend { grid-row: 2; } #chart, #wx { grid-area: 3 / 1; }
+  #time > #chart[hidden], #time > #wx[hidden] { display: block !important; visibility: hidden; } #time > #chart[hidden] *, #time > #wx[hidden] * { visibility: hidden !important; } /* 裡面自己寫了 visibility="visible" 的（圖上的游標線）也要一起藏 */
+  #chart { min-height: 166px; } #wxPlot, #wxPlot2 { min-height: 143px; } /* 四張小圖排兩欄、各兩張，加上底下那一行字，跟其他分頁的圖一樣高 */
+  #wxAt { display: none; } /* 最新一筆是幾點：鏡頭畫面右上角已經寫了，這裡不重複，圖例才排得進一行 */
+  #wx { position: relative; } .fcbox, .wxmore { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 預報的機率已經寫在圖上，表只留給螢幕報讀；質子量測的限制寫在右邊第 8 節 */
+}
+.tip b { font-family: var(--mono); font-weight: 500; }
+svg .tk { font: 10.5px var(--mono); fill: var(--mute); }
+svg .ax { font: 600 10.5px var(--body); fill: var(--mute); }
+svg .nt, svg .lb, svg .ot { font: 11px var(--body); fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+svg .lb { font-weight: 600; font-size: 12px; } svg .ot { fill: var(--mute); font-size: 10.5px; }
+
+/* ── 右：分析報告 ── */
+#panel { grid-area: panel; overflow-y: auto; padding: 0 20px 24px; }
+#head { grid-area: head; margin: 0 20px; padding: 14px 0 12px; border-bottom: 2px solid var(--ink); }
+#head .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font: 600 19px/1.2 var(--display); letter-spacing: .01em; }
+#sub { color: var(--mute); font-size: 12.5px; margin-top: 2px; }
+#sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; align-items: center; margin-top: 10px; }
+#big { font: 500 38px/1 var(--mono); font-variant-numeric: tabular-nums; grid-row: span 2; }
+#big small { font-size: 16px; margin-left: 2px; } #big .word { font: 600 30px/1.2 var(--display); }
+#sumlab { font-size: 12.5px; color: var(--mute); }
+.verdict { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.verdict::before { content: ""; width: 11px; height: 11px; flex: none; background: var(--s); border-radius: 50%; }
+.verdict.out::before { border-radius: 0; } .verdict.unknown::before, .verdict.partial::before { background: none; border: 2px solid var(--mute); }
+#sumnote { grid-column: 1 / -1; font-size: 12.5px; margin-top: 6px; }
+.blk { padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
+.blk > h2 { font: 600 12.5px/1.3 var(--display); letter-spacing: .06em; color: var(--ink); margin-bottom: 4px; display: flex; gap: 8px; }
+.blk > h2 b { font-family: var(--mono); font-weight: 500; color: var(--mute); }
+.lead { color: var(--mute); font-size: 12.5px; margin-bottom: 10px; }
+.btn { border: 1px solid var(--ink); background: var(--sheet); padding: 4px 11px; border-radius: 3px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+@media (hover: hover) { .btn:hover, .tabs button:hover { background: #e6e8ea; } } /* 手機沒有游標：不加這個條件，按過之後旁邊那顆按鈕會一直留著灰底 */ .btn.solid, .tabs button[aria-selected="true"]:hover { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: .45; cursor: default; }
+/* 視窗矮、圖表在畫面外的時候，左欄底下貼一條「圖表在下面」（main.js 看圖有沒有露出一半）。它跟另外三塊疊在同一格裡再黏在底邊，所以那三塊的位置要寫死，不然自動排位會把它們擠到下面去 */
+#feed { grid-area: 1 / 1; } #tele { grid-area: 2 / 1; } #time { grid-area: 3 / 1; }
+#more { grid-area: 1 / 1 / 4 / 2; align-self: end; position: sticky; bottom: 0; z-index: 6; width: 100%; height: 24px; border: 0; border-top: 1px solid var(--rule); background: var(--paper); padding: 0; font-size: 12px; line-height: 22px; cursor: pointer; }
+@media (hover: hover) { #more:hover { background: #e6e8ea; } }
+.row2 { display: flex; flex-wrap: wrap; gap: 6px; }
+#parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+#parts label { display: flex; flex-wrap: wrap; gap: 2px 7px; align-items: center; padding: 5px 8px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; min-width: 0; }
+#parts label:has(input:checked) { border-color: var(--ink); }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+#parts em { font-style: normal; color: var(--mute); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
+#parts input { accent-color: var(--ink); width: 15px; height: 15px; margin: 0; flex: none; }
+#parts .sw { flex: none; }
+.form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+.form > label, .form > span.l { font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; width: max-content; max-width: 100%; }
+.seg label { cursor: pointer; position: relative; } .seg label + label { border-left: 1px solid var(--ink); } /* relative：藏起來的選項框留在自己的標籤裡，不會跑到捲動區外把整頁撐高 */
+.seg input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 4px 11px; background: var(--sheet); font-size: 13px; }
+.seg input:checked + span { background: var(--ink); color: #fff; } .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.slide { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
+input[type="range"] { width: 100%; accent-color: var(--ink); }
+input[type="number"], select { border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); padding: 3px 6px; width: 100%; }
+input[type="checkbox"] { accent-color: var(--ink); }
+.off { opacity: .42; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th { text-align: left; font-weight: 600; color: var(--mute); font-size: 11.5px; padding: 4px 6px; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+td { padding: 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; } .blk th.num { font-family: var(--body); } /* 欄名是字不是數字：不用等寬字，欄才不會被欄名撐寬 */
+#env td.num { white-space: normal; overflow-wrap: anywhere; max-width: 52%; }
+tr.top td { border-bottom: 0; padding-bottom: 1px; } tr.sub td { padding-top: 0; } tr.sub .why { margin-top: 0; } tr.sub details { margin-top: 0; } /* 一個項目兩列：數字一列，說明自己占滿一列 */
+.scroll { overflow-x: auto; }
+@media (max-width: 940px) { .fcbox { overflow-x: auto; } } /* 窄螢幕：預報表比畫面寬的時候在框裡左右捲，不要把整頁撐開 */
+.wn { display: none; color: var(--mute); font: 11.5px/1.5 var(--mono); } th .wn { font: inherit; font-weight: 400; }
+html[lang="zh-Hant"] th { word-break: keep-all; } /* 中文欄名可以換行的時候，也不要從詞的中間斷開（「剩餘含／量」） */
+.blk { container-type: inline-size; }
+@container (max-width: 480px) { /* 右邊這一欄在筆電上只有四百多寬，跟手機差不多：欄名可以換行、溫度範圍改寫在放法底下、英文的矩陣欄名直著寫。看的是這一節自己有多寬，不是視窗多寬 */
+  .blk th, .blk th.num { white-space: normal; vertical-align: bottom; line-height: 1.25; } .blk th, .blk td { padding-left: 4px; padding-right: 4px; } .wo { display: none; } .wn { display: block; } #axes td.num { white-space: normal; } #axes .g { white-space: normal; line-height: 1.3; padding: 2px 4px; } html[lang="zh-Hant"] #axes .g { white-space: nowrap; } .blk .meter { min-width: 52px; }
+  html[lang="en"] #matrix thead th span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; } #matrix td:first-child { white-space: normal; } }
+.meter { position: relative; height: 8px; background: #e3e5e7; border-radius: 2px; min-width: 70px; margin-top: 5px; }
+.meter i { position: absolute; inset: 0 auto 0 0; background: var(--cur); border-radius: 2px; min-width: 2px; }
+.meter.full i { background: var(--crit); } .meter.none { background: repeating-linear-gradient(135deg, #e3e5e7 0 4px, #f2f3f4 4px 8px); }
+.meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--base); }
+.why { color: var(--mute); font-size: 12px; margin-top: 3px; }
+.g { display: inline-block; min-width: 22px; text-align: center; font-size: 11.5px; line-height: 18px; border-radius: 2px; border: 1px solid var(--ink); padding: 0 4px; white-space: nowrap; }
+.g.c { background: var(--ink); color: #fff; } .g.p { border-style: dashed; } .g.n { border-color: var(--rule); color: var(--mute); } .g.x { border-color: transparent; color: var(--mute); }
+#matrix td { padding: 4px 3px; text-align: center; } #matrix td:first-child { text-align: left; white-space: nowrap; }
+#matrix button { border: 0; background: none; padding: 2px; cursor: pointer; border-radius: 3px; } #matrix button[aria-pressed="true"] { outline: 2px solid var(--accent); }
+#matrix tr.in td:first-child { font-weight: 600; } #matrix tr:not(.in) td:first-child { color: var(--mute); }
+.note { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--ink); padding: 8px 10px; font-size: 12.5px; margin-top: 8px; border-radius: 2px; }
+.sharebar { display: flex; height: 22px; border-radius: 2px; overflow: hidden; gap: 2px; margin: 6px 0 4px; }
+.sharebar i { display: block; min-width: 2px; }
+.kind { font-size: 11px; border: 1px solid var(--rule); border-radius: 2px; padding: 0 5px; white-space: nowrap; color: var(--mute); }
+.kind.m { border-color: var(--ink); color: var(--ink); }
+tr[data-here]:focus { outline: none; } tr[data-here]:focus-visible > td { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); } /* 用鍵盤按「套用」之後焦點停在這一列：外框畫在格子上，各家瀏覽器畫整列外框的結果不一樣 */
+details { margin-top: 8px; } summary { cursor: pointer; font-size: 12.5px; color: var(--accent); }
+ul.plain { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; } ul.plain li { margin-bottom: 4px; }
+#vec svg { display: block; width: 100%; height: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px; cursor: grab; }
+#vec { position: relative; }
+#vec svg, .plot svg { -webkit-user-select: none; user-select: none; } /* 在圖上拖曳的時候，字不要被反白選起來 */
+#report pre { white-space: pre-wrap; background: var(--sheet); border: 1px solid var(--rule); padding: 12px; font: 12px/1.6 var(--mono); max-height: 380px; overflow: auto; border-radius: 2px; margin: 8px 0 0; }
+a { color: var(--accent); }
+/* ── 候選配方的卡片與篩選表 ── */
+#cands { display: grid; gap: 7px; }
+#mixForm { display: grid; gap: 9px; }
+#mixForm .seek { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+#mixForm .seek input { min-width: 0; }
+#mixForm h4 { font: 600 12.5px/1.4 var(--body); margin: 4px 0 0; }
+#mixForm .got { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; font-size: 12.5px; }
+#mixForm .got b { font-weight: 600; }
+#mixForm .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 9px; align-items: end; }
+#mixForm label { display: block; font-size: 11.5px; color: var(--mute); margin-bottom: 2px; }
+#mixForm ul.ings { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+#mixForm ul.ings li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 9px; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 10px; font-size: 12.5px; }
+#mixForm ul.ings .why { grid-column: 1; margin: 0; }
+#mixForm .kohline { font: 11.5px/1.6 var(--mono); color: var(--mute); }
+#spec { margin-top: 11px; }
+#spec .bar { height: 9px; border-radius: 5px; border: 1px solid var(--rule); position: relative;
+  background: linear-gradient(to right, var(--spec-pred), var(--spec-real)); }
+#spec .pin { position: absolute; top: -4px; width: 2px; height: 15px; background: var(--ink); border-radius: 1px; }
+#spec .ends { display: flex; justify-content: space-between; font: 11px/1.5 var(--body); color: var(--mute); margin-top: 3px; }
+#spec .says { font-size: 12.5px; margin: 5px 0 0; }
+#akin .ing { border-left-width: 5px; border-left-style: solid; border-left-color: var(--rule); }
+#akin .ing .frac { font: 11px/1.5 var(--mono); color: var(--mute); float: right; }
+#spec .bar { box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+#akin { display: grid; gap: 9px; }
+#akin .ing { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 9px 12px; }
+#akin .ing > h3 { font: 600 13.5px/1.4 var(--body); display: inline; margin-right: 7px; }
+#akin .ing p { font-size: 12.5px; margin: 3px 0 0; }
+#akin .val { font: 500 13px/1.5 var(--mono); margin-top: 4px; }
+#akin ol.lent { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+#akin ol.lent li { font: 11.5px/1.5 var(--body); color: var(--mute); padding: 4px 0; border-top: 1px solid var(--rule); }
+#akin ol.lent li:first-child { border-top: 0; padding-top: 0; }
+#akin ol.lent b { font-weight: 600; color: var(--ink); display: block; overflow-wrap: anywhere; }
+#akin ol.lent .num { font: 11.5px/1.5 var(--mono); white-space: nowrap; }
+#akin ol.lent .near { display: block; }
+#akin .cav { color: var(--mute); font-size: 12px; margin-top: 5px; padding-left: 13px; text-indent: -13px; }
+#akin .cav::before { content: "\26A0\FE0E"; margin-right: 5px; }
+.cand { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 11px; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 9px 12px; }
+.cand.on { border-color: var(--ink); background: #e9eef6; }
+.cand h3 { font: 600 14px/1.35 var(--body); display: inline; margin-right: 7px; }
+.cand p, .cand .chips { grid-column: 1; }
+.cand .chips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; }
+.cand .chips i { font-style: normal; font: 11.5px/1.6 var(--mono); color: var(--mute); border: 1px solid var(--rule); border-radius: 2px; padding: 0 6px; background: var(--paper); }
+.cand .act { grid-row: span 3; }
+#screen table td.cell { padding: 0; }
+#screen td.cell button { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: right; padding: 7px 9px; cursor: pointer; }
+#screen td.cell.now { background: #e9eef6; } #screen td.cell.now button { font-weight: 600; }
+@media (hover: hover) { #screen td.cell button:hover { background: #e6e8ea; } }
+#screen .ice { color: #8a1c1c; }
+/* ── 往下看一層：麵包屑與每一層的列 ── */
+#crumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; font-size: 12px; color: var(--mute); margin-bottom: 9px; }
+#crumb button { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+#crumb b { color: var(--ink); font-weight: 600; } #crumb i { font-style: normal; color: var(--rule); }
+.rows { display: grid; gap: 5px; }
+.rows .r { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 11px; }
+.rows .r > b { font-weight: 600; } .rows .r em { font-style: normal; color: var(--mute); font-size: 12px; }
+.rows .r .num { font-size: 15px; }
+.rows .r.off { background: none; border-style: dashed; color: var(--mute); }
+.rows .r.go { cursor: pointer; } .rows button.go { border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; padding: 2px 4px; }
+.ladder { display: grid; gap: 6px; }
+.ladder .lv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 11px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 11px; }
+.ladder .ly { font: 11.5px/1.5 var(--mono); color: var(--mute); white-space: nowrap; }
+.ladder .nm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.ladder p { grid-column: 2; font-size: 12.5px; color: var(--mute); }
+@media (max-width: 440px) { .ladder .lv { grid-template-columns: minmax(0, 1fr); } .ladder p { grid-column: 1; } }
+
+/* ── 三步流程：步驟列、開場、進階收起、步驟按鈕 ── */
+#steps { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 11px 0 9px; }
+#steps ol { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+#steps li { display: flex; align-items: center; gap: 6px; color: var(--mute); }
+#steps li > button { display: flex; align-items: center; gap: 7px; border: 0; background: none; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; }
+#steps b { flex: none; width: 19px; height: 19px; border: 1px solid var(--rule); border-radius: 50%; font: 500 11px/17px var(--mono); text-align: center; color: var(--mute); }
+#steps li.on { color: var(--ink); } #steps li.on > button { font-weight: 600; } #steps li.on b { background: var(--ink); border-color: var(--ink); color: #fff; }
+#steps li.done { color: var(--ink); } #steps li.done b { border-color: var(--ink); color: var(--ink); }
+#steps .sep { flex: none; width: 13px; height: 1px; background: var(--rule); }
+@media (hover: hover) { #steps li > button:hover { text-decoration: underline; } }
+.eyebrow { font: 600 11.5px/1.4 var(--display); letter-spacing: .08em; color: var(--mute); text-transform: uppercase; }
+#panel .blk > h2:focus { outline: none; }
+#panel .blk { scroll-margin-top: 46px; } /* 捲到某一節時不要被黏在上面的步驟列蓋住 */
+h3.sub { font: 600 14px/1.35 var(--body); margin-top: 15px; }
+body[data-step="0"] #sum, body[data-step="1"] #sum, body[data-step="2"] #sum { display: none; } /* 前兩步先不給答案：結果是第三步的事 */
+#open { border-bottom: 0; }
+#open h2.big { font: 600 26px/1.2 var(--display); letter-spacing: .005em; margin: 6px 0 9px; display: block; }
+#open .lead { font-size: 13.5px; margin-bottom: 14px; }
+.stepcards { list-style: none; margin: 15px 0 0; padding: 0; display: grid; gap: 7px; }
+.stepcards li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 11px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 9px 12px; }
+.stepcards b { grid-row: span 2; align-self: start; font: 500 13px/1.45 var(--mono); color: var(--mute); }
+.stepcards h3 { font: 600 14px/1.35 var(--body); } .stepcards p { color: var(--mute); font-size: 12.5px; }
+.navbtns { display: flex; flex-wrap: wrap-reverse; gap: 8px; justify-content: space-between; padding: 15px 0 2px; }
+.navbtns .btn { padding: 6px 14px; }
+details.adv { margin-top: 13px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); }
+details.adv > summary { padding: 8px 11px; font-size: 12.5px; color: var(--ink); list-style: none; }
+details.adv > summary::-webkit-details-marker { display: none; }
+details.adv > summary::before { content: "\25B8"; color: var(--mute); margin-right: 7px; display: inline-block; }
+details.adv[open] > summary::before { transform: rotate(90deg); }
+details.adv > summary b { font-weight: 600; } details.adv > summary span { color: var(--mute); margin-left: 7px; font-size: 12px; }
+details.adv > .form, details.adv > .row2 { padding: 2px 11px 12px; }
+@media (hover: hover) { details.adv > summary:hover { background: #e6e8ea; } }
+tr.now td { background: #e9eef6; }
+[hidden] { display: none !important; }
+@media (max-width: 940px) {
+  html, body { height: auto; overflow: visible; } #app { display: block; height: auto; } #view { display: block; overflow: visible; padding: 10px 10px 0; } #feed { display: block; } #tele { padding-right: 0; } .wxgrid { grid-template-columns: 1fr; } #wxPlot2 { display: none; }
+  #ovs { position: static; display: block; } .ov { margin-top: 6px; border-radius: 3px; } #side, #side.big { max-width: none; } #mapBtn { cursor: default; } #stage { aspect-ratio: 4 / 3; min-height: 0; } #time { padding-right: 0; }
+  #panel { overflow: visible; padding: 0 16px 24px; } #head { margin: 0 10px; padding-top: 12px; } #pos .hot { max-width: none; } .tabs { margin-left: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--ink); width: 100%; } .tabs button, .tabs button + button { grid-column: span 2; border-left: 0; padding: 9px 4px; line-height: 1.25; } .tabs button:nth-child(n+4) { grid-column: span 3; } #more { display: none; } /* 五個分頁排成兩列（3＋2），不用橫滑才看得到最後一個 */ .ov { background: #24282c; }
+}
+@media (max-width: 440px) { #parts { grid-template-columns: 1fr; } .form { grid-template-columns: 1fr; gap: 4px 0; } .form > label, .form > span.l { margin-top: 6px; font-weight: 600; }
+  th { white-space: normal; vertical-align: bottom; line-height: 1.25; } th, td { padding-left: 4px; padding-right: 4px; } td.num .why { white-space: normal; } .wo { display: none; } #axes td.num { white-space: normal; } #axes .g { white-space: normal; line-height: 1.3; padding: 2px 4px; } html[lang="zh-Hant"] #axes .g { white-space: nowrap; } .meter { min-width: 52px; } /* 手機：表格不能比螢幕寬，欄名可以換行，次要的欄收起來 */
+  html[lang="en"] #matrix thead th span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; } #matrix td:first-child { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { #veil { transition: none; } }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="app">
+  <header id="head">
+    <div class="row"><h1 data-t="title"></h1><button id="lang" class="btn" type="button"></button></div>
+    <p id="sub"></p>
+    <div id="sum"><div id="big"></div><div id="sumlab"></div><div id="verdict"></div><div id="sumnote"></div></div>
+  </header>
+  <section id="view">
+    <div id="feed">
+      <div id="stage">
+        <canvas id="gl" tabindex="0"></canvas>
+        <div id="busy" class="hud" hidden></div>
+        <div id="vtip" class="tip" hidden></div>
+        <div id="veil"></div>
+      </div>
+      <div id="ovs">
+        <div id="pos" class="ov"></div>
+        <div id="side" class="ov">
+          <button id="mapBtn" type="button" aria-expanded="false"><canvas id="map"></canvas></button>
+          <p id="mapKey" hidden></p>
+          <div id="wxs"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tele" role="status"></div>
+    <div id="time">
+      <div class="bar">
+        <button id="now" class="btn" type="button" data-t="nowBtn" aria-pressed="true"></button>
+        <button id="play" class="btn solid" type="button"></button>
+        <label for="speed" data-t="speed"></label>
+        <select id="speed" style="width:auto"></select>
+        <div class="tabs" id="tabs" role="tablist"></div>
+      </div>
+      <div id="legend"></div>
+      <div id="chart" class="plot"></div>
+      <div id="wx" hidden></div>
+    </div>
+    <button type="button" id="more" data-t="below" hidden></button>
+  </section>
+  <aside id="panel">
+    <nav id="steps" aria-label="三個步驟"><ol></ol></nav>
+    <section class="blk" id="open" data-step="0">
+      <p class="eyebrow" data-t="title"></p>
+      <h2 class="big" data-t="openH"></h2>
+      <p class="lead" data-t="openP"></p>
+      <div class="row2"><button id="goRun" class="btn solid" type="button" data-t="openRun"></button><button id="goOwn" class="btn" type="button" data-t="openOwn"></button></div>
+      <ol class="stepcards"></ol>
+      <p class="note" id="openNote"></p>
+    </section>
+    <section class="blk" data-step="1"><h2><span data-t="hParts"></span></h2><p class="lead" data-t="pParts"></p>
+      <div id="cands"></div>
+      <details class="adv" id="advMix"><summary><b data-t="mixAdd"></b><span data-t="mixAddN"></span></summary>
+        <div style="padding:2px 11px 12px"><p class="why" style="margin:0 0 8px" data-t="mixLead"></p><div id="mixForm"></div></div></details>
+      <details class="adv" id="advNew"><summary><b data-t="candAdd"></b><span data-t="candAddN"></span></summary><div class="form" id="newCand"></div></details>
+      <details class="adv" id="adv1"><summary><b data-t="advLabel"></b><span data-t="adv1n"></span></summary><div class="row2" style="padding:2px 11px 12px"><p class="why" style="grid-column:1/-1;margin:0 0 4px" data-t="partsNote2"></p><div id="parts"></div><div class="row2" id="presets"></div></div></details>
+      <footer class="navbtns"><span></span><button id="go2" class="btn solid" type="button" data-t="nextBtn"></button></footer></section>
+    <section class="blk" data-step="2"><h2><span data-t="hDesign"></span></h2><p class="lead" data-t="pDesign"></p>
+      <div class="form">
+        <span class="l" data-t="where"></span><div class="seg" id="where" role="radiogroup"></div>
+        <p id="whereNote" class="why" style="grid-column:2/-1;margin-top:-6px"></p>
+        <label for="days" data-t="days"></label><div class="slide"><input id="days" type="range" min="1" max="1095" step="1"><input id="daysN" type="number" min="1" max="1095" step="1" aria-label="days"></div>
+      </div>
+      <h3 class="sub" data-t="hPulls"></h3><p class="lead" data-t="pPulls"></p><div id="pulls"></div>
+      <details class="adv" id="adv2"><summary></summary>
+        <div class="form">
+          <label for="finish" data-t="finish"></label><select id="finish"></select>
+          <label for="insul" data-t="insul"></label><div class="slide"><input id="insul" type="range" min="0" max="20" step="1"><output id="insulOut"></output></div>
+          <p id="finishHelp" class="why" style="grid-column:1/-1;margin-top:-6px"></p>
+          <label for="sealed" data-t="sealed"></label><div><input id="sealed" type="checkbox"> <span data-t="sealedOn" class="why"></span></div>
+          <span class="l" data-t="start"></span><output id="start"></output>
+        </div>
+        <div class="row2"><button id="setBase" class="btn solid" type="button" data-t="setBase"></button><button id="useBase" class="btn" type="button" data-t="useBase"></button><span id="baseNote" class="why" tabindex="-1" style="align-self:center"></span></div>
+      </details>
+      <footer class="navbtns"><button id="back2" class="btn" type="button" data-t="backBtn"></button><button id="go3" class="btn solid" type="button" data-t="runBtn"></button></footer>
+    </section>
+    <section class="blk" data-step="3"><h2><span data-t="hScreen"></span></h2><p class="lead" id="pScreen"></p>
+      <div id="screen" class="scroll"></div><p id="verdictLine" class="note" style="margin-top:11px"></p><div id="pullTable"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hAxes"></span></h2><p class="lead" id="pAxes"></p><div id="axes" class="scroll"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hVec"></span></h2><p class="lead" data-t="pVec"></p><div id="vec"></div><div id="vecKey" class="row2" style="margin-top:6px;gap:4px 14px;font-size:12px"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hAlts"></span></h2><p class="lead" data-t="pAlts"></p><div id="alts" class="scroll"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hMatrix"></span></h2><p class="lead" data-t="pMatrix"></p><div id="matrix" class="scroll"></div><div id="cell"></div></section>
+    <section class="blk" data-step="3" id="akinBlk" hidden><h2><span data-t="hAkin"></span></h2><div id="spec"></div><p class="lead" data-t="pAkin"></p><div id="akin"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hDrill"></span></h2><p class="lead" data-t="pDrill"></p>
+      <nav id="crumb" aria-label="往下看一層"></nav><div id="drill"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hEnv"></span></h2><p class="lead" data-t="pEnv"></p><div id="env" class="scroll"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hAssume"></span></h2><div id="assume"></div></section>
+    <section class="blk" data-step="3" id="report"><h2><span data-t="hReport"></span></h2><p class="lead" data-t="pReport"></p>
+      <div class="row2"><button id="copy" class="btn solid" type="button" data-t="copy"></button><span id="copied" class="why" style="align-self:center"></span></div><pre id="reportText" tabindex="0"></pre>
+      <footer class="navbtns"><button id="back3" class="btn" type="button" data-t="againBtn"></button><span></span></footer></section>
+  </aside>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
