@@ -79,7 +79,8 @@ function planName(p) {
   return `${T.wh.outside}${T.dot}${L(finishes.finishes[p.finish].name).replace(/\s*[（(].*?[）)]/g, '')}${p.insulationMm ? `${T.plus}${T.insul} ${p.insulationMm} ${T.mm}` : ''}`;
 }
 function partsName(ids) { const hit = Object.entries(PRESETS).find(([, v]) => (v ?? product.parts.map(q => q.id)).join() === ids.join()); return hit ? T.presets[hit[0]] : ids.map(short).join(T.sep); }
-const grid = (xs, ys, x) => { const i = Math.min(xs.length - 2, Math.max(0, Math.floor(x / xs[1]))), a = ys[i], b = ys[i + 1]; return a === null || b === null ? null : a + (b - a) * Math.min(1, Math.max(0, (x - xs[i]) / xs[1])); };
+const cell = (xs, x) => { const i = xs.findIndex(v => v > x); return i <= 0 ? (x <= xs[0] ? 0 : xs.length - 2) : i - 1; }; // 時間格不一定等距：有回程時最後會多幾個點
+const grid = (xs, ys, x) => { const i = cell(xs, x), a = ys[i], b = ys[i + 1]; return a === null || b === null ? null : a + (b - a) * Math.min(1, Math.max(0, (x - xs[i]) / xs[1])); };
 const interp = (xs, ys, x) => { // 跟 grid 一樣是直線內插，但格子可以不等距
   let a = 0, b = xs.length - 1; if (x <= xs[0]) return ys[0]; if (x >= xs[b]) return ys[b];
   while (b - a > 1) { const m = (a + b) >> 1; if (xs[m] <= x) a = m; else b = m; }
@@ -177,6 +178,7 @@ function setParts(ids) {
 }
 
 // ── 時間游標 ──
+const endS = r => r.t[r.t.length - 1] * DAY; // 時間軸的終點：有回程時比 plan.days 多幾天
 const tempAt = (r, s) => (s <= DAY ? r.firstDay.tempC[Math.min(r.firstDay.tS.length - 1, Math.round(s / 60))] : grid(r.t, r.tempC.mean, s / DAY));
 const iceDay = r => r.events.find(e => e.type === 'freeze')?.tDays ?? Infinity; // 第一次結冰是第幾天（沒結冰就是無限大）。標示寫結冰過就不能用，這一刻之後的剩餘含量只是照液態的算法往下算，畫面上不當成結果
 // 結冰是熱模型算出來的，缺安定性數據（溫度那一軸留空）照樣看得出來，所以 limitingAxis 不會寫結冰：凡是「這一份結不結冰」都用 iced，不然同一格在篩選表寫結冰、點進去卻一個字都沒提
@@ -185,7 +187,7 @@ const iceAt = r => (iceDay(r) === Infinity ? r.daysToLimit : iceDay(r)); // 結�
 function frostAt(r, s) {
   if (r.plan.where !== 'outside') return 0;
   if (s <= DAY) { const k = r.firstDay.frozen[Math.min(r.firstDay.tS.length - 1, Math.round(s / 60))]; return k > 0 ? Math.max(.4, k) : 0; }
-  const i = Math.min(r.t.length - 1, Math.ceil(s / DAY / r.t[1] - 1e-9)); return r.tempC.mean[i] < FREEZE ? 1 : r.tempC.min[i] < FREEZE ? .5 : 0;
+  const i = Math.min(r.t.length - 1, cell(r.t, s / DAY) + 1); return r.tempC.mean[i] < FREEZE ? 1 : r.tempC.min[i] < FREEZE ? .5 : 0;
 }
 let slow = 0;
 function moved(jump = false) {
@@ -195,12 +197,12 @@ function moved(jump = false) {
   chart?.cursor(S.tab === 'day1' ? S.cursor / 3600 : S.cursor / DAY); vec?.cursor(S.cursor / DAY / product.model.daysPerMonth.value); world?.set(t); renderTele(); tickWx();
 }
 function syncClock() { $('play').textContent = S.playing ? T.pause : T.play; $('play').setAttribute('aria-pressed', S.playing); $('now').setAttribute('aria-pressed', S.now); }
-function goNow() { S.playing = false; S.now = true; syncClock(); S.cursor = Math.min(S.result ? S.result.plan.days * DAY : Infinity, Math.max(0, Date.now() / 1000 - S.t0)); moved(true); } // 回到現在：時間照真實的時鐘走
-function scrub(s) { S.playing = false; S.now = false; syncClock(); S.cursor = Math.min(S.result.plan.days * DAY, Math.max(0, s)); moved(true); }
-function setPlaying(on) { if (on && S.result && S.cursor >= S.result.plan.days * DAY) S.cursor = 0; S.playing = on; S.now = false; syncClock(); slow = 0; moved(); } // 按暫停時讀數補畫一次，不然文字會停在前一次更新，跟畫面差最多半分鐘
+function goNow() { S.playing = false; S.now = true; syncClock(); S.cursor = Math.min(S.result ? endS(S.result) : Infinity, Math.max(0, Date.now() / 1000 - S.t0)); moved(true); } // 回到現在：時間照真實的時鐘走
+function scrub(s) { S.playing = false; S.now = false; syncClock(); S.cursor = Math.min(endS(S.result), Math.max(0, s)); moved(true); }
+function setPlaying(on) { if (on && S.result && S.cursor >= endS(S.result)) S.cursor = 0; S.playing = on; S.now = false; syncClock(); slow = 0; moved(); } // 按暫停時讀數補畫一次，不然文字會停在前一次更新，跟畫面差最多半分鐘
 let last = performance.now();
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!S.result) return; const end = S.result.plan.days * DAY;
+  requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!S.result) return; const end = endS(S.result);
   if (S.now) { S.cursor = Math.min(end, Math.max(0, Date.now() / 1000 - S.t0)); moved(); }
   else if (S.playing) { S.cursor = Math.min(end, S.cursor + dt * S.speed); const done = S.cursor >= end; if (done) setPlaying(false); moved(done); }
 }
