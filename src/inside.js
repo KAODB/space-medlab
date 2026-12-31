@@ -6,6 +6,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HATCHES, HOME, hatchTo } from './bays.js';
 import { kindOf } from './parts.js';
+import { createHand } from './hand.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const R = .2, CELL = .5; // 鏡頭當成半徑 20 公分的球；碰撞用 50 公分的格子
@@ -144,6 +145,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   // ── 鏡頭：拖曳轉頭、W A S D 或方向鍵、空白鍵與 Shift 上下、滾輪前後。失重：放開按鍵還會滑一小段 ──
   const kibo = defs.get('kibo'), home0 = new T.Vector3().fromArray(HOME.at).add(new T.Vector3().fromArray(kibo?.position ?? [0, 0, 0]));
   const camera = new T.PerspectiveCamera(70, 1, .03, 60), pos = home0.clone(), vel = new T.Vector3();
+  const hand = createHand(camera, { scene }); // 第一人稱的手：掛在鏡頭底下，所以鏡頭本身也要進場景
   let yaw = HOME.yaw, pitch = HOME.pitch, flight = null, here = null;
   const keys = new Set(), fwd = new T.Vector3(), side = new T.Vector3(), upv = new T.Vector3(0, 1, 0), e = new T.Euler(0, 0, 0, 'YXZ');
   const aim = () => { e.set(pitch, yaw - Math.PI / 2, 0); camera.quaternion.setFromEuler(e); camera.position.copy(pos); }; // yaw 0 ＝ 看向 +X（左舷，希望號裡面就是往氣閘）
@@ -189,7 +191,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
       vel.multiplyScalar(Math.exp(-dt / .45));
       if (vel.lengthSq() > 1e-8) { const to = slide(pos, vel.clone().multiplyScalar(dt)), want = pos.clone().addScaledVector(vel, dt); if (to.distanceToSquared(want) > 1e-10) vel.multiplyScalar(.3); pos.copy(to); }
     }
-    aim(); const w = whereIs(pos); if (w && w !== here) { here = w; around(w); lightUp(w); if (live.has(w)) reflect(w); onEnter(w); }
+    aim(); hand.update(dt, vel.length()); const w = whereIs(pos); if (w && w !== here) { here = w; around(w); lightUp(w); if (live.has(w)) reflect(w); onEnter(w); }
   }
 
   // ── 點與滑過 ──
@@ -259,7 +261,8 @@ export async function createInside({ base = '', renderer, film = null, modules, 
   wanted = new Set([start, ...near.get(start)]); await load(start); here = null; step(0); await Promise.allSettled([...near.get(start)].map(load)); reflect(start);
 
   return {
-    scene, camera, boxes, update: step, attach, detach, visit, jump, home, mark, frame, load,
+    scene, camera, boxes, hand, update: step, attach, detach, visit, jump, home, mark, frame, load,
+    /** 畫面正中央瞄到什麼（第一人稱的準心打到的東西） */ aimAt(el) { const b = el.getBoundingClientRect(); return hitAt(b.left + b.width / 2, b.top + b.height / 2, el); },
     get here() { return here; }, get at() { return pos.toArray(); }, get loaded() { return [...live.keys()]; }, // at：鏡頭現在的位置，測試用 neighbours: id => [...(near.get(id) ?? [])],
     /** 加進射線的其他東西（例如樣品座的瓶子）：打到的話回它的 userData */ set extra(list) { extra.splice(0, extra.length, ...list); },
     get pose() { return { at: pos.toArray(), yaw, pitch }; }, set pose(p) { pos.fromArray(p.at); yaw = p.yaw; pitch = p.pitch; aim(); },

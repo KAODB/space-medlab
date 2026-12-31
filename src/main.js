@@ -12,6 +12,7 @@ import { buildCandidate, EXCIPIENT_IDS, stockSpec } from './cands.js';
 import { buildMix, validateMix } from './mix.js';
 import { parseIntake, toIntakeJson, INTAKE_TEMPLATE } from './intake.js';
 import { parseTempLog, outsideRange, TLOG_TEMPLATE } from './tlog.js';
+import { mcScript, readMc, sdFromLambda, toJaspCsv } from './jasp.js';
 import { loadKoh, measured } from './koh.js';
 import { explainMix } from './akin.js';
 import { lambdaOfIngredient, lambdaOfResult, spectrum } from './lambda.js';
@@ -31,7 +32,7 @@ const SUPERSEDED = new Set(['自由基全部算在胰島素頭上，沒有扣掉
 
 const PLACES = ALTS.slice(0, 3); // 篩選表的三個地方：艙內、冷藏、艙外不包白色塑膠
 const BLANK_MIX = () => ({ name: '', active: null, others: [], limitPct: 95, stability: null, seeking: null, msg: null, picks: null, priorClass: '' }); // 使用者正在配的那一份
-const S = { tlog: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
+const S = { tlog: null, range: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
 let findMod = null; const getFind = async () => (findMod ??= await import('./find.js'));
 let product, env, finishes, raw, tiers, stage = null, board = null, vec = null, chart = null, world = null, T = UI.zh;
 
@@ -340,7 +341,7 @@ async function bootStage() {
     stage = await createStage($('gl'), { env, modules, racks, onHover: tipVial, onState: s => { box.hidden = !s.loading; box.textContent = T.loading; },
       onPick: i => { if (i !== S.pick) useCand(i); }, onInsidePick: h => board?.pick(h), onInsideHover: (h, x, y) => board?.hover(h, x, y) });
     box.hidden = true; stage.setSamples(vialTags()); reframe(); moved(true); await showWhere(); moved(true);
-    bootBoard(modules, iss).catch(err => console.error('實驗室的看板開不起來', err));
+    bootBoard(modules, iss).then(() => aimWatch(true)).catch(err => console.error('實驗室的看板開不起來', err));
     if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => stage.preload().catch(() => {}), 1200); // 桌機：先在背景把艙外載好
   } catch (err) { console.error(err); box.hidden = false; box.textContent = T.noGl; }
 }
@@ -487,19 +488,23 @@ function renderPullTable() {
 // ── 候選配方 ──
 // 架上十個位置本來放的是同一瓶藥水的十個放大倍率：自由度太低。
 // 現在這一步選的是「要測哪幾個配方」：原廠、改過的、自己填安定性數據的虛擬配方。
-const CAND_DEFS = [{ key: 'a' }, { key: 'b', drop: ['glycerol'] }, { key: 'c', stability: { lowC: 25, lowLossPct: 1, highC: 40, highLossPct: 6 } }];
+const CAND_DEFS = [{ key: 'a' }, { key: 'b', dropBiggest: true }, { key: 'c', stability: { lowC: 25, lowLossPct: 1, highC: 40, highLossPct: 6 } }];
+const exName = (lang, id) => SHORT[id]?.[lang] ?? id; // 使用者自己配的成分不在短名表裡，就用他填的名字
 function makeCand(spec, label, note) {
   const cand = buildCandidate(raw.product, spec), id = cand.isStock ? null : cand.product.id;
   if (id && !others.has(id)) addProduct(id, cand.product, cand.product); // 背景執行緒也要有這一份
   return { spec, cand, id, label, note };
 }
 function initCands() {
-  const s = stockSpec(raw.product);
-  S.cands = CAND_DEFS.map(d => {
-    const spec = { ...s, name: UI.zh.candName[d.key] };
-    if (d.drop) spec.excipients = Object.fromEntries(Object.entries(s.excipients).filter(([id]) => !d.drop.includes(id)));
+  const s = stockSpec(raw.product), exIds = Object.keys(s.excipients ?? {});
+  S.cands = CAND_DEFS.flatMap(d => {
+    const gone = d.dropBiggest ? [...exIds].sort((a, b) => s.excipients[b] - s.excipients[a])[0] : null; // 拿掉配方裡佔最多的那一味，哪一味由這個藥自己的成分決定，不寫死甘油
+    if (d.dropBiggest && !gone) return []; // 這個藥沒有可拿掉的成分，就不給這個候選
+    const pick = (grp, lang) => { const v = UI[lang][grp][d.key]; return typeof v === 'function' ? v(grp === 'candName' ? exName(lang, gone) : s.unitsPerMl) : v; };
+    const spec = { ...s, name: pick('candName', 'zh') };
+    if (gone) spec.excipients = Object.fromEntries(Object.entries(s.excipients).filter(([id]) => id !== gone));
     if (d.stability) spec.stability = d.stability;
-    return makeCand(spec, { zh: UI.zh.candName[d.key], en: UI.en.candName[d.key] }, { zh: UI.zh.candNote[d.key], en: UI.en.candNote[d.key] });
+    return [makeCand(spec, { zh: pick('candName', 'zh'), en: pick('candName', 'en') }, { zh: pick('candNote', 'zh'), en: pick('candNote', 'en') })];
   });
   S.pick = Math.min(S.pick, S.cands.length - 1); useCand(S.pick, false); stage?.setSamples(vialTags());
 }
@@ -671,6 +676,80 @@ function renderTlogNote() {
   }
   if (g.movedToCabin) bits.push(T.tlogToCabin);
   el.textContent = bits.join(T.semi);
+}
+
+// 第一人稱的準心：每 150 毫秒看一次畫面正中央瞄到什麼，在準心下面寫一行。
+// 按 E 就等於在那個點按一下滑鼠——艙內本來就處處可放，有準心才看得出來。
+let aimTimer = null;
+function aimTick() {
+  const on = stage?.mode === 'inside' && stage.inside && board;
+  const dot = $('aim'), tip = $('aimTip');
+  if (!dot || !tip) return;
+  dot.hidden = !on;
+  if (!on) { tip.hidden = true; return; }
+  let h = null;
+  try { h = stage.inside.aimAt($('gl')); } catch { h = null; }
+  if (!h) { tip.hidden = true; return; }
+  const name = board.labelOf(h);
+  const key = h.kind === 'hatch' ? T.aimHatch : h.kind === 'mark' ? T.aimMark : T.aimKey;
+  tip.innerHTML = `${name ? `<b>${esc(name)}</b>` : ''}<kbd>${esc(key)}</kbd>`;
+  tip.hidden = false;
+}
+function aimWatch(on) {
+  clearInterval(aimTimer); aimTimer = null;
+  if (on) aimTimer = setInterval(aimTick, 150);
+  else { const d = $('aim'), t = $('aimTip'); if (d) d.hidden = true; if (t) t.hidden = true; }
+}
+
+// R 按一下才載：整個 R 約 11 MB，不能拖慢開頁。載一次就留著，第二次按是秒回。
+// 跑在訪客自己的瀏覽器裡（webR，R 編譯成 WebAssembly），沒有伺服器，資料不出這台機器。
+let rBoot = null;
+const getR = () => (rBoot ??= import('https://webr.r-wasm.org/latest/webr.mjs').then(async ({ WebR }) => { const r = new WebR({ interactive: false }); await r.init(); return r; }));
+
+function rInputs() { // 這一次的結果換成 R 要的四個數字：兩個點估計、兩個散佈
+  const res = S.result;
+  if (!res?.final?.loss || res.final.loss.heatPct === null) return null;
+  const c = S.cands[S.pick]?.cand ?? null;
+  const m = lambdaOfResult({ limitingAxis: res.final.limitingAxis ?? null, provenance: c?.provenance ?? null, built: c });
+  // 原廠配方不走自由配方那條路，lambdaOfResult 兩項都給不出 λ。但它的兩項證據強度是知道的：
+  // 熱安定性就是這個藥自己量到的兩個溫度點（25 與 37 °C，見 data/insulin.json 的 activationEnergy）→ λ=1；
+  // 輻射靠氫氧自由基速率常數，而整個分子的實測值沒查到（proteinKOH.measured 是 null）→ 全靠類推，λ=0。
+  const maker = c?.dataSource === 'maker';
+  const stab = m.stability ?? (maker ? 1 : null);
+  const mix = m.mix ?? (maker ? (product.model.proteinKOH?.measured == null ? 0 : 1) : null);
+  return { heatPct: res.final.loss.heatPct, radPct: res.final.loss.radPct ?? 0, sdHeat: sdFromLambda(stab), sdRad: sdFromLambda(mix), lambda: m.lambda ?? (maker ? Math.min(stab ?? 1, mix ?? 1) : null) };
+}
+
+async function runRange() {
+  const inp = rInputs(), note = $('rNote'), box = $('rOut');
+  box.innerHTML = '';
+  if (!inp) { note.textContent = T.rNoResult; return; }
+  note.textContent = T.rLoading;
+  try {
+    const webR = await getR(), t0 = performance.now();
+    note.textContent = T.rRunning;
+    const g = readMc(await webR.evalRString(mcScript(inp)));
+    S.range = g;
+    const fold = x => Math.exp(x).toFixed(1); // 對數標準差換成「幾倍」，看得懂的單位
+    box.innerHTML = `<p class="note" style="margin:0 0 4px"><b>${esc(T.rDone(fix(g.mid, 2), fix(g.lo, 2), fix(g.hi, 2)))}</b></p>
+      <p class="why" style="margin:0">${esc(g.shareHeat === null ? T.rShareNone : T.rShare(Math.round(g.shareHeat * 100), Math.round(g.shareRad * 100)))}</p>
+      <p class="why" style="margin:0">${esc(T.rSd(fold(inp.sdHeat), fold(inp.sdRad)))}</p>`;
+    note.textContent = T.rWhere(Math.round(performance.now() - t0));
+  } catch (e) { note.textContent = T.rFail(e?.message ?? String(e)); }
+}
+
+function saveJaspCsv() {
+  const res = S.result, inp = rInputs();
+  if (!res) { $('rNote').textContent = T.rNoResult; return; }
+  const g = S.range, name = `space-medlab-${res.plan.where}-${res.plan.days}d.csv`;
+  saveFile(name, toJaspCsv([{
+    formulation: L(S.cands[S.pick]?.label ?? { zh: '', en: '' }), place: res.plan.where, days: res.plan.days,
+    tempC: fix(res.tempC.mkt.at(-1), 2), doseGy: res.final.doseGy === null ? '' : res.final.doseGy.toPrecision(4),
+    predicted_remaining_pct: res.final.remainingPct === null ? '' : fix(res.final.remainingPct, 3),
+    ci_low_pct: g ? fix(g.lo, 3) : '', ci_high_pct: g ? fix(g.hi, 3) : '',
+    evidence_lambda: inp?.lambda ?? '', source: 'model, not measured',
+  }]), 'text/csv');
+  $('rNote').textContent = T.rCsvDone(name);
 }
 
 async function runTempLog(file) {
@@ -1056,6 +1135,15 @@ function wire() {
   $('parts').addEventListener('change', e => setParts(product.parts.map(p => p.id).filter(id => $(`p-${id}`).checked)));
   $('presets').addEventListener('click', e => { const k = e.target.dataset.preset; if (k) setParts(PRESETS[k] ?? product.parts.map(p => p.id)); });
   $('where').addEventListener('change', e => setPlan({ where: e.target.value }));
+  addEventListener('keydown', e => { // E：把樣品放在準心瞄到的地方。輸入框裡打字時不算
+    if (e.code !== 'KeyE' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
+    if (!(stage?.mode === 'inside' && stage.inside && board)) return;
+    const h = stage.inside.aimAt($('gl')); if (!h) return;
+    e.preventDefault(); board.pick(h);
+  });
+  $('rRun').addEventListener('click', runRange);
+  $('rCsv').addEventListener('click', saveJaspCsv);
   $('tlogOpen').addEventListener('click', () => $('t-file').click());
   $('tlogTpl').addEventListener('click', () => saveFile('space-lab-temperature-log-template.csv', TLOG_TEMPLATE, 'text/csv'));
   $('tlogClear').addEventListener('click', () => { S.tlog = null; setPlan({ tempProfile: null }); steady(() => { syncForm(); renderTlogNote(); }); });

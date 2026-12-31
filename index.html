@@ -72,6 +72,14 @@ h1, h2, h3, p { margin: 0; } h1, h2, h3 { text-wrap: balance; }
 #now[aria-pressed="true"] { background: var(--ink); color: #fff; } #now::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; margin-right: 6px; } #now[aria-pressed="true"]::before { background: currentColor; }
 #busy { top: 50%; left: 50%; transform: translate(-50%, -50%); font: 13px var(--body); padding: 8px 14px; }
 #vtip { position: absolute; z-index: 3; pointer-events: none; }
+/* 第一人稱的準心：看著哪裡就可以把樣品放在哪裡 */
+#aim { position: absolute; left: 50%; top: 50%; width: 17px; height: 17px; margin: -9px 0 0 -9px; z-index: 3; pointer-events: none; opacity: .72; }
+#aim::before, #aim::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 3px #000a; }
+#aim::before { left: 7.5px; top: 0; width: 2px; height: 17px; }
+#aim::after { left: 0; top: 7.5px; width: 17px; height: 2px; }
+#aimTip { position: absolute; left: 50%; top: calc(50% + 18px); transform: translateX(-50%); z-index: 3; pointer-events: none; max-width: 60%; text-align: center; font-size: 12px; line-height: 1.5; color: #fff; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+#aimTip b { display: block; font-size: 13px; }
+#aimTip kbd { display: inline-block; margin-top: 2px; padding: 0 5px; border: 1px solid #fff8; border-radius: 3px; font: inherit; opacity: .85; }
 #veil { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .28s; }
 #veil.on { opacity: 1; }
 #time { padding: 10px 12px 8px 0; min-width: 0; }
@@ -323,6 +331,8 @@ tr.now td { background: #e9eef6; }
         <canvas id="gl" tabindex="0"></canvas>
         <div id="busy" class="hud" hidden></div>
         <div id="vtip" class="tip" hidden></div>
+        <div id="aim" aria-hidden="true" hidden></div>
+        <div id="aimTip" hidden></div>
         <div id="veil"></div>
       </div>
       <div id="ovs">
@@ -405,6 +415,9 @@ tr.now td { background: #e9eef6; }
     <section class="blk" data-step="3"><h2><span data-t="hAlts"></span></h2><p class="lead" data-t="pAlts"></p><div id="alts" class="scroll"></div></section>
     <section class="blk" data-step="3"><h2><span data-t="hMatrix"></span></h2><p class="lead" data-t="pMatrix"></p><div id="matrix" class="scroll"></div><div id="cell"></div></section>
     <section class="blk" data-step="3" id="akinBlk" hidden><h2><span data-t="hAkin"></span></h2><div id="spec"></div><p class="lead" data-t="pAkin"></p><div id="akin"></div></section>
+    <section class="blk" data-step="3"><h2><span data-t="hR"></span></h2><p class="lead" data-t="pR"></p>
+      <div class="row2" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="rRun" data-t="rRun"></button><button type="button" class="btn" id="rCsv" data-t="rCsv"></button></div>
+      <p id="rNote" class="why" style="margin-top:8px"></p><div id="rOut"></div></section>
     <section class="blk" data-step="3"><h2><span data-t="hDrill"></span></h2><p class="lead" data-t="pDrill"></p>
       <nav id="crumb" aria-label="往下看一層"></nav><div id="drill"></div></section>
     <section class="blk" data-step="3"><h2><span data-t="hEnv"></span></h2><p class="lead" data-t="pEnv"></p><div id="env" class="scroll"></div></section>

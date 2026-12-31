@@ -215,6 +215,8 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     el.innerHTML = `${name ? `<b>${esc(name)}</b><br>` : ''}${esc(what ?? t.tipPut)}`; el.hidden = false;
     const b = $('stage').getBoundingClientRect(); el.style.left = `${Math.max(4, Math.min(x - b.left + 14, b.width - el.offsetWidth - 4))}px`; el.style.top = `${Math.min(y - b.top + 16, b.height - el.offsetHeight - 4)}px`;
   }
+  /** 準心瞄到的這個點叫什麼（第一人稱用；艙口與既有實驗點不回名字，那兩種另有提示） */
+  function labelOf(h) { return !h || h.kind === 'mark' || h.kind === 'hatch' ? null : L(placeOf(h, places, iss).label); }
   draw();
-  return { pick, hover, draw, close, get size() { return lab.size; }, reset(next) { raw = next; lab.reset(next); }, places, show };
+  return { pick, hover, draw, close, labelOf, get size() { return lab.size; }, reset(next) { raw = next; lab.reset(next); }, places, show };
 }
