@@ -383,6 +383,17 @@ tr.now td { background: #e9eef6; }
           <label for="sealed" data-t="sealed"></label><div><input id="sealed" type="checkbox"> <span data-t="sealedOn" class="why"></span></div>
           <span class="l" data-t="start"></span><output id="start"></output>
         </div>
+        <div class="form" style="margin-top:12px">
+          <p class="why" style="grid-column:1/-1;margin:0 0 2px" data-t="tlogLead"></p>
+          <div class="row2" style="grid-column:1/-1;gap:6px;flex-wrap:wrap">
+            <button id="tlogOpen" class="btn" type="button" data-t="tlogFile"></button>
+            <button id="tlogTpl" class="btn" type="button" data-t="tlogTemplate"></button>
+            <button id="tlogClear" class="btn" type="button" data-t="tlogClear" hidden></button>
+            <input id="t-file" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+          </div>
+          <label for="t-low" data-t="tlogRange"></label><div class="row2" style="gap:6px"><input id="t-low" type="number" step="any" inputmode="decimal" placeholder="2"><input id="t-high" type="number" step="any" inputmode="decimal" placeholder="8"></div>
+          <p id="tlogNote" class="why" style="grid-column:1/-1;margin:0" role="status"></p>
+        </div>
         <div class="row2"><button id="setBase" class="btn solid" type="button" data-t="setBase"></button><button id="useBase" class="btn" type="button" data-t="useBase"></button><span id="baseNote" class="why" tabindex="-1" style="align-self:center"></span></div>
       </details>
       <footer class="navbtns"><button id="back2" class="btn" type="button" data-t="backBtn"></button><button id="go3" class="btn solid" type="button" data-t="runBtn"></button></footer>

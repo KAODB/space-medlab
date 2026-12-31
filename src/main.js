@@ -10,6 +10,8 @@ import { schedule, dateOf } from './pulls.js';
 import { drilldown } from './report.js';
 import { buildCandidate, EXCIPIENT_IDS, stockSpec } from './cands.js';
 import { buildMix, validateMix } from './mix.js';
+import { parseIntake, toIntakeJson, INTAKE_TEMPLATE } from './intake.js';
+import { parseTempLog, outsideRange, TLOG_TEMPLATE } from './tlog.js';
 import { loadKoh, measured } from './koh.js';
 import { explainMix } from './akin.js';
 import { lambdaOfIngredient, lambdaOfResult, spectrum } from './lambda.js';
@@ -29,7 +31,7 @@ const SUPERSEDED = new Set(['自由基全部算在胰島素頭上，沒有扣掉
 
 const PLACES = ALTS.slice(0, 3); // 篩選表的三個地方：艙內、冷藏、艙外不包白色塑膠
 const BLANK_MIX = () => ({ name: '', active: null, others: [], limitPct: 95, stability: null, seeking: null, msg: null, picks: null, priorClass: '' }); // 使用者正在配的那一份
-const S = { step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
+const S = { tlog: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
 let findMod = null; const getFind = async () => (findMod ??= await import('./find.js'));
 let product, env, finishes, raw, tiers, stage = null, board = null, vec = null, chart = null, world = null, T = UI.zh;
 
@@ -521,6 +523,7 @@ function renderCands() {
 }
 // ── 自由配方：任何藥 ──
 // 使用者填藥名 → PubChem 查結構與描述符 → mix.js 組成產品。查不到實測速率常數的成分，koh.js 會向最像的化合物類推。
+// 也可以把一整張配方表（CSV 或 JSON）帶進來：檔案只在自己的瀏覽器裡解析，不上傳任何地方。
 const kohChip = prov => { const k = prov.map(x => x.kind); return `${T.cData}${T.colon}${k.includes('readAcross') ? T.mixKoh.readAcross : k.every(x => x === 'measured') ? T.mixKoh.measured : T.gapName.notFound}`; };
 
 function makeMixCand(mix) {
@@ -547,6 +550,13 @@ function renderMixForm() {
     ? `<div class="got"><span class="why">${esc(T.mixPickOne)}</span><div class="row2" style="margin-top:5px;gap:4px">${S.mix.picks.list.map(n => `<button class="btn" type="button" data-pick="${esc(n)}" data-which="${w}">${esc(n)}</button>`).join('')}</div></div>`
     : '');
   $('mixForm').innerHTML = `
+    <p class="why" style="margin:0 0 6px">${esc(T.intakeLead)}</p>
+    <div class="row2" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button type="button" class="btn" id="intakeOpen">${esc(T.intakeFile)}</button>
+      <button type="button" class="btn" id="intakeTpl">${esc(T.intakeTemplate)}</button>
+      <button type="button" class="btn" id="intakeSave"${m.active ? '' : ' disabled'}>${esc(T.intakeSave)}</button>
+      <input id="m-file" type="file" accept=".csv,.tsv,.json,.txt,text/csv,application/json" hidden>
+    </div>
     <h4>${esc(T.mixActive)}</h4>
     <div class="seek"><input id="m-seek" type="text" placeholder="${esc(T.mixFind)}" value="${esc(keepSeek)}" autocomplete="off"><button type="button" class="btn" id="mixSeek">${esc(T.mixGo)}</button></div>
     ${m.active ? got(m.active) : ''}${picks('active')}
@@ -605,6 +615,76 @@ function addMixOther() {
   S.mix.others.push({ ...hit, mgPerMl: mg, role: $('m-orole').value });
   S.mix.pending = null; S.mix.msg = null; $('m-oseek').value = '';
   steady(renderMixForm);
+}
+
+// ── 帶自己的樣品進來：一張配方表進來、配好的存回去 ──
+// 檔案在使用者自己的瀏覽器裡讀，沒有上傳；要查的只有成分名稱（本機 903 筆，查不到才問 PubChem）。
+function saveFile(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+async function runIntake(file) {
+  let got;
+  try { got = parseIntake(await file.text()); }
+  catch (err) {
+    const list = err.issues ?? [{ zh: err.message, en: err.message }];
+    S.mix = { ...S.mix, msg: { zh: `${UI.zh.intakeBad}${list.map(x => x.zh).join(T.semi)}`, en: `${UI.en.intakeBad}${list.map(x => x.en).join('; ')}` } };
+    return steady(renderMixForm);
+  }
+  const m = BLANK_MIX(), missed = [];
+  m.name = got.name; m.container = got.container ?? 'vial'; m.stability = got.stability;
+  if (got.limitPct !== null) m.limitPct = got.limitPct;
+  for (const [i, row] of got.rows.entries()) {
+    S.mix = { ...m, msg: { zh: UI.zh.intakeLooking(i + 1, got.rows.length, row.name), en: UI.en.intakeLooking(i + 1, got.rows.length, row.name) } };
+    steady(renderMixForm);
+    let hit = seekLocal(row.name);
+    if (!hit) {
+      try { const { findCompound } = await getFind(); hit = await findCompound(row.name, { suggestFallback: false }); } catch { hit = null; }
+      await new Promise(r => setTimeout(r, 220)); // PubChem 每秒最多 5 個請求：一味一味慢慢問
+    }
+    if (!hit) { missed.push(row.name); continue; } // 查不到的不要安靜跳過：最後一次說清楚是哪幾味
+    if (row.role === 'active') m.active = { ...hit, mgPerMl: row.mgPerMl };
+    else m.others.push({ ...hit, mgPerMl: row.mgPerMl, role: row.role });
+  }
+  const n = (m.active ? 1 : 0) + m.others.length;
+  S.mix = { ...m, msg: missed.length
+    ? { zh: `${UI.zh.intakeDone(n)}${T.semi}${UI.zh.intakeMissed(missed.join(T.sep))}`, en: `${UI.en.intakeDone(n)}; ${UI.en.intakeMissed(missed.join(', '))}` }
+    : { zh: UI.zh.intakeDone(n), en: UI.en.intakeDone(n) } };
+  steady(renderMixForm);
+}
+
+// ── 自己量到的溫度紀錄 ──
+// 紀錄變成升降溫程序（plan.tempProfile），這一趟就照它走，不再用固定的艙溫。
+function tlogLimit(id) { const v = $(id)?.value.trim(); return v === '' || v === undefined ? null : (Number.isFinite(+v) ? +v : null); }
+
+function renderTlogNote() {
+  const g = S.tlog, el = $('tlogNote'); if (!el) return;
+  $('tlogClear').hidden = !g;
+  if (!g) { el.textContent = ''; return; }
+  const bits = [T.tlogDone(g.n, sig(g.days, 3), sig(g.minC, 3), sig(g.maxC, 3)), T.tlogFit(g.points.length, sig(g.maxErrorC, 2))];
+  if (g.days < S.plan.days) bits.push(T.tlogShort(sig(g.days, 3)));
+  const lowC = tlogLimit('t-low'), highC = tlogLimit('t-high');
+  if (lowC !== null || highC !== null) {
+    const r = outsideRange(g.raw, { lowC, highC });
+    bits.push(r.hours > 0 ? T.tlogOut(sig(r.hours, 3), sig(r.pct, 2), sig(r.worstC, 2)) : T.tlogIn);
+  }
+  if (g.movedToCabin) bits.push(T.tlogToCabin);
+  el.textContent = bits.join(T.semi);
+}
+
+async function runTempLog(file) {
+  let g;
+  try { g = parseTempLog(await file.text()); }
+  catch (err) {
+    const list = err.issues ?? [{ zh: err.message, en: err.message }];
+    $('tlogNote').textContent = `${T.tlogBad}${list.map(x => L(x)).join(T.semi)}`;
+    return;
+  }
+  g.movedToCabin = S.plan.where === 'outside'; // 艙外的溫度由熱模型算，程序只用在艙內或冷藏
+  S.tlog = g;
+  setPlan({ ...(g.movedToCabin ? { where: 'cabin' } : {}), tempProfile: g.points });
+  steady(() => { syncForm(); renderTlogNote(); });
 }
 
 function addMixCand() {
@@ -976,6 +1056,11 @@ function wire() {
   $('parts').addEventListener('change', e => setParts(product.parts.map(p => p.id).filter(id => $(`p-${id}`).checked)));
   $('presets').addEventListener('click', e => { const k = e.target.dataset.preset; if (k) setParts(PRESETS[k] ?? product.parts.map(p => p.id)); });
   $('where').addEventListener('change', e => setPlan({ where: e.target.value }));
+  $('tlogOpen').addEventListener('click', () => $('t-file').click());
+  $('tlogTpl').addEventListener('click', () => saveFile('space-lab-temperature-log-template.csv', TLOG_TEMPLATE, 'text/csv'));
+  $('tlogClear').addEventListener('click', () => { S.tlog = null; setPlan({ tempProfile: null }); steady(() => { syncForm(); renderTlogNote(); }); });
+  $('t-file').addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void runTempLog(f); });
+  for (const id of ['t-low', 't-high']) $(id).addEventListener('change', () => renderTlogNote()); // 保存範圍只影響那一句話，不用重算
   $('finish').addEventListener('change', e => setPlan({ finish: e.target.value }));
   $('insul').addEventListener('input', e => { $('insulOut').textContent = +e.target.value ? `${e.target.value} ${T.mm}` : T.noInsul; });
   $('insul').addEventListener('change', e => setPlan({ insulationMm: +e.target.value }));
@@ -997,11 +1082,18 @@ function wire() {
   $('mixForm').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pick) { const box = $(b.dataset.which === 'active' ? 'm-seek' : 'm-oseek'); box.value = b.dataset.pick; S.mix.picks = null; return void seekDrug(b.dataset.which); }
+    if (b.id === 'intakeOpen') return $('m-file').click();
+    if (b.id === 'intakeTpl') return saveFile('space-lab-formulation-template.csv', INTAKE_TEMPLATE, 'text/csv');
+    if (b.id === 'intakeSave') return saveFile(`space-lab-formulation-${new Date().toISOString().slice(0, 10)}.json`, toIntakeJson(S.mix), 'application/json');
     if (b.id === 'mixSeek') return void seekDrug('active');
     if (b.id === 'mixSeekO') return void seekDrug('other');
     if (b.id === 'mixAddOther') return addMixOther();
     if (b.id === 'mixMake') return addMixCand();
     const d = b.dataset.drop; if (d !== undefined) { S.mix.others.splice(+d, 1); steady(renderMixForm); }
+  });
+  $('mixForm').addEventListener('change', e => { // 選了檔案：讀完就把 input 清掉，同一個檔案才選得了第二次
+    if (e.target.id !== 'm-file') return;
+    const f = e.target.files?.[0]; e.target.value = ''; if (f) void runIntake(f);
   });
   $('mixForm').addEventListener('keydown', e => { if (e.key === 'Enter' && String(e.target.id).startsWith('m-')) { e.preventDefault(); if (e.target.id === 'm-seek') seekDrug('active'); else if (e.target.id === 'm-oseek') seekDrug('other'); } });
   $('newCand').addEventListener('click', e => { if (e.target.id === 'addCand') addCand(); });

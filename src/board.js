@@ -8,6 +8,7 @@ import { loadOps, coldLeft, crewTime, fitOf } from './ops.js';
 import { loadPower, fitPower, heatOut, downlink } from './power.js';
 import { loadSafety, checkSafety } from './safety.js';
 import { loadIss } from './iss.js';
+import { worstLeg } from './mission.js';
 
 export function createBoard({ stage, raw, field, iss, modules, budget, trip, ride, ops, power, safety, ctx }) {
   const $ = id => document.getElementById(id), { esc } = ctx, T = () => ctx.T(), L = x => ctx.L(x);
@@ -134,7 +135,11 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     return `<label>${esc(sfT.h)}</label><div><span class="why">${esc(sfT.sum(r.counts.pass, r.counts.fail, r.counts.unknown))}${T().dot}${esc(line)}</span>
       <details><summary class="why">${esc(sfT.cClause)}</summary><ul class="plain why">${li}</ul></details></div>`;
   }
-  const results = p => (byPlace.get(p.id) ?? []).map(e => `<li>${esc(L(e.cand.label))}${e.setC ? `${T().dot}${e.setC.value} °C` : ''}${e.ret ? `${T().dot}${esc(L(trip.modes[e.ret].name))}` : ''}${T().dot}${esc(T().daysN(e.days))}${T().colon}${e.error ? esc(T().labFail) : e.result ? `${ctx.badge(e.result.final)} ${leftOf(e.result)}` : esc(T().labRun)}</li>`).join('');
+  const worstLine = e => { // 有上行或回程時多一行：這一趟掉最多的是哪一段
+    const w = e.result && worstLeg(e.result); if (!w || !(w.lostPct > 0)) return '';
+    return `<span class="why" style="display:block">${esc(T().legWorst(L(w.name), w.lostPct.toFixed(2), w.sharePct === null ? '—' : Math.round(w.sharePct)))}</span>`;
+  };
+  const results = p => (byPlace.get(p.id) ?? []).map(e => `<li>${esc(L(e.cand.label))}${e.setC ? `${T().dot}${e.setC.value} °C` : ''}${e.ret ? `${T().dot}${esc(L(trip.modes[e.ret].name))}` : ''}${T().dot}${esc(T().daysN(e.days))}${T().colon}${e.error ? esc(T().labFail) : e.result ? `${ctx.badge(e.result.final)} ${leftOf(e.result)}` : esc(T().labRun)}${worstLine(e)}</li>`).join('');
 
   // ── 右邊欄：所有實驗，與真實太空站的比較 ──
   // 外框（比較表、表頭、按鈕）只畫一次：算到一半時整塊重畫的話，按鈕會在按下到放開之間被換掉，瀏覽器就不送 click
