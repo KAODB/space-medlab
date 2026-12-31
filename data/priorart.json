@@ -1,0 +1,661 @@
+{
+ "schema": "priorart/1",
+ "fetchedAt": "2026-12-31",
+ "about": {
+  "zh": "前人把藥、液體與耗材送上太空時，在這一趟的哪一段改了什麼、為什麼改。每一筆都出自一份公開文件，寫得出是原文明說的還是推論的。挑的範圍是跟藥水保存直接相關的：容器與材料、溫度與冷鏈、保存期限、發射振動、輻射、回地面怎麼驗。資料出自醫材上太空研究庫的拆解表（105 件器材、395 筆改動），這裡只取其中跟藥水有關的一小部分。",
+  "en": "What earlier teams changed, and why, when they flew drugs, fluids and consumables, arranged by the leg of the journey it applies to. Every entry comes from a public document and says whether the source states it outright or whether it is an inference. The selection is limited to what bears directly on holding a solution: container and materials, temperature and the cold chain, shelf life, launch vibration, radiation, and how it is tested back on the ground. The data comes from the teardown tables of the medical-devices-in-spaceflight library (105 devices, 395 changes); only the part that concerns solutions is taken here."
+ },
+ "sources": [
+  {
+   "id": "ivgen-tm2011",
+   "type": "agency-report",
+   "org": "NASA Glenn Research Center 與 ZIN Technologies",
+   "title": "Final Report for Intravenous Fluid Generation (IVGEN) Spaceflight Experiment（NASA/TM-2011-217033）",
+   "url": "https://ntrs.nasa.gov/citations/20110014585",
+   "fetchedAt": "2026-12-13",
+   "license": "NASA 技術報告，公眾領域；引用時標明來源，不得暗示 NASA 背書",
+   "read": "全文（§1–§7）"
+  },
+  {
+   "id": "checs-catalog",
+   "type": "agency-report",
+   "org": "NASA（ISS 組員健康照護系統）",
+   "title": "CHeCS Medical Hardware Catalog v10.0",
+   "url": "https://ntrs.nasa.gov/citations/20205008269",
+   "fetchedAt": "2026-12-13",
+   "license": "NASA 技術報告，公眾領域；引用時標明來源，不得暗示 NASA 背書",
+   "read": "全文"
+  },
+  {
+   "id": "blue2019-pharmacy",
+   "type": "journal",
+   "org": "Blue RS 等",
+   "title": "Supplying a pharmacy for NASA exploration spaceflight: challenges and current understanding（npj Microgravity 2019;5:14，PMC6565689）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6565689/",
+   "fetchedAt": "2026-12-13",
+   "license": "開放取用期刊論文",
+   "read": "全文（分裝相關段落與保存期表）"
+  },
+  {
+   "id": "soma-inspiration4",
+   "type": "journal",
+   "org": "Overbey EG 等",
+   "title": "Collection of biospecimens from the Inspiration4 mission establishes the standards for the Space Omics and Medical Atlas (SOMA)（Nat Commun 2024，PMID 38862509）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11166662/",
+   "fetchedAt": "2026-12-13",
+   "license": "開放取用期刊論文",
+   "read": "全文"
+  },
+  {
+   "id": "vams-polaris",
+   "type": "journal",
+   "org": "Mampre D 等",
+   "title": "Volumetric Absorptive Microsampling During Spaceflight for Analysis of Acetaminophen Pharmacokinetics in Whole Blood（J Clin Pharmacol 2026，doi 10.1002/jcph.70240）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13422013/",
+   "fetchedAt": "2026-12-13",
+   "license": "開放取用期刊論文",
+   "read": "全文"
+  },
+  {
+   "id": "rhealth-iws2023",
+   "type": "agency-report",
+   "org": "Miller RS 等（KBR、ZIN、NASA JSC、rHEALTH LLC、NASA GRC）",
+   "title": "rHEALTH ONE Demonstration Aboard ISS: A Microfluidic Bioanalyzer Based on Sheath/Hydrodynamic Focusing Flow Cytometry（NTRS 20230001079）",
+   "url": "https://ntrs.nasa.gov/citations/20230001079",
+   "fetchedAt": "2026-12-13",
+   "license": "NASA 技術報告，公眾領域；引用時標明來源，不得暗示 NASA 背書",
+   "read": "全文"
+  },
+  {
+   "id": "artemis-drysaliva",
+   "type": "agency-report",
+   "org": "NASA 人類研究計畫",
+   "title": "Monitoring of Deep Space Physiology via Dry Saliva Sampling during Artemis Missions (Artemis Biomarkers) - Project Update（NTRS 20260002312）",
+   "url": "https://ntrs.nasa.gov/citations/20260002312",
+   "fetchedAt": "2026-12-13",
+   "license": "NASA 技術報告，公眾領域；引用時標明來源，不得暗示 NASA 背書",
+   "read": "摘要"
+  },
+  {
+   "id": "no-airway-2024",
+   "type": "journal",
+   "org": "Karlsson LL 等",
+   "title": "Pulmonary nitric oxide in astronauts before and during long-term spaceflight（Front Physiol 2024，PMID 38357501）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10864557/",
+   "fetchedAt": "2026-12-13",
+   "license": "開放取用期刊論文",
+   "read": "全文"
+  },
+  {
+   "id": "suiteride-axiom",
+   "type": "company-release",
+   "org": "Axiom Space",
+   "title": "Burjeel diabetes research（任務部落格）",
+   "url": "https://axiomspace.com/mission-blog/burjeel-diabetesresearch",
+   "fetchedAt": "2026-12-13",
+   "license": "廠商公開的任務說明；這裡只引用它自己寫的做法",
+   "read": "全文"
+  },
+  {
+   "id": "suiteride-national",
+   "type": "news",
+   "org": "The National",
+   "title": "UAE-led research shows insulin pens and monitors can work in space（2025-09-27）",
+   "url": "https://www.thenationalnews.com/future/space/2025/09/27/uae-led-research-shows-insulin-pens-and-monitors-can-work-in-space",
+   "fetchedAt": "2026-12-13",
+   "license": "新聞報導；只用來佐證公開講過的做法，不當技術數據",
+   "read": "全文"
+  }
+ ],
+ "entries": [
+  {
+   "id": "pack-repack",
+   "deviceId": "D-11",
+   "device": {
+    "zh": "太空用藥品包裝與保存（太空站醫藥包的藥品子包）",
+    "en": "Packaging and storage of spaceflight pharmaceuticals (the drug subpacks of the station medical kits)"
+   },
+   "legs": [
+    "up-ground"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "藥品從原廠包裝重新分裝進太空用的包裝",
+    "en": "Drugs are repacked out of the manufacturer's container into spaceflight packaging"
+   },
+   "why": {
+    "zh": "原廠標的保存期限只適用原廠自己的容器。分裝之後那個期限不再成立，因為穩定性試驗做的是另一個容器。要帶自己的藥上去，第一件要回答的事就是：換了包裝之後，保存期限還剩多少。",
+    "en": "The shelf life on the label applies to the manufacturer's own container. Once the drug is repacked that figure no longer holds, because the stability testing was done in a different container. For anyone flying their own drug, this is the first question to answer: how much shelf life is left once the packaging changes."
+   },
+   "basis": "stated",
+   "sourceId": "blue2019-pharmacy",
+   "gates": [],
+   "where": {
+    "zh": "分裝與保存期那幾段",
+    "en": "The sections on repackaging and shelf life"
+   }
+  },
+  {
+   "id": "suborbital-first",
+   "deviceId": "H-13",
+   "device": {
+    "zh": "Suite Ride：市售胰島素筆加連續血糖監測",
+    "en": "Suite Ride: an off-the-shelf insulin pen with continuous glucose monitoring"
+   },
+   "legs": [
+    "up-ground"
+   ],
+   "codes": [
+    "O"
+   ],
+   "what": {
+    "zh": "先在次軌道飛行照 ISO 指引驗過筆的給藥量，再上太空站",
+    "en": "The pen's delivered dose was verified against the ISO guidance on a suborbital flight before it went to the station"
+   },
+   "why": {
+    "zh": "次軌道那一趟便宜得多、排得到，而且已經有失重與發射負載。先在那裡證明給藥量沒跑掉，再去談軌道任務。",
+    "en": "A suborbital flight is far cheaper and easier to book, and it already provides weightlessness and launch loads. Showing there that the delivered dose holds comes before asking for an orbital slot."
+   },
+   "basis": "stated",
+   "sourceId": "suiteride-axiom",
+   "gates": [],
+   "where": {
+    "zh": "任務部落格的做法段",
+    "en": "The method section of the mission blog"
+   }
+  },
+  {
+   "id": "dry-launch",
+   "deviceId": "C-03",
+   "device": {
+    "zh": "rHEALTH ONE 流式細胞儀",
+    "en": "The rHEALTH ONE flow cytometer"
+   },
+   "legs": [
+    "up-pad",
+    "up-ascent"
+   ],
+   "codes": [
+    "C",
+    "S"
+   ],
+   "what": {
+    "zh": "硬體在地面測完之後乾的發射，不帶液體上去，到了軌道才灌水",
+    "en": "The hardware was tested on the ground and then launched dry, with no fluid aboard; it was filled with water only once in orbit"
+   },
+   "why": {
+    "zh": "液體在發射那一段是負擔：會晃、會漏、是封存審查的題目，而且一路上都在降解。能在軌才配的就不要在地面配。",
+    "en": "Fluid is a liability during ascent: it sloshes, it can leak, it is a containment-review item, and it is degrading the whole way up. Anything that can be made up in orbit is better not made up on the ground."
+   },
+   "basis": "inferred",
+   "sourceId": "rhealth-iws2023",
+   "gates": [
+    "thl-containment"
+   ],
+   "where": {
+    "zh": "簡報第 10 張附近（原文沒有直接寫「因為」，這一句的理由是推的）",
+    "en": "Around slide 10 (the source does not state the reason; the 'why' here is an inference)"
+   }
+  },
+  {
+   "id": "resin-spring",
+   "deviceId": "D-01",
+   "device": {
+    "zh": "IVGEN 在軌製造靜脈輸液",
+    "en": "IVGEN, in-orbit production of intravenous fluid"
+   },
+   "legs": [
+    "up-ascent"
+   ],
+   "codes": [
+    "L"
+   ],
+   "what": {
+    "zh": "樹脂匣裡加一根壓縮彈簧頂住樹脂床，而且分層裝填壓實",
+    "en": "A compression spring was added inside the resin cartridge to hold the bed down, and the resin was packed in layers and compacted"
+   },
+   "why": {
+    "zh": "發射的振動會讓樹脂沉降出現空隙，水就會從空隙短路流過去，等於沒有過濾。裝得鬆的粉體、顆粒、凍乾餅，在發射那一段都會重排。",
+    "en": "Launch vibration settles the resin and opens voids, and the water then short-circuits through them, which is the same as no filtration at all. Any loosely packed powder, granule or lyophilised cake rearranges itself during ascent."
+   },
+   "basis": "stated",
+   "sourceId": "ivgen-tm2011",
+   "gates": [],
+   "where": {
+    "zh": "§4.2",
+    "en": "Section 4.2"
+   }
+  },
+  {
+   "id": "bag-material",
+   "deviceId": "D-01",
+   "device": {
+    "zh": "IVGEN 在軌製造靜脈輸液",
+    "en": "IVGEN, in-orbit production of intravenous fluid"
+   },
+   "legs": [
+    "up-ground",
+    "orbit"
+   ],
+   "codes": [
+    "S",
+    "M"
+   ],
+   "what": {
+    "zh": "轉移袋改用聚乙烯，收集袋用乙烯醋酸乙烯酯",
+    "en": "The transfer bag was changed to polyethylene while the collection bag stayed ethylene-vinyl acetate"
+   },
+   "why": {
+    "zh": "轉移袋要經伽瑪射線滅菌，乙烯醋酸乙烯酯會被伽瑪射線劣化。同一個配方配不同的膜，滅菌方式就得跟著換。",
+    "en": "The transfer bag has to be gamma-sterilised and ethylene-vinyl acetate degrades under gamma. The same formulation in a different film forces a different sterilisation route."
+   },
+   "basis": "stated",
+   "sourceId": "ivgen-tm2011",
+   "gates": [
+    "test1-materials"
+   ],
+   "where": {
+    "zh": "§4.3",
+    "en": "Section 4.3"
+   }
+  },
+  {
+   "id": "resin-seal",
+   "deviceId": "D-01",
+   "device": {
+    "zh": "IVGEN 在軌製造靜脈輸液",
+    "en": "IVGEN, in-orbit production of intravenous fluid"
+   },
+   "legs": [
+    "up-ground",
+    "orbit"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "樹脂熱封在低透氣的膜裡保存，而且不抽真空",
+    "en": "The resin was heat-sealed inside a low-permeability film and deliberately not vacuum-packed"
+   },
+   "why": {
+    "zh": "樹脂碰到氧氣與二氧化碳會劣化，乾掉也會劣化；抽真空反而把它抽乾。保存這件事有兩個相反的方向要同時顧，不是把空氣抽光就好。",
+    "en": "The resin degrades on contact with oxygen and carbon dioxide, and it also degrades if it dries out; pulling a vacuum dries it. Storage here has two opposing requirements at once, and removing all the air is not the answer."
+   },
+   "basis": "stated",
+   "sourceId": "ivgen-tm2011",
+   "gates": [
+    "offgas-test7"
+   ],
+   "where": {
+    "zh": "§3.2.6 與 §7.1",
+    "en": "Sections 3.2.6 and 7.1"
+   }
+  },
+  {
+   "id": "two-arms",
+   "deviceId": "H-13",
+   "device": {
+    "zh": "Suite Ride：市售胰島素筆加連續血糖監測",
+    "en": "Suite Ride: an off-the-shelf insulin pen with continuous glucose monitoring"
+   },
+   "legs": [
+    "up-stow",
+    "orbit"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "多種胰島素分兩組放：一組常溫、一組冷藏",
+    "en": "Several insulins were stored in two arms, one at ambient temperature and one refrigerated"
+   },
+   "why": {
+    "zh": "冷藏在太空站是稀缺資源，要排冷存硬體、要太空人的時間。分兩組才答得出「這個藥到底需不需要佔用冷藏」這個問題——那是會算進成本的答案。",
+    "en": "Refrigeration is a scarce resource on the station: it needs cold-stowage hardware and crew time. Splitting the sample into two arms is what answers the question of whether this drug really has to occupy a refrigerator, and that answer shows up in the cost."
+   },
+   "basis": "stated",
+   "sourceId": "suiteride-axiom",
+   "gates": [],
+   "where": {
+    "zh": "任務部落格的做法段",
+    "en": "The method section of the mission blog"
+   }
+  },
+  {
+   "id": "ambient-to-return",
+   "deviceId": "C-11",
+   "device": {
+    "zh": "Inspiration4 艙內乾血片與唾液採檢",
+    "en": "Dried blood spots and saliva sampling aboard Inspiration4"
+   },
+   "legs": [
+    "orbit",
+    "back-flight"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "所有飛行檢體常溫存放到返航",
+    "en": "Every flight specimen was held at ambient temperature until return"
+   },
+   "why": {
+    "zh": "那是一趟三天的自由飛行任務，艙上沒有冷凍櫃。把檢體改成耐常溫的型態（乾血片配乾燥劑），比把冷凍櫃送上去容易。",
+    "en": "That was a three-day free-flight mission with no freezer aboard. Changing the specimen into a form that tolerates ambient storage, a dried blood spot with a desiccant, is easier than flying a freezer."
+   },
+   "basis": "stated",
+   "sourceId": "soma-inspiration4",
+   "gates": [],
+   "where": {
+    "zh": "方法段",
+    "en": "Methods"
+   }
+  },
+  {
+   "id": "dbs-desiccant",
+   "deviceId": "C-11",
+   "device": {
+    "zh": "Inspiration4 艙內乾血片與唾液採檢",
+    "en": "Dried blood spots and saliva sampling aboard Inspiration4"
+   },
+   "legs": [
+    "orbit"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "乾血片卡配乾燥劑常溫保存，取樣時只用血滴輕碰卡面",
+    "en": "The dried blood spot cards were stored at ambient temperature with a desiccant, and the blood was applied by touching a drop to the card"
+   },
+   "why": {
+    "zh": "微重力下血滴不會自己落下，用抹的會把點弄壞。把濕度這一項交給乾燥劑，溫度那一項就不用管。",
+    "en": "In microgravity a drop will not fall on its own and smearing it ruins the spot. Handing humidity to a desiccant removes the need to control temperature."
+   },
+   "basis": "stated",
+   "sourceId": "soma-inspiration4",
+   "gates": [],
+   "where": {
+    "zh": "方法段",
+    "en": "Methods"
+   }
+  },
+  {
+   "id": "vams-cartridge",
+   "deviceId": "H-06",
+   "device": {
+    "zh": "Mitra 容積吸收式微量採血器",
+    "en": "The Mitra volumetric absorptive microsampling device"
+   },
+   "legs": [
+    "orbit",
+    "back-flight"
+   ],
+   "codes": [
+    "S",
+    "C"
+   ],
+   "what": {
+    "zh": "採完關進保護卡匣，跟乾燥劑一起放進生物危害袋，常溫保存",
+    "en": "After sampling the device was closed into a protective cartridge and placed with a desiccant inside a biohazard bag at ambient temperature"
+   },
+   "why": {
+    "zh": "這是封存與保存同時解決的一個做法：外面那一層答的是審查要的「飄不出來」，裡面那包乾燥劑答的是保存。",
+    "en": "This solves containment and storage in one move: the outer layer answers the review requirement that nothing escapes, and the desiccant inside answers storage."
+   },
+   "basis": "stated",
+   "sourceId": "vams-polaris",
+   "gates": [
+    "thl-containment",
+    "sharps-disclose"
+   ],
+   "where": {
+    "zh": "方法段",
+    "en": "Methods"
+   }
+  },
+  {
+   "id": "no-cold-chain",
+   "deviceId": "H-06",
+   "device": {
+    "zh": "Mitra 容積吸收式微量採血器",
+    "en": "The Mitra volumetric absorptive microsampling device"
+   },
+   "legs": [
+    "up-ground",
+    "orbit"
+   ],
+   "codes": [
+    "S",
+    "V"
+   ],
+   "what": {
+    "zh": "硬體一個字都沒改，改的是選一個本來就不需要冷藏的方法，取代靜脈抽血加冷凍",
+    "en": "No hardware was changed at all; what changed was choosing a method that never needed refrigeration, in place of venous draw plus freezing"
+   },
+   "why": {
+    "zh": "最省的改法常常不是把器材改得能上太空，是換一個不需要那個條件的做法。省下來的是冷存容積、上行質量與太空人時間。",
+    "en": "The cheapest change is often not making the device fit space but picking a method that does not need the condition in the first place. What it saves is cold-stowage volume, upmass and crew time."
+   },
+   "basis": "stated",
+   "sourceId": "vams-polaris",
+   "gates": [],
+   "where": {
+    "zh": "方法段與討論",
+    "en": "Methods and Discussion"
+   }
+  },
+  {
+   "id": "dry-saliva-book",
+   "deviceId": "C-10",
+   "device": {
+    "zh": "乾唾液書採檢法",
+    "en": "The dry saliva book sampling method"
+   },
+   "legs": [
+    "orbit"
+   ],
+   "codes": [
+    "S",
+    "V"
+   ],
+   "what": {
+    "zh": "唾液吸在書頁上乾燥，常溫保存，整份很輕",
+    "en": "Saliva is absorbed into the pages of a book, dried, held at ambient temperature, and the whole thing is light"
+   },
+   "why": {
+    "zh": "為了深太空任務做的：那裡沒有冷凍櫃、沒有回程班次。同一個思路對藥水就是改成乾粉或凍乾，到現場再配。",
+    "en": "It was made for deep-space missions, where there is no freezer and no return flight. The same line of thinking for a solution is to make it a powder or a lyophilised cake and reconstitute on site."
+   },
+   "basis": "stated",
+   "sourceId": "artemis-drysaliva",
+   "gates": [],
+   "where": {
+    "zh": "摘要",
+    "en": "Abstract"
+   }
+  },
+  {
+   "id": "fluid-18mo",
+   "deviceId": "D-07",
+   "device": {
+    "zh": "太空站的高級生命支持包",
+    "en": "The Advanced Life Support Pack aboard the station"
+   },
+   "legs": [
+    "orbit"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "輸液每 18 個月換一次",
+    "en": "The intravenous fluids are replaced every 18 months"
+   },
+   "why": {
+    "zh": "這是實際在用的補給週期，不是推算出來的保存期限。要算自己的藥撐不撐得過一輪補給，這是可以對的數字。",
+    "en": "This is the resupply interval actually in use rather than a calculated shelf life. It is the number to check a drug against when asking whether it survives one resupply cycle."
+   },
+   "basis": "stated",
+   "sourceId": "checs-catalog",
+   "gates": [],
+   "where": {
+    "zh": "§4.1 與 §4.6",
+    "en": "Sections 4.1 and 4.6"
+   }
+  },
+  {
+   "id": "subpack-6mo",
+   "deviceId": "D-11",
+   "device": {
+    "zh": "太空用藥品包裝與保存（太空站醫藥包的藥品子包）",
+    "en": "Packaging and storage of spaceflight pharmaceuticals (the drug subpacks of the station medical kits)"
+   },
+   "legs": [
+    "orbit"
+   ],
+   "codes": [
+    "S"
+   ],
+   "what": {
+    "zh": "整包每 18 個月換；藥品子包每 6 個月隨組員輪替換；血液分析卡匣約 3 個月",
+    "en": "The whole pack is replaced every 18 months, the drug subpack every 6 months with the crew rotation, and the blood-analysis cartridges at about 3 months"
+   },
+   "why": {
+    "zh": "越容易壞的換得越勤。要帶的藥如果只撐得到 3 個月，那就要排進每一班補給，成本會變成另一回事。",
+    "en": "The less stable the item, the more often it is replaced. A drug that lasts only three months has to ride every resupply flight, and the cost of that is a different conversation."
+   },
+   "basis": "stated",
+   "sourceId": "checs-catalog",
+   "gates": [],
+   "where": {
+    "zh": "§4.1、§4.2 與 §4.7",
+    "en": "Sections 4.1, 4.2 and 4.7"
+   }
+  },
+  {
+   "id": "depress-sensor",
+   "deviceId": "E-04",
+   "device": {
+    "zh": "呼氣一氧化氮分析儀的太空版",
+    "en": "The spaceflight version of the exhaled nitric oxide analyser"
+   },
+   "legs": [
+    "orbit"
+   ],
+   "codes": [
+    "X",
+    "S"
+   ],
+   "what": {
+    "zh": "感測元件要一個一個篩：在 0.7 大氣壓的測試裡，元件減壓之後出現前所未見的故障，後來在地面大量測試元件適應減壓的速度，只挑過得了的",
+    "en": "The sensing elements had to be screened one by one: in a test at 0.7 atmospheres they failed after depressurisation in a way never seen before, so a large batch was tested on the ground for how fast each element adapted to reduced pressure, and only those that passed were flown"
+   },
+   "why": {
+    "zh": "太空站有時候會把艙壓降到 0.7 大氣壓（出艙前）。同一批元件裡有的過得了、有的過不了，這件事在地面常壓下完全看不出來。自己的藥與容器也一樣：艙壓不是固定的。",
+    "en": "The station sometimes lowers cabin pressure to 0.7 atmospheres before a spacewalk. Within one batch some elements survive it and some do not, and nothing at ground pressure reveals which. The same holds for a drug and its container: cabin pressure is not a constant."
+   },
+   "basis": "stated",
+   "sourceId": "no-airway-2024",
+   "gates": [
+    "pressure-class"
+   ],
+   "where": {
+    "zh": "方法段",
+    "en": "Methods"
+   }
+  },
+  {
+   "id": "potency-after",
+   "deviceId": "H-13",
+   "device": {
+    "zh": "Suite Ride：市售胰島素筆加連續血糖監測",
+    "en": "Suite Ride: an off-the-shelf insulin pen with continuous glucose monitoring"
+   },
+   "legs": [
+    "back-ground"
+   ],
+   "codes": [
+    "L",
+    "R",
+    "S"
+   ],
+   "what": {
+    "zh": "回地面之後檢測胰島素效價與器材功能",
+    "en": "Insulin potency and device function were tested after return to the ground"
+   },
+   "why": {
+    "zh": "擔心的是三件事：振動、輻射、微重力。這一步是整趟唯一真的量到「藥有沒有變」的地方——在那之前的每一個數字都是算的。",
+    "en": "The concerns were vibration, radiation and microgravity. This step is the only point in the whole journey where whether the drug actually changed is measured; every figure before it is computed."
+   },
+   "basis": "stated",
+   "sourceId": "suiteride-national",
+   "gates": [],
+   "where": {
+    "zh": "報導引述研究團隊的說明",
+    "en": "The report quoting the research team"
+   }
+  },
+  {
+   "id": "toc-at-source",
+   "deviceId": "D-01",
+   "device": {
+    "zh": "IVGEN 在軌製造靜脈輸液",
+    "en": "IVGEN, in-orbit production of intravenous fluid"
+   },
+   "legs": [
+    "back-ground"
+   ],
+   "codes": [
+    "S",
+    "X"
+   ],
+   "what": {
+    "zh": "返地之後送驗，美國藥典規定總有機碳要在製造那一點量，送回地面的樣本因為容器溶出而不合格",
+    "en": "The samples were sent for testing after return, but the United States Pharmacopeia requires total organic carbon to be measured at the point of manufacture, and the samples returned to the ground failed because of leaching from the container"
+   },
+   "why": {
+    "zh": "回地面再驗這件事本身會改變結果。藥典有些項目的規定是「在哪裡量」而不只是「量到多少」，那會直接決定在軌要不要帶檢測設備。",
+    "en": "Testing after return can itself change the result. Some pharmacopoeial requirements are about where the measurement is taken rather than only what it reads, and that decides whether analytical hardware has to fly."
+   },
+   "basis": "stated",
+   "sourceId": "ivgen-tm2011",
+   "gates": [],
+   "where": {
+    "zh": "§6.3、§7.2 與 Table 7",
+    "en": "Sections 6.3, 7.2 and Table 7"
+   }
+  }
+ ],
+ "gaps": [
+  {
+   "field": "coldChainLogs",
+   "gapKind": "notFound",
+   "sourceIds": [],
+   "why": {
+    "zh": "有沒有哪一趟公開了藥品從地面到艙內的完整溫度紀錄：沒查到。Suite Ride 帶了常溫與冷藏兩組，但沒有公開溫度曲線；真空試驗那一份有做法沒有數據。有沒有人帶溫度紀錄器也沒有公開寫。",
+    "en": "Whether any flight has published a complete temperature record for a drug from the ground to the cabin: not found. Suite Ride flew an ambient arm and a refrigerated arm but published no temperature trace, and the vacuum-test report gives the method without the data. Whether anyone carried a temperature logger is not stated publicly either."
+   }
+  },
+  {
+   "field": "potencyNumbers",
+   "gapKind": "notFound",
+   "sourceIds": [],
+   "why": {
+    "zh": "回收的胰島素驗出來效價剩多少：沒查到。公開的只有「可以用」這個結論。次軌道那一趟驗給藥量的實測數字也沒有公開。",
+    "en": "What potency the returned insulin actually tested at: not found. Only the conclusion that it works has been published. The measured dose-delivery figures from the suborbital flight are not public either."
+   }
+  },
+  {
+   "field": "commercialWorkflow",
+   "gapKind": "notFound",
+   "sourceIds": [],
+   "why": {
+    "zh": "這些團隊自己的實驗室裡用什麼軟體、填什麼表、怎麼把證據交到審查那一關：公開資料沒有寫，也沒有問過任何一個人。這裡列的是他們公開講過的做法，不是他們的流程。",
+    "en": "What software these teams use in their own laboratories, what forms they fill in, and how evidence is handed to the review gates: not stated in public sources, and nobody has been asked. What is listed here is what they have said publicly about their methods, not their workflow."
+   }
+  }
+ ]
+}

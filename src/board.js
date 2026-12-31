@@ -8,15 +8,17 @@ import { loadOps, coldLeft, crewTime, fitOf } from './ops.js';
 import { loadPower, fitPower, heatOut, downlink } from './power.js';
 import { loadSafety, checkSafety } from './safety.js';
 import { loadIss } from './iss.js';
-import { worstLeg } from './mission.js';
+import { worstLeg, missionLegs } from './mission.js';
+import { loadPriorArt, alongMission, tally } from './priorart.js';
 
-export function createBoard({ stage, raw, field, iss, modules, budget, trip, ride, ops, power, safety, ctx }) {
+export function createBoard({ stage, raw, field, iss, modules, budget, trip, ride, ops, power, safety, priorart, ctx }) {
   const $ = id => document.getElementById(id), { esc } = ctx, T = () => ctx.T(), L = x => ctx.L(x);
   const lab = createLab({ raw, field, make: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
   const places = placesOf(iss, modules), bud = loadBudget(budget), real = realCapacity(bud).perYear, names = new Map(modules.modules.map(m => [m.id, m.name]));
   // 關著、而且另一頭沒有艙內模型的艙口（俄羅斯段、三個 PMA、來訪貨運船的停靠口）：滑過去要講真實那一頭是什麼，不要只寫「關著」
   const behind = new Map((modules.closedPortsWithoutModule ?? []).map(c => [`${c.module}:${c.face}`, c.real?.note ?? null]));
-  const lib = loadOps(ops, { iss: loadIss(iss), budget: bud }), pw = loadPower(power, { iss: loadIss(iss) }), sf = loadSafety(safety);
+  const lib = loadOps(ops, { iss: loadIss(iss), budget: bud }), pw = loadPower(power, { iss: loadIss(iss) }), sf = loadSafety(safety), pa = loadPriorArt(priorart);
+  const gateNames = new Map(Object.entries(safety.gates ?? {}).map(([id, g]) => [id, g.name])); // 前人那一筆要交到哪一關：關卡的名字從 safety.json 來，不另外寫一份
   // 安全審查要的是成分名：自己配的配方用配出來的那幾味，原廠配方用它化學模型裡那幾層的代號（water、m-cresol、glycerol…）
   const partsOf = o => { const c = ctx.cands()[o.cands[0]]?.cand; if (!c) return [];
     if (c.provenance) return [c.active, ...(c.others ?? [])].filter(x => x?.name);
@@ -139,7 +141,32 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     const w = e.result && worstLeg(e.result); if (!w || !(w.lostPct > 0)) return '';
     return `<span class="why" style="display:block">${esc(T().legWorst(L(w.name), w.lostPct.toFixed(2), w.sharePct === null ? '—' : Math.round(w.sharePct)))}</span>`;
   };
-  const results = p => (byPlace.get(p.id) ?? []).map(e => `<li>${esc(L(e.cand.label))}${e.setC ? `${T().dot}${e.setC.value} °C` : ''}${e.ret ? `${T().dot}${esc(L(trip.modes[e.ret].name))}` : ''}${T().dot}${esc(T().daysN(e.days))}${T().colon}${e.error ? esc(T().labFail) : e.result ? `${ctx.badge(e.result.final)} ${leftOf(e.result)}` : esc(T().labRun)}${worstLine(e)}</li>`).join('');
+  // 這一趟每一段別人怎麼做：掉最多的那一段排最前面（alongMission 排好的）。預設收起來，點開才看。
+  // 這一塊不碰計算，純粹是把公開文件裡查得到的前例擺在同一個畫面上——使用者在看自己這一趟的結果時，順手看得到別人在同一段做過什麼。
+  function priorBlk(e) {
+    if (!e.result) return '';
+    const paT = T().prior, sections = alongMission(pa, missionLegs(e.result));
+    if (!sections.length) return '';
+    const n = tally(sections);
+    const one = x => {
+      const gates = x.gates.map(g => gateNames.get(g)).filter(Boolean).map(g => esc(L(g))).join('、');
+      return `<li><b>${esc(L(x.what))}</b>
+        <span class="why" style="display:block">${esc(L(x.device))}${T().dot}${x.codeNames.map(c => esc(L(c.name))).join('、')}${x.basis === 'inferred' ? `${T().dot}${esc(paT.inferredTag)}` : ''}</span>
+        <span class="why" style="display:block">${esc(paT.why)}${T().colon}${esc(L(x.why))}</span>
+        ${gates ? `<span class="why" style="display:block">${esc(paT.gate)}${T().colon}${gates}</span>` : ''}
+        <span class="why" style="display:block"><a href="${esc(x.source.url)}" target="_blank" rel="noopener">${esc(x.source.title)}</a>${T().dot}${esc(L(x.where))}</span></li>`;
+    };
+    const blocks = sections.map(s => `<li><b>${esc(L(s.name))}</b> <span class="why">${esc(paT.legLost(s.lostPct.toFixed(2)))}</span>
+      <ul class="plain">${s.entries.map(one).join('')}</ul></li>`).join('');
+    const gaps = pa.gaps.map(g => `<li class="why">${esc(L(g.why))} ${ctx.gapTag(g.gapKind)}</li>`).join('');
+    // 24 筆全展開會比卡片還長，所以內容自己捲：卡片的其他欄位要留得到
+    return `<details><summary class="why">${esc(paT.h)}${T().colon}${esc(paT.sum(n.entries, n.devices, n.legs))}</summary>
+      <div style="max-height:38vh;overflow:auto">
+        <span class="why" style="display:block">${esc(paT.lead)}</span>
+        <ul class="plain">${blocks}</ul>
+        <span class="why" style="display:block">${esc(paT.gapsH)}</span><ul class="plain">${gaps}</ul></div></details>`;
+  }
+  const results = p => (byPlace.get(p.id) ?? []).map(e => `<li>${esc(L(e.cand.label))}${e.setC ? `${T().dot}${e.setC.value} °C` : ''}${e.ret ? `${T().dot}${esc(L(trip.modes[e.ret].name))}` : ''}${T().dot}${esc(T().daysN(e.days))}${T().colon}${e.error ? esc(T().labFail) : e.result ? `${ctx.badge(e.result.final)} ${leftOf(e.result)}` : esc(T().labRun)}${worstLine(e)}${priorBlk(e)}</li>`).join('');
 
   // ── 右邊欄：所有實驗，與真實太空站的比較 ──
   // 外框（比較表、表頭、按鈕）只畫一次：算到一半時整塊重畫的話，按鈕會在按下到放開之間被換掉，瀏覽器就不送 click

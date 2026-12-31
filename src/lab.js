@@ -35,7 +35,8 @@ export function placeEnv(envJson, field, place) {
 export function slim(r) {
   return { plan: r.plan, t: r.t, remainingPct: r.remainingPct, tempC: r.tempC, final: r.final, daysToLimit: r.daysToLimit, limitingAxis: r.limitingAxis, events: r.events,
     thermal: { model: r.thermal.model, minC: r.thermal.minC, maxC: r.thermal.maxC, meanC: r.thermal.meanC, minutesToFreeze: r.thermal.minutesToFreeze },
-    environment: { doseRatePerDay: r.environment.doseRatePerDay, tempC: r.environment.tempC }, ...(r.returnTrip && { returnTrip: r.returnTrip }) }; // 有回程才多 returnTrip 這一格
+    environment: { doseRatePerDay: r.environment.doseRatePerDay, tempC: r.environment.tempC }, ...(r.returnTrip && { returnTrip: r.returnTrip }), ...(r.uplink && { uplink: r.uplink }) }; // 有回程、有上行才多那一格
+  // 2026-12-31 修：原本只留 returnTrip，上行那一格在這裡被丟掉，所以「掉最多的一段」與前人紀錄都看不到上行四段
 }
 
 /** 一列下載用的數據。x＝{ place, cand, days, result, env } */

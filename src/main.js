@@ -63,7 +63,9 @@ const latlon = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S
 const part = id => product.parts.find(p => p.id === id), short = id => L(SHORT[id]), tierOf = id => tiers.indexOf(part(id).layer.zh);
 const axisShort = id => AXS[S.lang][product.axes.findIndex(a => a.id === id)];
 const canon = p => ({ ...p, startUnixS: S.t0, ...(p.where === 'outside' ? {} : { finish: 'white', insulationMm: 0 }) }); // 開始時間都用同一個；艙內與冷藏用不到外表材質與隔熱
-const keyOf = p => { const c = canon(p); const r = c.returnTrip; return [c.parts.join(','), c.where, c.container, c.finish, c.insulationMm, c.days, c.sealed, c.startUnixS, r ? `${r.mode}:${r.flightHours ?? ''}:${r.deliveryHours ?? ''}` : ''].join('|'); }; // 回程也算進去：不同的運法結果不同，不能當成同一個
+// 回程與上行都要算進去：不同的運法結果不同，不能當成同一個。
+// 2026-12-31 修：原本只有回程，所以帶了上行的實驗會拿到「沒有上行」那一份的快取結果，上行四段整個不見
+const keyOf = p => { const c = canon(p); const r = c.returnTrip, u = c.uplink; return [c.parts.join(','), c.where, c.container, c.finish, c.insulationMm, c.days, c.sealed, c.startUnixS, r ? `${r.mode}:${r.flightHours ?? ''}:${r.deliveryHours ?? ''}` : '', u ? `${u.mode}:${u.groundHours ?? ''}:${u.padHours ?? ''}:${u.ascentHours ?? ''}:${u.stowHours ?? ''}` : ''].join('|'); };
 const baseDiffers = () => !!S.base && keyOf({ ...S.base.plan, days: S.plan.days }) !== keyOf(S.plan); // 基準是一種設計（放哪裡、外表、隔熱、成分），天數跟著現在的設計：同樣的天數才比得起來，圖上的基準線也才畫得到最後一天
 const startS = () => S.t0;
 const srcLink = label => { const s = product.sources.find(x => x.text === label); return s ? `<a href="${href(s.url)}" target="_blank" rel="noopener">${esc(L(label))}</a>` : esc(L(label)); };
@@ -348,9 +350,9 @@ async function bootStage() {
 
 // 實驗室的看板：太空站裡點到的地方都可以放實驗，很多個一起算（board.js）
 async function bootBoard(modules, iss) {
-  const [{ createBoard }, { loadField }, { loadTrip, loadRide }, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety')]);
+  const [{ createBoard }, { loadField }, { loadTrip, loadRide }, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson, priorartJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety'), getJson('priorart')]);
   raw = { ...raw, trip: tripJson, ride: rideJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
-  worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
+  worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, priorart: priorartJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
           tint: (c, r) => { const b = c?.cand ?? c, prov = b?.provenance; if (!prov) return null; const sp = spectrum(lambdaOfResult({ limitingAxis: r?.limitingAxis ?? null, provenance: prov, built: b }).lambda); return sp.pct === null ? null : sp; }, // 每一列的顏色：越靠實際量測越紅
     seen, verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
     setWhere: w => { if ((w === 'outside') !== (S.plan.where === 'outside')) setPlan({ where: w }); } } });
