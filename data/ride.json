@@ -1,307 +1,416 @@
 {
-  "id": "ride",
-  "what": {
-    "zh": "上行：樣品交到發射場之後，到裝進太空站那一段的溫度與時數。四段是地面等待、late load 到發射、發射到對接、對接後搬進艙內。數字取自 NASA 冷存的任務流程圖（NTRS 20220014272）、ICE Cubes 介面文件的表 3（那張表的數字出自 ISS 計畫的 SSP 50835）與 NASA 太空站部落格的兩趟 Dragon；原件都開過。AI 整理的，沒有人核對過。",
-    "en": "Uplink: temperatures and hours from hand-over at the launch site to being stowed aboard the station. The four legs are the wait on the ground, late load to launch, launch to docking, and the move into the cabin after docking. Figures are taken from the NASA Cold Stowage mission flow (NTRS 20220014272), Table 3 of the ICE Cubes interface document (whose figures come from the ISS Programme's SSP 50835) and two Dragon flights reported on NASA's space station blog; every original was opened. Compiled by AI and not checked by a person."
+ "id": "ride",
+ "what": {
+  "zh": "上行：樣品交到發射場之後，到裝進太空站那一段的溫度與時數。四段是地面等待、late load 到發射、發射到對接、對接後搬進艙內。數字取自 NASA 冷存的任務流程圖（NTRS 20220014272）、ICE Cubes 介面文件的表 3（那張表的數字出自 ISS 計畫的 SSP 50835）與 NASA 太空站部落格的兩趟 Dragon；原件都開過。AI 整理的，沒有人核對過。",
+  "en": "Uplink: temperatures and hours from hand-over at the launch site to being stowed aboard the station. The four legs are the wait on the ground, late load to launch, launch to docking, and the move into the cabin after docking. Figures are taken from the NASA Cold Stowage mission flow (NTRS 20220014272), Table 3 of the ICE Cubes interface document (whose figures come from the ISS Programme's SSP 50835) and two Dragon flights reported on NASA's space station blog; every original was opened. Compiled by AI and not checked by a person."
+ },
+ "generatedBy": "2026-12-30 直接開原件抓的：ICE Cubes 介面文件用 pdftotext 取文字、NASA 冷存投影片從 NTRS 下載 pptx 取文字與版面位置、NASA 的冷存說明與兩篇太空站部落格讀原頁。sources 的 quote 是中文改寫，不是原文；openedOriginal: true 指原件開過、數字是從原件上讀的",
+ "fetchedAt": "2026-12-30",
+ "sources": [
+  {
+   "id": "ice-cubes-ird",
+   "type": "literature",
+   "org": "Space Applications Services (ICE Cubes Service)",
+   "title": "ICE Cubes Facility to Experiment Cube Interface Requirements Document, ICU-SA-RQ-004 issue 1.8.0 (2022-05-16)",
+   "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
+   "fetchedAt": "2026-12-30",
+   "license": "公司公開下載的文件；授權沒有查，這裡只用數字。表 3 的數字是文件自己註明引用 ISS 計畫的 SSP 50835（SSP 50835 的原件沒有讀到）",
+   "quote": "（中文改寫，不是原文）表 3 列 Dragon、Cygnus、ISS 三欄的溫度、壓力、濕度。Dragon：地面 +10～+35 °C、飛行中 +18.3～+29.4 °C、落地後 +10～+46.1 °C，896–1103 mbar，濕度 10–75%。ISS：通風艙內 +16.7～+31.1 °C、全艙 +5～+45 °C。同一節寫明這個範圍是 Dragon、Cygnus 與 ISS 溫度環境的包絡，涵蓋地面運輸、地面存放、裝進火箭、發射／上升、再入／落地與落地後的地面處理。",
+   "quoteLocation": "第 3.2.1.1 節〈Temperature, Pressure & Humidity Conditions〉與表 3〈Environmental conditions〉，第 29 頁",
+   "openedOriginal": true
   },
-  "generatedBy": "2026-12-30 直接開原件抓的：ICE Cubes 介面文件用 pdftotext 取文字、NASA 冷存投影片從 NTRS 下載 pptx 取文字與版面位置、NASA 的冷存說明與兩篇太空站部落格讀原頁。sources 的 quote 是中文改寫，不是原文；openedOriginal: true 指原件開過、數字是從原件上讀的",
-  "fetchedAt": "2026-12-30",
-  "sources": [
-    {
-      "id": "ice-cubes-ird",
-      "type": "literature",
-      "org": "Space Applications Services (ICE Cubes Service)",
-      "title": "ICE Cubes Facility to Experiment Cube Interface Requirements Document, ICU-SA-RQ-004 issue 1.8.0 (2022-05-16)",
-      "url": "https://cdn.icecubesservice.com/uploads/2025/06/ICU-SA-RQ-004_1.8.0-ICE-Cubes-Facility-to-Experiment-Cube-IRD.pdf",
-      "fetchedAt": "2026-12-30",
-      "license": "公司公開下載的文件；授權沒有查，這裡只用數字。表 3 的數字是文件自己註明引用 ISS 計畫的 SSP 50835（SSP 50835 的原件沒有讀到）",
-      "quote": "（中文改寫，不是原文）表 3 列 Dragon、Cygnus、ISS 三欄的溫度、壓力、濕度。Dragon：地面 +10～+35 °C、飛行中 +18.3～+29.4 °C、落地後 +10～+46.1 °C，896–1103 mbar，濕度 10–75%。ISS：通風艙內 +16.7～+31.1 °C、全艙 +5～+45 °C。同一節寫明這個範圍是 Dragon、Cygnus 與 ISS 溫度環境的包絡，涵蓋地面運輸、地面存放、裝進火箭、發射／上升、再入／落地與落地後的地面處理。",
-      "quoteLocation": "第 3.2.1.1 節〈Temperature, Pressure & Humidity Conditions〉與表 3〈Environmental conditions〉，第 29 頁",
-      "openedOriginal": true
-    },
-    {
-      "id": "nasa-cold-stowage-kickoff",
-      "type": "literature",
-      "org": "NASA Johnson Space Center（ISS 計畫冷存團隊）",
-      "title": "Cold Stowage Kickoff (NTRS 20220014272, 2022-10-18)",
-      "url": "https://ntrs.nasa.gov/citations/20220014272",
-      "fetchedAt": "2026-12-30",
-      "license": "美國政府出版品（NASA）",
-      "quote": "（中文改寫，不是原文）〈Cold Stowage Mission Flow〉那一張的上排是發射這一側：研究者交給冷存團隊 →（72–48 小時）→ 冷存團隊交給 KSC／WFF 送去 SpaceX／Northrop Grumman →（30–24 小時）→ 發射 → 停泊／對接 →（對接後約 24 小時）→ 開艙門、搬出貨艙中央那一疊 → 取出冷藏袋。整張圖註明實際時數每一趟不一樣，要照任務與載具個別決定。另外兩張寫：站上的控溫範圍 −160 到 +48 °C、上下行 −95 到 +40 °C；GLACIER 上下行 −95 到 +4 °C、站上 −160 到 +4 °C；Polar 上下行與站上都是 −95 到 +10 °C；MERLIN 上下行 +4 到 +40 °C、站上 −10 到 +48 °C；MELFI 可設 +2、−35 或 −95 °C。",
-      "quoteLocation": "第 5 張投影片〈Cold Stowage Mission Flow〉的上排與其時間標籤（72-48 hours、30-24 hours、~ 24 hours post docking）與註腳，加上第 2、3 張的硬體溫度範圍",
-      "openedOriginal": true
-    },
-    {
-      "id": "nasa-cs-ec7",
-      "type": "literature",
-      "org": "NASA Johnson Space Center",
-      "title": "Cold Stowage（coldstowage-ec7.pdf，沒有標日期）",
-      "url": "https://www.nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
-      "fetchedAt": "2026-12-30",
-      "license": "美國政府出版品（NASA）",
-      "quote": "（中文改寫，不是原文）冷存團隊屬於 ISS 計畫，提供的控溫環境涵蓋上升段、在軌操作與返回三段。MERLIN 上下行 +4 到 +40 °C、站上 −20 到 +48 °C；GLACIER 上下行 −95 到 +4 °C、站上 −160 到 +4 °C；Polar −95 到 +10 °C；冰磚 −32 到 +37 °C。甘迺迪太空中心那間實驗室用來處理通電硬體、調被動硬體的溫度，以及在來訪載具任務時把酬載交出去。",
-      "quoteLocation": "首頁〈Cold Stowage〉開頭那一段與〈Active Hardware〉的 MERLIN、GLACIER、POLAR 三條，加上〈Cold Stowage Lab〉那一格",
-      "openedOriginal": true
-    },
-    {
-      "id": "nasa-crs35-dock",
-      "type": "literature",
-      "org": "NASA（Space Station blog）",
-      "title": "SpaceX Dragon Docks with Science, Supplies, and Roll-Out Solar Arrays (2026-10-15)",
-      "url": "https://www.nasa.gov/blogs/spacestation/2026/10/15/spacex-dragon-docks-with-science-supplies-and-roll-out-solar-arrays/",
-      "fetchedAt": "2026-12-30",
-      "license": "美國政府出版品（NASA）",
-      "quote": "（中文改寫，不是原文）CRS-35 在 2026-10-13 美東日光節約時間 06:33 從卡納維爾角 40 號發射場發射，2026-10-15 美東日光節約時間 10:27 對接到和諧號朝天的接口。",
-      "quoteLocation": "內文第一句（對接時刻）與同一段的發射時刻",
-      "openedOriginal": true
-    },
-    {
-      "id": "nasa-crs34-dock",
-      "type": "literature",
-      "org": "NASA（Space Station blog）",
-      "title": "SpaceX Dragon Docks to Station Filled with New Science Experiments (2026-05-17)",
-      "url": "https://www.nasa.gov/blogs/spacestation/2026/05/17/spacex-dragon-docks-to-station-filled-with-new-science-experiments/",
-      "fetchedAt": "2026-12-30",
-      "license": "美國政府出版品（NASA）",
-      "quote": "（中文改寫，不是原文）第 34 趟 SpaceX 補給任務在 2026-05-15 18:05 發射（原文沒寫時區），2026-05-17 美東日光節約時間 06:37 對接到和諧號朝前的接口。",
-      "quoteLocation": "內文第一句（對接時刻）與同一段的發射時刻",
-      "openedOriginal": true
-    }
+  {
+   "id": "nasa-cold-stowage-kickoff",
+   "type": "literature",
+   "org": "NASA Johnson Space Center（ISS 計畫冷存團隊）",
+   "title": "Cold Stowage Kickoff (NTRS 20220014272, 2022-10-18)",
+   "url": "https://ntrs.nasa.gov/citations/20220014272",
+   "fetchedAt": "2026-12-30",
+   "license": "美國政府出版品（NASA）",
+   "quote": "（中文改寫，不是原文）〈Cold Stowage Mission Flow〉那一張的上排是發射這一側：研究者交給冷存團隊 →（72–48 小時）→ 冷存團隊交給 KSC／WFF 送去 SpaceX／Northrop Grumman →（30–24 小時）→ 發射 → 停泊／對接 →（對接後約 24 小時）→ 開艙門、搬出貨艙中央那一疊 → 取出冷藏袋。整張圖註明實際時數每一趟不一樣，要照任務與載具個別決定。另外兩張寫：站上的控溫範圍 −160 到 +48 °C、上下行 −95 到 +40 °C；GLACIER 上下行 −95 到 +4 °C、站上 −160 到 +4 °C；Polar 上下行與站上都是 −95 到 +10 °C；MERLIN 上下行 +4 到 +40 °C、站上 −10 到 +48 °C；MELFI 可設 +2、−35 或 −95 °C。",
+   "quoteLocation": "第 5 張投影片〈Cold Stowage Mission Flow〉的上排與其時間標籤（72-48 hours、30-24 hours、~ 24 hours post docking）與註腳，加上第 2、3 張的硬體溫度範圍",
+   "openedOriginal": true
+  },
+  {
+   "id": "nasa-cs-ec7",
+   "type": "literature",
+   "org": "NASA Johnson Space Center",
+   "title": "Cold Stowage（coldstowage-ec7.pdf，沒有標日期）",
+   "url": "https://www.nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf",
+   "fetchedAt": "2026-12-30",
+   "license": "美國政府出版品（NASA）",
+   "quote": "（中文改寫，不是原文）冷存團隊屬於 ISS 計畫，提供的控溫環境涵蓋上升段、在軌操作與返回三段。MERLIN 上下行 +4 到 +40 °C、站上 −20 到 +48 °C；GLACIER 上下行 −95 到 +4 °C、站上 −160 到 +4 °C；Polar −95 到 +10 °C；冰磚 −32 到 +37 °C。甘迺迪太空中心那間實驗室用來處理通電硬體、調被動硬體的溫度，以及在來訪載具任務時把酬載交出去。",
+   "quoteLocation": "首頁〈Cold Stowage〉開頭那一段與〈Active Hardware〉的 MERLIN、GLACIER、POLAR 三條，加上〈Cold Stowage Lab〉那一格",
+   "openedOriginal": true
+  },
+  {
+   "id": "nasa-crs35-dock",
+   "type": "literature",
+   "org": "NASA（Space Station blog）",
+   "title": "SpaceX Dragon Docks with Science, Supplies, and Roll-Out Solar Arrays (2026-10-15)",
+   "url": "https://www.nasa.gov/blogs/spacestation/2026/10/15/spacex-dragon-docks-with-science-supplies-and-roll-out-solar-arrays/",
+   "fetchedAt": "2026-12-30",
+   "license": "美國政府出版品（NASA）",
+   "quote": "（中文改寫，不是原文）CRS-35 在 2026-10-13 美東日光節約時間 06:33 從卡納維爾角 40 號發射場發射，2026-10-15 美東日光節約時間 10:27 對接到和諧號朝天的接口。",
+   "quoteLocation": "內文第一句（對接時刻）與同一段的發射時刻",
+   "openedOriginal": true
+  },
+  {
+   "id": "nasa-crs34-dock",
+   "type": "literature",
+   "org": "NASA（Space Station blog）",
+   "title": "SpaceX Dragon Docks to Station Filled with New Science Experiments (2026-05-17)",
+   "url": "https://www.nasa.gov/blogs/spacestation/2026/05/17/spacex-dragon-docks-to-station-filled-with-new-science-experiments/",
+   "fetchedAt": "2026-12-30",
+   "license": "美國政府出版品（NASA）",
+   "quote": "（中文改寫，不是原文）第 34 趟 SpaceX 補給任務在 2026-05-15 18:05 發射（原文沒寫時區），2026-05-17 美東日光節約時間 06:37 對接到和諧號朝前的接口。",
+   "quoteLocation": "內文第一句（對接時刻）與同一段的發射時刻",
+   "openedOriginal": true
+  },
+  {
+   "id": "life2021candida",
+   "type": "literature",
+   "org": "Nielsen 等（Life, MDPI）",
+   "title": "Growth and Antifungal Resistance of the Pathogenic Yeast, Candida albicans, in the Microgravity Environment of the International Space Station: An Aggregate of Multiple Flight Experiences（Life 2021;11(4):283，doi 10.3390/life11040283）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8067245/",
+   "fetchedAt": "2026-12-31",
+   "license": "MDPI 開放取用（CC BY）；這裡只用溫度數字與圖說",
+   "quote": "Temperature tracings comparing the experience of flight and terrestrial control samples throughout the duration of the missions. HOBO temperature sensors were incorporated into selected GAPs and retrieved during hardware de-integration at the end of the missions.",
+   "quoteLocation": "Figure 2 圖說（第 2.3.1 節之後）；飛行任務是 Micro-6 與重飛的 Micro-8，分別搭 SpaceX CRS-1 與 CRS-4",
+   "openedOriginal": true
+  }
+ ],
+ "groundHours": {
+  "value": 72,
+  "range": [
+   48,
+   72
   ],
-  "groundHours": {
-    "value": 72,
-    "range": [48, 72],
-    "unit": "h",
+  "unit": "h",
+  "kind": "assumed",
+  "sourceIds": [
+   "nasa-cold-stowage-kickoff"
+  ],
+  "note": {
+   "zh": "研究者把樣品交給冷存團隊，到冷存團隊把硬體交出去送上太空船，中間是 72 到 48 小時（NASA 冷存流程圖上排那一段，期間做 Polar／MERLIN 裝填與冷藏袋裝填）。整段用比較長的 72 小時算，流失是最壞的情況。那張圖註明實際時數每一趟都不一樣。那張圖把時數標在兩個步驟中間的箭頭上，沒有寫是「這一段多長」還是「發射前幾小時」，這裡照「這一段多長」讀：照另一種讀法，這個數字會跟下一段標的 30–24 小時打架。",
+   "en": "From the researchers handing the samples to the Cold Stowage team to the team handing the hardware over for delivery to the spacecraft is 72 to 48 hours (the launch row of the NASA Cold Stowage mission flow, during which Polar/MERLIN and coldbag packing happen). The longer figure, 72 hours, is used for the whole leg, so the loss is a worst case. That chart notes the durations vary from flight to flight. It places the figures on the arrows between two steps without saying whether they are the length of that gap or an hour count before launch; they are read here as the length of the gap, because on the other reading this figure would contradict the 30 to 24 hours marked on the next step."
+  }
+ },
+ "padHours": {
+  "value": 30,
+  "range": [
+   24,
+   30
+  ],
+  "unit": "h",
+  "kind": "assumed",
+  "sourceIds": [
+   "nasa-cold-stowage-kickoff"
+  ],
+  "note": {
+   "zh": "late load：冷存團隊把硬體交給甘迺迪太空中心或 Wallops 送去 SpaceX／Northrop Grumman，到發射之間是 30 到 24 小時（同一張流程圖的下一段；這一段的下一個步驟就是發射，所以「這一段多長」跟「發射前幾小時」讀起來一樣）。整段用比較長的 30 小時算。樣品實際幾點被裝進太空船沒查到，見 gaps 的 padLoadedAt。",
+   "en": "Late load: from the Cold Stowage team handing the hardware to Kennedy Space Center or Wallops for delivery to SpaceX or Northrop Grumman to launch is 30 to 24 hours (the next step of the same mission flow; the step after this gap is launch itself, so reading the figure as the length of the gap or as hours before launch comes to the same thing). The longer figure, 30 hours, is used for the whole leg. The moment the samples are physically inside the spacecraft was not found; see padLoadedAt under gaps."
+  }
+ },
+ "ascentHours": {
+  "value": 51.9,
+  "unit": "h",
+  "kind": "assumed",
+  "sourceIds": [
+   "nasa-crs35-dock"
+  ],
+  "note": {
+   "zh": "發射到對接要幾小時，每一趟都不一樣：預設用 CRS-35 那一趟算出來的 51.9 小時（2026-10-13 06:33 發射、2026-10-15 10:27 對接，都是美東日光節約時間）。算某一趟真的航班時，要換成那一趟的時數；另一個例子見 ascentExamples。",
+   "en": "Hours from launch to docking differ from flight to flight: the default is the 51.9 hours worked out for CRS-35 (launch 2026-10-13 06:33, docking 2026-10-15 10:27, both Eastern Daylight Time). For a real flight, replace it with that flight's hours; a second example is given under ascentExamples."
+  }
+ },
+ "stowHours": {
+  "value": 24,
+  "unit": "h",
+  "kind": "assumed",
+  "sourceIds": [
+   "nasa-cold-stowage-kickoff"
+  ],
+  "note": {
+   "zh": "對接之後大約 24 小時才開艙門、搬出貨艙中央那一疊，冷藏袋也在這時候取出（NASA 冷存流程圖上排的「對接後約 24 小時」）。這一段樣品還在太空船的冷存設備或冷藏袋裡，溫度照同一種運送方式算。搬出來之後多久真的進到站上的冰箱沒查到，見 gaps 的 stowToFreezerHours。",
+   "en": "The hatch is opened and the centre stack removed about 24 hours after docking, which is also when coldbags come out (the 'about 24 hours post docking' marker on the launch row of the NASA Cold Stowage mission flow). Through this leg the samples are still inside the spacecraft's cold stowage hardware or coldbag, so the temperature follows the same carriage mode. How long after that they actually reach a station freezer was not found; see stowToFreezerHours under gaps."
+  }
+ },
+ "ascentExamples": {
+  "crs35oct2026": {
+   "value": 51.9,
+   "unit": "h",
+   "kind": "derived",
+   "sourceIds": [
+    "nasa-crs35-dock"
+   ],
+   "note": {
+    "zh": "CRS-35：2026-10-13 06:33 從卡納維爾角 40 號發射場發射，2026-10-15 10:27 對接到和諧號朝天的接口（都是美東日光節約時間），相差 51.9 小時。時數是從這兩個時刻算的，不是原文直接寫的。",
+    "en": "CRS-35: launched 2026-10-13 06:33 from Space Launch Complex 40 at Cape Canaveral and docked to the space-facing port of Harmony 2026-10-15 10:27 (both Eastern Daylight Time), 51.9 hours apart. The figure is worked out from those two times, not stated in the post."
+   }
+  },
+  "crs34may2026": {
+   "value": 36.5,
+   "unit": "h",
+   "kind": "derived",
+   "sourceIds": [
+    "nasa-crs34-dock"
+   ],
+   "note": {
+    "zh": "CRS-34：2026-05-15 18:05 發射、2026-05-17 06:37 對接到和諧號朝前的接口，相差 36.5 小時。對接那一刻原文寫的是美東日光節約時間，發射那一刻原文沒寫時區，這裡當成同一個時區；時數是算的，不是原文直接寫的。",
+    "en": "CRS-34: launched 2026-05-15 18:05 and docked to the forward port of Harmony 2026-05-17 06:37, 36.5 hours apart. The post gives Eastern Daylight Time for the docking but no time zone for the launch, which is taken to be the same zone here; the figure is worked out, not stated in the post."
+   }
+  }
+ },
+ "modes": {
+  "ambient": {
+   "name": {
+    "zh": "不控溫",
+    "en": "Uncontrolled"
+   },
+   "ground": {
+    "value": 35,
+    "range": [
+     10,
+     35
+    ],
+    "unit": "°C",
     "kind": "assumed",
-    "sourceIds": ["nasa-cold-stowage-kickoff"],
+    "sourceIds": [
+     "ice-cubes-ird"
+    ],
     "note": {
-      "zh": "研究者把樣品交給冷存團隊，到冷存團隊把硬體交出去送上太空船，中間是 72 到 48 小時（NASA 冷存流程圖上排那一段，期間做 Polar／MERLIN 裝填與冷藏袋裝填）。整段用比較長的 72 小時算，流失是最壞的情況。那張圖註明實際時數每一趟都不一樣。那張圖把時數標在兩個步驟中間的箭頭上，沒有寫是「這一段多長」還是「發射前幾小時」，這裡照「這一段多長」讀：照另一種讀法，這個數字會跟下一段標的 30–24 小時打架。",
-      "en": "From the researchers handing the samples to the Cold Stowage team to the team handing the hardware over for delivery to the spacecraft is 72 to 48 hours (the launch row of the NASA Cold Stowage mission flow, during which Polar/MERLIN and coldbag packing happen). The longer figure, 72 hours, is used for the whole leg, so the loss is a worst case. That chart notes the durations vary from flight to flight. It places the figures on the arrows between two steps without saying whether they are the length of that gap or an hour count before launch; they are read here as the length of the gap, because on the other reading this figure would contradict the 30 to 24 hours marked on the next step."
+     "zh": "不控溫的被動貨物在地面是 +10 到 +35 °C：ICE Cubes 介面文件表 3 的 Dragon「地面」那一格，數字出自 ISS 計畫的 SSP 50835，是規格範圍，不是量測；那一節寫明這個範圍涵蓋地面運輸與地面存放。整段用上限 35 °C，熱流失是最壞的情況。",
+     "en": "Unconditioned passive cargo on the ground: +10 to +35 °C, the Dragon 'ground' cell of Table 3 in the ICE Cubes interface document, taken from the ISS Programme's SSP 50835; a specification range, not a measurement, and that section says the range covers ground transport and ground storage. The upper bound, 35 °C, is used for the whole leg, so the heat loss is a worst case."
     }
-  },
-  "padHours": {
-    "value": 30,
-    "range": [24, 30],
-    "unit": "h",
+   },
+   "pad": {
+    "value": 35,
+    "range": [
+     10,
+     35
+    ],
+    "unit": "°C",
     "kind": "assumed",
-    "sourceIds": ["nasa-cold-stowage-kickoff"],
+    "sourceIds": [
+     "ice-cubes-ird"
+    ],
     "note": {
-      "zh": "late load：冷存團隊把硬體交給甘迺迪太空中心或 Wallops 送去 SpaceX／Northrop Grumman，到發射之間是 30 到 24 小時（同一張流程圖的下一段；這一段的下一個步驟就是發射，所以「這一段多長」跟「發射前幾小時」讀起來一樣）。整段用比較長的 30 小時算。樣品實際幾點被裝進太空船沒查到，見 gaps 的 padLoadedAt。",
-      "en": "Late load: from the Cold Stowage team handing the hardware to Kennedy Space Center or Wallops for delivery to SpaceX or Northrop Grumman to launch is 30 to 24 hours (the next step of the same mission flow; the step after this gap is launch itself, so reading the figure as the length of the gap or as hours before launch comes to the same thing). The longer figure, 30 hours, is used for the whole leg. The moment the samples are physically inside the spacecraft was not found; see padLoadedAt under gaps."
+     "zh": "裝進太空船、在發射台上等發射還算地面階段：同一節把「裝進火箭」算在地面那一格，所以一樣是 +10 到 +35 °C，整段用上限 35 °C。發射台上太空船裡實際幾度沒有查到。",
+     "en": "Being loaded into the spacecraft and waiting on the pad still counts as the ground phase: the same section places 'accommodation into the launcher' in the ground cell, so it is again +10 to +35 °C and the upper bound, 35 °C, is used for the whole leg. The actual temperature inside the spacecraft on the pad was not found."
     }
-  },
-  "ascentHours": {
-    "value": 51.9,
-    "unit": "h",
+   },
+   "ascent": {
+    "value": 29.4,
+    "range": [
+     18.3,
+     29.4
+    ],
+    "unit": "°C",
     "kind": "assumed",
-    "sourceIds": ["nasa-crs35-dock"],
+    "sourceIds": [
+     "ice-cubes-ird"
+    ],
     "note": {
-      "zh": "發射到對接要幾小時，每一趟都不一樣：預設用 CRS-35 那一趟算出來的 51.9 小時（2026-10-13 06:33 發射、2026-10-15 10:27 對接，都是美東日光節約時間）。算某一趟真的航班時，要換成那一趟的時數；另一個例子見 ascentExamples。",
-      "en": "Hours from launch to docking differ from flight to flight: the default is the 51.9 hours worked out for CRS-35 (launch 2026-10-13 06:33, docking 2026-10-15 10:27, both Eastern Daylight Time). For a real flight, replace it with that flight's hours; a second example is given under ascentExamples."
+     "zh": "發射到對接這一段用 Dragon 飛行中的 +18.3 到 +29.4 °C（同一張表的 flight 那一格；那一節寫明範圍涵蓋發射／上升）。整段用上限 29.4 °C。規格範圍，不是量測；上升段貨艙裡實際量到幾度沒有查到，見 gaps 的 ascentTempMeasured。",
+     "en": "From launch to docking uses Dragon's in-flight +18.3 to +29.4 °C (the flight cell of the same table; that section says the range covers launch and ascent). The upper bound, 29.4 °C, is used for the whole leg. A specification range, not a measurement; no measured cargo-bay temperature during ascent was found, see ascentTempMeasured under gaps."
     }
-  },
-  "stowHours": {
-    "value": 24,
-    "unit": "h",
+   },
+   "stow": {
+    "value": 31.1,
+    "range": [
+     16.7,
+     31.1
+    ],
+    "unit": "°C",
     "kind": "assumed",
-    "sourceIds": ["nasa-cold-stowage-kickoff"],
+    "sourceIds": [
+     "ice-cubes-ird"
+    ],
     "note": {
-      "zh": "對接之後大約 24 小時才開艙門、搬出貨艙中央那一疊，冷藏袋也在這時候取出（NASA 冷存流程圖上排的「對接後約 24 小時」）。這一段樣品還在太空船的冷存設備或冷藏袋裡，溫度照同一種運送方式算。搬出來之後多久真的進到站上的冰箱沒查到，見 gaps 的 stowToFreezerHours。",
-      "en": "The hatch is opened and the centre stack removed about 24 hours after docking, which is also when coldbags come out (the 'about 24 hours post docking' marker on the launch row of the NASA Cold Stowage mission flow). Through this leg the samples are still inside the spacecraft's cold stowage hardware or coldbag, so the temperature follows the same carriage mode. How long after that they actually reach a station freezer was not found; see stowToFreezerHours under gaps."
+     "zh": "對接之後搬進艙內用太空站通風艙內的 +16.7 到 +31.1 °C（同一張表 ISS 那一列）。整段用上限 31.1 °C。太空船艙門打開前後貨艙裡幾度沒有查到，這裡當成一進站就是艙內溫度。",
+     "en": "After docking the move into the cabin uses the station's ventilated cabin range, +16.7 to +31.1 °C (the ISS row of the same table). The upper bound, 31.1 °C, is used for the whole leg. The temperature inside the spacecraft around hatch opening was not found, so the cabin temperature is taken to apply from docking onward."
     }
+   }
   },
-  "ascentExamples": {
-    "crs35oct2026": {
-      "value": 51.9,
-      "unit": "h",
-      "kind": "derived",
-      "sourceIds": ["nasa-crs35-dock"],
-      "note": {
-        "zh": "CRS-35：2026-10-13 06:33 從卡納維爾角 40 號發射場發射，2026-10-15 10:27 對接到和諧號朝天的接口（都是美東日光節約時間），相差 51.9 小時。時數是從這兩個時刻算的，不是原文直接寫的。",
-        "en": "CRS-35: launched 2026-10-13 06:33 from Space Launch Complex 40 at Cape Canaveral and docked to the space-facing port of Harmony 2026-10-15 10:27 (both Eastern Daylight Time), 51.9 hours apart. The figure is worked out from those two times, not stated in the post."
-      }
-    },
-    "crs34may2026": {
-      "value": 36.5,
-      "unit": "h",
-      "kind": "derived",
-      "sourceIds": ["nasa-crs34-dock"],
-      "note": {
-        "zh": "CRS-34：2026-05-15 18:05 發射、2026-05-17 06:37 對接到和諧號朝前的接口，相差 36.5 小時。對接那一刻原文寫的是美東日光節約時間，發射那一刻原文沒寫時區，這裡當成同一個時區；時數是算的，不是原文直接寫的。",
-        "en": "CRS-34: launched 2026-05-15 18:05 and docked to the forward port of Harmony 2026-05-17 06:37, 36.5 hours apart. The post gives Eastern Daylight Time for the docking but no time zone for the launch, which is taken to be the same zone here; the figure is worked out, not stated in the post."
-      }
+  "cold": {
+   "name": {
+    "zh": "冷藏",
+    "en": "Refrigerated"
+   },
+   "ground": {
+    "value": 4,
+    "range": [
+     4,
+     40
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cs-ec7",
+     "nasa-cold-stowage-kickoff"
+    ],
+    "note": {
+     "zh": "用 MERLIN（一格 MLE 大小的恆溫、冷藏、冷凍箱）：上下行能設在 +4 到 +40 °C，冷藏設在最冷的 +4 °C。地面這一段在甘迺迪太空中心的冷存實驗室處理通電硬體、調被動硬體的溫度，這裡假設交出去以前就維持在設定溫度。設定溫度（規格），不是量測。",
+     "en": "MERLIN, a single middeck-locker-sized incubator, refrigerator and freezer: during ascent and return it can be set between +4 and +40 °C, and refrigeration uses the coldest, +4 °C. On this leg the Cold Stowage laboratory at Kennedy Space Center processes powered hardware and conditions passive hardware, so the set temperature is assumed to hold before hand-over. A set temperature (a specification), not a measurement."
     }
+   },
+   "pad": {
+    "value": 4,
+    "range": [
+     4,
+     40
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cs-ec7",
+     "nasa-cold-stowage-kickoff"
+    ],
+    "note": {
+     "zh": "late load 到發射仍是 MERLIN 的 +4 °C。NASA 的冷存說明寫明控溫涵蓋上升段，這裡假設交出去、裝進太空船到發射都維持設定溫度；路上斷電或開箱沒有算。",
+     "en": "From late load to launch it stays at MERLIN's +4 °C. NASA's Cold Stowage material says the controlled environment covers ascent, so the set temperature is assumed to hold from hand-over through loading to launch; power cuts or opening on the way are not included."
+    }
+   },
+   "ascent": {
+    "value": 4,
+    "range": [
+     4,
+     40
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cs-ec7",
+     "nasa-cold-stowage-kickoff"
+    ],
+    "note": {
+     "zh": "發射到對接是 MERLIN 上下行的 +4 到 +40 °C，冷藏設在 +4 °C；NASA 的冷存說明寫明這套設備就是為了上升段、在軌與返回三段控溫。設定溫度（規格），不是量測。",
+     "en": "From launch to docking is MERLIN's ascent and return range of +4 to +40 °C, with refrigeration set to +4 °C; NASA's Cold Stowage material says this hardware exists to control temperature during ascent, on orbit and return. A set temperature (a specification), not a measurement."
+    }
+   },
+   "stow": {
+    "value": 4,
+    "range": [
+     -10,
+     48
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cold-stowage-kickoff",
+     "nasa-cs-ec7"
+    ],
+    "note": {
+     "zh": "到站上之後 MERLIN 能設在 −10 到 +48 °C（2022 年 NASA 投影片；2015 年那份 NASA 說明寫的是 −20 到 +48 °C，兩份不一致，這裡取新的那一份），冷藏仍設 +4 °C。搬運途中開箱沒有算。",
+     "en": "On the station MERLIN can be set between −10 and +48 °C (2022 NASA slides; the 2015 NASA material says −20 to +48 °C, the two disagree and the newer one is used here), with refrigeration still at +4 °C. Opening the unit while it is moved is not included."
+    }
+   }
   },
-  "modes": {
-    "ambient": {
-      "name": { "zh": "不控溫", "en": "Uncontrolled" },
-      "ground": {
-        "value": 35,
-        "range": [10, 35],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["ice-cubes-ird"],
-        "note": {
-          "zh": "不控溫的被動貨物在地面是 +10 到 +35 °C：ICE Cubes 介面文件表 3 的 Dragon「地面」那一格，數字出自 ISS 計畫的 SSP 50835，是規格範圍，不是量測；那一節寫明這個範圍涵蓋地面運輸與地面存放。整段用上限 35 °C，熱流失是最壞的情況。",
-          "en": "Unconditioned passive cargo on the ground: +10 to +35 °C, the Dragon 'ground' cell of Table 3 in the ICE Cubes interface document, taken from the ISS Programme's SSP 50835; a specification range, not a measurement, and that section says the range covers ground transport and ground storage. The upper bound, 35 °C, is used for the whole leg, so the heat loss is a worst case."
-        }
-      },
-      "pad": {
-        "value": 35,
-        "range": [10, 35],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["ice-cubes-ird"],
-        "note": {
-          "zh": "裝進太空船、在發射台上等發射還算地面階段：同一節把「裝進火箭」算在地面那一格，所以一樣是 +10 到 +35 °C，整段用上限 35 °C。發射台上太空船裡實際幾度沒有查到。",
-          "en": "Being loaded into the spacecraft and waiting on the pad still counts as the ground phase: the same section places 'accommodation into the launcher' in the ground cell, so it is again +10 to +35 °C and the upper bound, 35 °C, is used for the whole leg. The actual temperature inside the spacecraft on the pad was not found."
-        }
-      },
-      "ascent": {
-        "value": 29.4,
-        "range": [18.3, 29.4],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["ice-cubes-ird"],
-        "note": {
-          "zh": "發射到對接這一段用 Dragon 飛行中的 +18.3 到 +29.4 °C（同一張表的 flight 那一格；那一節寫明範圍涵蓋發射／上升）。整段用上限 29.4 °C。規格範圍，不是量測；上升段貨艙裡實際量到幾度沒有查到，見 gaps 的 ascentTempMeasured。",
-          "en": "From launch to docking uses Dragon's in-flight +18.3 to +29.4 °C (the flight cell of the same table; that section says the range covers launch and ascent). The upper bound, 29.4 °C, is used for the whole leg. A specification range, not a measurement; no measured cargo-bay temperature during ascent was found, see ascentTempMeasured under gaps."
-        }
-      },
-      "stow": {
-        "value": 31.1,
-        "range": [16.7, 31.1],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["ice-cubes-ird"],
-        "note": {
-          "zh": "對接之後搬進艙內用太空站通風艙內的 +16.7 到 +31.1 °C（同一張表 ISS 那一列）。整段用上限 31.1 °C。太空船艙門打開前後貨艙裡幾度沒有查到，這裡當成一進站就是艙內溫度。",
-          "en": "After docking the move into the cabin uses the station's ventilated cabin range, +16.7 to +31.1 °C (the ISS row of the same table). The upper bound, 31.1 °C, is used for the whole leg. The temperature inside the spacecraft around hatch opening was not found, so the cabin temperature is taken to apply from docking onward."
-        }
-      }
-    },
-    "cold": {
-      "name": { "zh": "冷藏", "en": "Refrigerated" },
-      "ground": {
-        "value": 4,
-        "range": [4, 40],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cs-ec7", "nasa-cold-stowage-kickoff"],
-        "note": {
-          "zh": "用 MERLIN（一格 MLE 大小的恆溫、冷藏、冷凍箱）：上下行能設在 +4 到 +40 °C，冷藏設在最冷的 +4 °C。地面這一段在甘迺迪太空中心的冷存實驗室處理通電硬體、調被動硬體的溫度，這裡假設交出去以前就維持在設定溫度。設定溫度（規格），不是量測。",
-          "en": "MERLIN, a single middeck-locker-sized incubator, refrigerator and freezer: during ascent and return it can be set between +4 and +40 °C, and refrigeration uses the coldest, +4 °C. On this leg the Cold Stowage laboratory at Kennedy Space Center processes powered hardware and conditions passive hardware, so the set temperature is assumed to hold before hand-over. A set temperature (a specification), not a measurement."
-        }
-      },
-      "pad": {
-        "value": 4,
-        "range": [4, 40],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cs-ec7", "nasa-cold-stowage-kickoff"],
-        "note": {
-          "zh": "late load 到發射仍是 MERLIN 的 +4 °C。NASA 的冷存說明寫明控溫涵蓋上升段，這裡假設交出去、裝進太空船到發射都維持設定溫度；路上斷電或開箱沒有算。",
-          "en": "From late load to launch it stays at MERLIN's +4 °C. NASA's Cold Stowage material says the controlled environment covers ascent, so the set temperature is assumed to hold from hand-over through loading to launch; power cuts or opening on the way are not included."
-        }
-      },
-      "ascent": {
-        "value": 4,
-        "range": [4, 40],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cs-ec7", "nasa-cold-stowage-kickoff"],
-        "note": {
-          "zh": "發射到對接是 MERLIN 上下行的 +4 到 +40 °C，冷藏設在 +4 °C；NASA 的冷存說明寫明這套設備就是為了上升段、在軌與返回三段控溫。設定溫度（規格），不是量測。",
-          "en": "From launch to docking is MERLIN's ascent and return range of +4 to +40 °C, with refrigeration set to +4 °C; NASA's Cold Stowage material says this hardware exists to control temperature during ascent, on orbit and return. A set temperature (a specification), not a measurement."
-        }
-      },
-      "stow": {
-        "value": 4,
-        "range": [-10, 48],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cold-stowage-kickoff", "nasa-cs-ec7"],
-        "note": {
-          "zh": "到站上之後 MERLIN 能設在 −10 到 +48 °C（2022 年 NASA 投影片；2015 年那份 NASA 說明寫的是 −20 到 +48 °C，兩份不一致，這裡取新的那一份），冷藏仍設 +4 °C。搬運途中開箱沒有算。",
-          "en": "On the station MERLIN can be set between −10 and +48 °C (2022 NASA slides; the 2015 NASA material says −20 to +48 °C, the two disagree and the newer one is used here), with refrigeration still at +4 °C. Opening the unit while it is moved is not included."
-        }
-      }
-    },
-    "frozen": {
-      "name": { "zh": "冷凍", "en": "Frozen" },
-      "ground": {
-        "value": -95,
-        "range": [-95, 4],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cs-ec7", "nasa-cold-stowage-kickoff"],
-        "note": {
-          "zh": "用 GLACIER（兩格 MLE 的低溫冷凍箱，上下行 −95 到 +4 °C）：冷凍設在最冷的 −95 °C。Polar（一格 MLE）上下行是 −95 到 +10 °C，最冷的一端一樣。地面這一段假設在冷存實驗室裡維持設定溫度。設定溫度（規格），不是量測。",
-          "en": "GLACIER, a double middeck-locker cryogenic freezer with an ascent and return range of −95 to +4 °C: freezing uses the coldest, −95 °C. Polar, a single middeck locker, covers −95 to +10 °C with the same cold end. On this leg the set temperature is assumed to hold in the Cold Stowage laboratory. A set temperature (a specification), not a measurement."
-        }
-      },
-      "pad": {
-        "value": -95,
-        "range": [-95, 4],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cs-ec7", "nasa-cold-stowage-kickoff"],
-        "note": {
-          "zh": "late load 到發射仍是 −95 °C（GLACIER 上下行的最冷端）。這裡假設交出去、裝進太空船到發射都維持設定溫度；路上斷電或開箱沒有算。",
-          "en": "From late load to launch it stays at −95 °C, the cold end of GLACIER's ascent and return range. The set temperature is assumed to hold from hand-over through loading to launch; power cuts or opening on the way are not included."
-        }
-      },
-      "ascent": {
-        "value": -95,
-        "range": [-95, 4],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cs-ec7", "nasa-cold-stowage-kickoff"],
-        "note": {
-          "zh": "發射到對接是 GLACIER 上下行的 −95 到 +4 °C，冷凍設在 −95 °C。2022 年的 NASA 投影片寫整套冷存上下行的範圍是 −95 到 +40 °C，跟這裡一致。設定溫度（規格），不是量測。",
-          "en": "From launch to docking is GLACIER's ascent and return range of −95 to +4 °C, with freezing set to −95 °C. The 2022 NASA slides give −95 to +40 °C as the range the whole Cold Stowage set supports for launch and return, which agrees. A set temperature (a specification), not a measurement."
-        }
-      },
-      "stow": {
-        "value": -95,
-        "range": [-160, 4],
-        "unit": "°C",
-        "kind": "assumed",
-        "sourceIds": ["nasa-cold-stowage-kickoff", "nasa-cs-ec7"],
-        "note": {
-          "zh": "到站上之後 GLACIER 能設在 −160 到 +4 °C，冷凍仍設 −95 °C；站上的 MELFI 也可以設 −95 °C。搬運途中開箱沒有算。",
-          "en": "On the station GLACIER can be set between −160 and +4 °C, with freezing still at −95 °C; MELFI on the station can also be set to −95 °C. Opening the unit while it is moved is not included."
-        }
-      }
+  "frozen": {
+   "name": {
+    "zh": "冷凍",
+    "en": "Frozen"
+   },
+   "ground": {
+    "value": -95,
+    "range": [
+     -95,
+     4
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cs-ec7",
+     "nasa-cold-stowage-kickoff"
+    ],
+    "note": {
+     "zh": "用 GLACIER（兩格 MLE 的低溫冷凍箱，上下行 −95 到 +4 °C）：冷凍設在最冷的 −95 °C。Polar（一格 MLE）上下行是 −95 到 +10 °C，最冷的一端一樣。地面這一段假設在冷存實驗室裡維持設定溫度。設定溫度（規格），不是量測。",
+     "en": "GLACIER, a double middeck-locker cryogenic freezer with an ascent and return range of −95 to +4 °C: freezing uses the coldest, −95 °C. Polar, a single middeck locker, covers −95 to +10 °C with the same cold end. On this leg the set temperature is assumed to hold in the Cold Stowage laboratory. A set temperature (a specification), not a measurement."
     }
+   },
+   "pad": {
+    "value": -95,
+    "range": [
+     -95,
+     4
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cs-ec7",
+     "nasa-cold-stowage-kickoff"
+    ],
+    "note": {
+     "zh": "late load 到發射仍是 −95 °C（GLACIER 上下行的最冷端）。這裡假設交出去、裝進太空船到發射都維持設定溫度；路上斷電或開箱沒有算。",
+     "en": "From late load to launch it stays at −95 °C, the cold end of GLACIER's ascent and return range. The set temperature is assumed to hold from hand-over through loading to launch; power cuts or opening on the way are not included."
+    }
+   },
+   "ascent": {
+    "value": -95,
+    "range": [
+     -95,
+     4
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cs-ec7",
+     "nasa-cold-stowage-kickoff"
+    ],
+    "note": {
+     "zh": "發射到對接是 GLACIER 上下行的 −95 到 +4 °C，冷凍設在 −95 °C。2022 年的 NASA 投影片寫整套冷存上下行的範圍是 −95 到 +40 °C，跟這裡一致。設定溫度（規格），不是量測。",
+     "en": "From launch to docking is GLACIER's ascent and return range of −95 to +4 °C, with freezing set to −95 °C. The 2022 NASA slides give −95 to +40 °C as the range the whole Cold Stowage set supports for launch and return, which agrees. A set temperature (a specification), not a measurement."
+    }
+   },
+   "stow": {
+    "value": -95,
+    "range": [
+     -160,
+     4
+    ],
+    "unit": "°C",
+    "kind": "assumed",
+    "sourceIds": [
+     "nasa-cold-stowage-kickoff",
+     "nasa-cs-ec7"
+    ],
+    "note": {
+     "zh": "到站上之後 GLACIER 能設在 −160 到 +4 °C，冷凍仍設 −95 °C；站上的 MELFI 也可以設 −95 °C。搬運途中開箱沒有算。",
+     "en": "On the station GLACIER can be set between −160 and +4 °C, with freezing still at −95 °C; MELFI on the station can also be set to −95 °C. Opening the unit while it is moved is not included."
+    }
+   }
+  }
+ },
+ "gaps": [
+  {
+   "field": "padLoadedAt",
+   "gapKind": "notFound",
+   "sourceIds": [],
+   "why": {
+    "zh": "樣品實際在發射前幾小時被裝進太空船：NASA 的冷存流程圖只寫到冷存團隊在發射前 30 到 24 小時把硬體交出去，真正關艙門的那一刻沒查到。SpaceX 公開的是 Falcon 的使用手冊，沒有 Dragon 的酬載使用手冊；媒體報導過「最晚到發射前 16 小時」，媒體不是一手來源，所以算我沒查到，不是沒有人量過。",
+    "en": "How many hours before launch the samples are physically loaded into the spacecraft: the NASA Cold Stowage mission flow only goes as far as the team handing the hardware over 30 to 24 hours before launch, and the moment the hatch actually closes was not found. SpaceX publishes a Falcon user's guide but no Dragon payload user's guide; media reports mention as late as 16 hours before launch, and media are not a first-hand source, so this counts as not found rather than never measured."
+   }
   },
-  "gaps": [
-    {
-      "field": "padLoadedAt",
-      "gapKind": "notFound",
-      "sourceIds": [],
-      "why": {
-        "zh": "樣品實際在發射前幾小時被裝進太空船：NASA 的冷存流程圖只寫到冷存團隊在發射前 30 到 24 小時把硬體交出去，真正關艙門的那一刻沒查到。SpaceX 公開的是 Falcon 的使用手冊，沒有 Dragon 的酬載使用手冊；媒體報導過「最晚到發射前 16 小時」，媒體不是一手來源，所以算我沒查到，不是沒有人量過。",
-        "en": "How many hours before launch the samples are physically loaded into the spacecraft: the NASA Cold Stowage mission flow only goes as far as the team handing the hardware over 30 to 24 hours before launch, and the moment the hatch actually closes was not found. SpaceX publishes a Falcon user's guide but no Dragon payload user's guide; media reports mention as late as 16 hours before launch, and media are not a first-hand source, so this counts as not found rather than never measured."
-      }
-    },
-    {
-      "field": "ascentTempMeasured",
-      "gapKind": "notFound",
-      "sourceIds": [],
-      "why": {
-        "zh": "上升段與接近太空站這段，貨艙裡實際量到幾度：公開資料上只找得到規格範圍（+18.3 到 +29.4 °C），沒查到哪一趟真的量到的溫度紀錄。有沒有人量過沒有十足把握，一律算我沒查到。",
-        "en": "The temperature actually measured inside the cargo bay during ascent and the approach to the station: only the specification range (+18.3 to +29.4 °C) was found in public sources, and no measured record from any flight. Whether anyone has measured it is not certain, so this counts as not found."
-      }
-    },
-    {
-      "field": "stowToFreezerHours",
-      "gapKind": "notFound",
-      "sourceIds": [],
-      "why": {
-        "zh": "開艙門、搬出貨艙中央那一疊之後，過多久樣品才真的進到太空站的冰箱：NASA 的冷存流程圖只寫對接後約 24 小時開艙門與取出冷藏袋，接下來的時數沒查到。",
-        "en": "How long after the hatch is opened and the centre stack removed the samples actually reach a station freezer: the NASA Cold Stowage mission flow only gives about 24 hours post docking for hatch opening and coldbag removal, and the hours after that were not found."
-      }
-    }
-  ]
+  {
+   "field": "ascentTempMeasured",
+   "gapKind": "notFound",
+   "sourceIds": [
+    "life2021candida"
+   ],
+   "why": {
+    "zh": "上升段與接近太空站這段，貨艙裡的空氣實際幾度：公開資料上只找得到規格範圍（+18.3 到 +29.4 °C），沒查到任何一趟量到的空氣溫度曲線。最接近的是酬載自己的溫度：Micro-6 與重飛的 Micro-8（搭 SpaceX CRS-1 與 CRS-4）把 HOBO 溫度記錄器放進加壓貨艙裡的實驗盒，涵蓋發射到泊靠整段，從該文 Figure 2 的曲線讀出來約 22.4 °C，落在規格範圍內。那是盒子本體的溫度不是艙內空氣，而且原文正文沒有列出數字、只有曲線，所以計算仍用規格上限 29.4 °C（偏保守），沒有拿 22.4 取代。",
+    "en": "The air temperature actually measured inside the cargo bay during ascent and the approach to the station: only the specification range (+18.3 to +29.4 degrees C) was found in public sources, and no measured air-temperature trace from any flight. The closest figure is the payload's own temperature: Micro-6 and the reflight Micro-8 (aboard SpaceX CRS-1 and CRS-4) carried HOBO temperature loggers inside the experiment packs in the pressurised cargo bay, covering launch through berthing, and the trace in that paper's Figure 2 reads about 22.4 degrees C, inside the specification range. That is the pack's own temperature rather than cabin air, and the paper's text gives only the curve and no figure, so the calculation still uses the specification upper bound of 29.4 degrees C, which is the conservative choice, and 22.4 is not substituted for it."
+   }
+  },
+  {
+   "field": "stowToFreezerHours",
+   "gapKind": "notFound",
+   "sourceIds": [],
+   "why": {
+    "zh": "開艙門、搬出貨艙中央那一疊之後，過多久樣品才真的進到太空站的冰箱：NASA 的冷存流程圖只寫對接後約 24 小時開艙門與取出冷藏袋，接下來的時數沒查到。",
+    "en": "How long after the hatch is opened and the centre stack removed the samples actually reach a station freezer: the NASA Cold Stowage mission flow only gives about 24 hours post docking for hatch opening and coldbag removal, and the hours after that were not found."
+   }
+  }
+ ]
 }

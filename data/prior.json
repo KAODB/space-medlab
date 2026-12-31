@@ -193,6 +193,34 @@
   "vaccines2024": {
    "text": "Vaccines 2024;12:1000，doi 10.3390/vaccines12091000（PMC11435764，全文第 3 節；該文為回顧，mRNA 照阿瑞尼士走是它引用別人的，不是它自己量的）",
    "url": "https://doi.org/10.3390/vaccines12091000"
+  },
+  "dddt2024amox": {
+   "text": "Drug Des Devel Ther 2024;18:4291-4301，doi 10.2147/DDDT.S474850（開放取用，全文）",
+   "url": "https://doi.org/10.2147/DDDT.S474850"
+  },
+  "pda1984araamp": {
+   "text": "PDA J Pharm Sci Technol 1984;38(2):60-4（PMID 6202864，摘要）",
+   "url": "https://journal.pda.org/content/38/2/60"
+  },
+  "cpb1965idu": {
+   "text": "Chem Pharm Bull 1965;13:1113-30，doi 10.1248/cpb.13.1113（J-STAGE 開放取用掃描檔）",
+   "url": "https://doi.org/10.1248/cpb.13.1113"
+  },
+  "pharmazie2003cla": {
+   "text": "Pharmazie 2003;58(2):122-4（PMID 12641329）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/12641329/"
+  },
+  "cpa2020sof": {
+   "text": "Curr Pharm Anal 2020;16:976-87，doi 10.2174/1573412915666190225161007（摘要）",
+   "url": "https://doi.org/10.2174/1573412915666190225161007"
+  },
+  "scirep2021mab": {
+   "text": "Sci Rep 2021;11:20534，doi 10.1038/s41598-021-99875-9（PMC8519954，全文）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8519954/"
+  },
+  "jmedchem2022mab": {
+   "text": "J Med Chem 2022;65:2412-23，doi 10.1021/acs.jmedchem.1c02010（PMC8842250，全文）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8842250/"
   }
  },
  "classes": [
@@ -213,7 +241,7 @@
       "zh": "乙醯水楊酸（阿斯匹靈）",
       "en": "Acetylsalicylic acid (aspirin)"
      },
-     "eaKJ": 72.0,
+     "eaKJ": 72,
      "eaReported": "72 kJ/mol",
      "conditions": {
       "zh": "水溶液",
@@ -895,6 +923,38 @@
      "flags": [
       "量的是差向異構化，不是開環水解；摘要寫在高 pH 下差向異構化才是主要路徑"
      ]
+    },
+    {
+     "compound": {
+      "zh": "安莫西林（阿莫西林）",
+      "en": "Amoxicillin"
+     },
+     "eaKJ": 79.76,
+     "eaReported": "79.76 kJ/mol",
+     "conditions": {
+      "zh": "1 mg/mL，pH 6.53 磷酸鹽緩衝液加食鹽調到離子強度 0.5",
+      "en": "1 mg/mL at pH 6.53 in phosphate buffer with NaCl to an ionic strength of 0.5"
+     },
+     "source": "dddt2024amox",
+     "where": {
+      "zh": "Table 3 的 1 mg/mL、pH 6.5 那一列",
+      "en": "Table 3, the row for 1 mg/mL at pH 6.5"
+     },
+     "rate": {
+      "tempC": 25,
+      "kPerMonth": 3.37584,
+      "basis": "arrhenius",
+      "usable": true,
+      "reported": {
+       "zh": "摘要寫 1 mg/mL 在 pH 6.53、40 °C 的保存期限是 4.85 小時，外推到 25 °C 是 22.8 小時；這一步是原作者自己做的，用他們 Table 1 的 40 °C 速率常數與 Table 3 的活化能可以重現。保存期限照他們的方法定義是剩 90%，所以 k = −ln(0.9)/22.8 h = 4.6211e−3 /h = 0.11091 /天 = 3.3758 /月。",
+       "en": "The abstract gives a 4.85-hour shelf-life at pH 6.53 and 40 °C, extrapolated by the authors themselves to 22.8 hours at 25 °C; that step is reproducible from their own Table 1 rate constant at 40 °C and their Table 3 activation energy. Shelf-life is defined in their Methods as 90% remaining, so k = -ln(0.9)/22.8 h = 4.6211e-3 /h = 0.11091 /day = 3.3758 /month."
+      }
+     },
+     "flags": [
+      "側鏈帶游離 α-胺基，中性 pH 下多一條胺解途徑，所以屬這一類降解較快的一端；沒有這個基團的盤尼西林 G 與頭孢唑林預期較慢",
+      "胺解對藥物濃度是二級，濃縮配方不適用：同一篇在 15 mg/mL 就完全不再是擬一級，40 °C 的保存期限掉到 0.11 小時",
+      "磷酸鹽與檸檬酸鹽緩衝液對 β-內醯胺環的裂解有明顯催化，這是緩衝液裡的速率，比同 pH 的純水快"
+     ]
     }
    ],
    "gaps": [
@@ -904,25 +964,24 @@
     }
    ],
    "eaKJ": {
-    "low": 83.5,
-    "mid": 88.7,
+    "low": 79.76,
+    "mid": 86.1,
     "high": 108.16,
-    "n": 3,
-    "sdKJ": 13.0
+    "n": 4,
+    "sdKJ": 12.63
    },
    "refRatePerMonth": {
     "tempC": 25,
-    "value": null,
-    "gapKind": "notFound",
-    "kPerMonth": null,
-    "n": 0,
+    "value": 96.5811,
+    "kPerMonth": 3.37584,
+    "n": 1,
     "note": {
-     "zh": "沒有任何一個成員拿得到參考溫度下的速率，照實留空。",
-     "en": "No member has a rate at the reference temperature, so this is left blank."
+     "zh": "這個值只來自一個成員（安莫西林，側鏈帶游離胺基，屬這一類降解較快的一端），所以是偏快的一端，不是這一類的中心。另外兩個同條件的一手測定查得到速率但查不到活化能，所以沒進成員表：美羅培南 0.0351／天（Chem Pharm Bull 2015;63:248-54 的 pH 7.00、25 °C，用作者自己擬的 kH2O、kOH−、kH+ 算出來）與頭孢羥胺苄 0.0660／天（Chemosphere 2023;315:137725 的 pH 7、25 °C，HPLC 參考法）；三個一起的幾何平均是 85.6 %/月。第四份獨立研究在 pH 7、25 °C 量到胺苄青黴素、頭孢噻吩、頭孢西丁的半衰期落在 5.3 到 27 天（Sci Total Environ 2014;466-467:547-55），換算成 54 到 98 %/月，這是這一類誠實的不確定範圍。",
+     "en": "This figure comes from a single member (amoxicillin, whose side chain carries a free amino group and which sits at the faster-degrading end of this class), so it is the fast end rather than the centre. Two further primary measurements under the same conditions have a rate but no activation energy, so they are not in the member list: meropenem at 0.0351 /day (pH 7.00, 25 degrees C, Chem Pharm Bull 2015;63:248-54, computed from the authors' own fitted kH2O, kOH- and kH+) and cefadroxil at 0.0660 /day (pH 7, 25 degrees C, Chemosphere 2023;315:137725, the HPLC reference method); the geometric mean of all three is 85.6 %/month. A fourth independent study measured ampicillin, cefalotin and cefoxitin at pH 7 and 25 degrees C with half-lives of 5.3 to 27 days (Sci Total Environ 2014;466-467:547-55), which is 54 to 98 %/month and is the honest uncertainty band for this class."
     }
    },
    "logSd": null,
-   "logSdN": 0,
+   "logSdN": 1,
    "logSdBasis": "log10(每月一級速率常數 k)",
    "logSdNote": {
     "zh": "只有 0 個成員拿得到參考溫度下的速率，不到 3 個，算不出離散程度，照實回 null。",
@@ -969,6 +1028,91 @@
       }
      },
      "flags": []
+    },
+    {
+     "compound": {
+      "zh": "維達拉賓-5'-磷酸（ara-AMP）",
+      "en": "Vidarabine-5'-phosphate (ara-AMP)"
+     },
+     "eaKJ": 123.01,
+     "eaReported": "29.4 kcal/mol",
+     "conditions": {
+      "zh": "水溶液，pH 6.85，離子強度 0.5；阿瑞尼士數列在 61、80、99 °C",
+      "en": "aqueous solution at pH 6.85, ionic strength 0.5; the Arrhenius series was run at 61, 80 and 99 °C"
+     },
+     "source": "pda1984araamp",
+     "where": {
+      "zh": "摘要第五句",
+      "en": "Abstract, fifth sentence"
+     },
+     "rate": null,
+     "flags": [
+      "期刊原站擋自動抓取，引文從 Internet Archive 的快照與頁面自帶的 citation_abstract 中介資料讀到"
+     ]
+    },
+    {
+     "compound": {
+      "zh": "碘苷（5-碘-2'-去氧尿苷）",
+      "en": "Idoxuridine (5-iodo-2'-deoxyuridine)"
+     },
+     "eaKJ": 123.43,
+     "eaReported": "29.5 kcal/mol（pH 7.10 那一欄）",
+     "conditions": {
+      "zh": "水溶液，pH 7.10；速率常數量在 60.0、70.0、75.0、80.0 °C",
+      "en": "aqueous solution at pH 7.10; rate constants measured at 60.0, 70.0, 75.0 and 80.0 °C"
+     },
+     "source": "cpb1965idu",
+     "where": {
+      "zh": "Table IV（第 1125 頁）的 dHa 那一列，pH 7.10 那一欄；表下註 (a) 定義 log k = −dHa/(2.303RT) + log P，所以 dHa 就是阿瑞尼士活化能",
+      "en": "Table IV (p. 1125), the dHa row, pH 7.10 column; footnote (a) defines log k = -dHa/(2.303RT) + log P, so dHa is the Arrhenius activation energy"
+     },
+     "rate": null,
+     "flags": [
+      "同一篇在 pH 1.31 到 11.77 之間量到 30.9 到 20.2 kcal/mol，活化能隨 pH 下降，這裡取最接近中性的 pH 7.10"
+     ]
+    },
+    {
+     "compound": {
+      "zh": "克拉屈濱（2-氯-2'-去氧腺苷）",
+      "en": "Cladribine (2-chloro-2'-deoxyadenosine)"
+     },
+     "eaKJ": 90.11,
+     "eaReported": "90.11 kJ/mol",
+     "conditions": {
+      "zh": "pH 14 的鹼性水解；1 mg/mL，在 37 到 80 °C 之間加熱最長 6 小時",
+      "en": "alkaline hydrolysis at pH 14; 1 mg/mL heated between 37 and 80 °C for up to 6 hours"
+     },
+     "source": "pharmazie2003cla",
+     "where": {
+      "zh": "Results（第 122 頁）與 Fig. 2 圖說都寫了同一個數字",
+      "en": "Results (p. 122) and the Fig. 2 caption both give the same figure"
+     },
+     "rate": null,
+     "flags": [
+      "pH 14 不是儲存條件，這個活化能只能當這一類的分布樣本，不能拿來換算儲存溫度下的速率"
+     ]
+    },
+    {
+     "compound": {
+      "zh": "索非布韋",
+      "en": "Sofosbuvir"
+     },
+     "eaKJ": 77.9,
+     "eaReported": "77.9 ± 1.1 kJ/mol（阿瑞尼士斜率法）",
+     "conditions": {
+      "zh": "水解降解，用 HPLC 追蹤；摘要沒有寫 pH 與溫度範圍",
+      "en": "hydrolytic degradation followed by HPLC; the abstract does not state the pH or the temperature range"
+     },
+     "source": "cpa2020sof",
+     "where": {
+      "zh": "出版社送交 Crossref 的摘要，Results and Conclusion 段",
+      "en": "The publisher-deposited abstract on Crossref, Results and Conclusion"
+     },
+     "rate": null,
+     "flags": [
+      "同一篇用等轉化率法算出 79.5 ± 3.2 kJ/mol，兩種算法一致",
+      "摘要沒寫條件，所以不知道是哪個 pH；當分布樣本用"
+     ]
     }
    ],
    "gaps": [
@@ -978,11 +1122,11 @@
     }
    ],
    "eaKJ": {
-    "low": 130.96,
-    "mid": 130.96,
+    "low": 77.9,
+    "mid": 123.01,
     "high": 130.96,
-    "n": 1,
-    "sdKJ": null
+    "n": 5,
+    "sdKJ": 23.51
    },
    "refRatePerMonth": {
     "tempC": 25,
@@ -991,8 +1135,8 @@
     "kPerMonth": null,
     "n": 0,
     "note": {
-     "zh": "沒有任何一個成員拿得到參考溫度下的速率，照實留空。",
-     "en": "No member has a rate at the reference temperature, so this is left blank."
+     "zh": "五個成員都只報活化能，沒有儲存溫度下的速率，所以照實留空。查到最接近的一筆是市售注射劑稀釋到 0.9% 食鹽水、在 20 到 25 °C 放 84 到 115 天的三份長期研究（阿糖胞苷、氟達拉賓磷酸鹽、健擇），合起來每月掉 0.13%；但那三篇的作者自己都把變異歸給分析方法的誤差，六組裡有五組跟「完全沒掉」在統計上分不出來，所以那是上限不是速率，可用範圍是 0 到約 1 %/月，不拿來當這一類的參考速率。另外健擇自己的活化能查得到（pH 7.0 是 137 kJ/mol），但出處是碩士論文、沒有 DOI 也沒有 PMID，核不回去，所以沒收進成員表。",
+     "en": "All five members report only an activation energy, with no rate at a storage temperature, so this is left blank. The closest figures found are three long-term studies of the marketed injections diluted in 0.9% saline and held at 20 to 25 degrees C for 84 to 115 days (cytarabine, fludarabine phosphate and gemcitabine), which together give 0.13% lost per month; but the authors of all three attribute the variation to assay variability, five of the six arms are statistically indistinguishable from no loss at all, and so that is an upper bound rather than a rate. Its usable range is 0 to about 1 %/month, and it is not used as this class's reference rate. Gemcitabine's own activation energy was also found (137 kJ/mol at pH 7.0), but its source is a master's thesis with neither a DOI nor a PMID and cannot be traced back, so it is not in the member list."
     }
    },
    "logSd": null,
@@ -1193,6 +1337,91 @@
      },
      "rate": null,
      "flags": []
+    },
+    {
+     "compound": {
+      "zh": "mAb1（IgG1，開發中的單株抗體）",
+      "en": "mAb1 (an IgG1 monoclonal antibody in development)"
+     },
+     "eaKJ": 104.6,
+     "eaReported": "around 25 kcal/mol",
+     "conditions": {
+      "zh": "約 5 mg/mL，pH 5.5 到 7.0，I 型玻璃瓶；用排阻層析看聚集體總和與主峰純度",
+      "en": "about 5 mg/mL at pH 5.5 to 7.0 in type I glass vials; aggregate sum and main-peak purity by size exclusion chromatography"
+     },
+     "source": "scirep2021mab",
+     "where": {
+      "zh": "Results「Robustness of the kinetic model」，對應 Fig. 4 的 e、f 兩格",
+      "en": "Results, \"Robustness of the kinetic model\", Fig. 4 panels e and f"
+     },
+     "rate": null,
+     "flags": [
+      "取 45 °C 以下的子集：同一篇在 45 °C 以上活化能上升，代表限速步驟換了"
+     ]
+    },
+    {
+     "compound": {
+      "zh": "恩博（依那西普，TNFR2-Fc 融合蛋白）",
+      "en": "Etanercept (a TNFR2-Fc fusion protein)"
+     },
+     "eaKJ": 104.6,
+     "eaReported": "around 25 kcal/mol",
+     "conditions": {
+      "zh": "50 mg/mL；檸檬酸 0.786、檸檬酸鈉 13.52、食鹽 1.5、蔗糖 10、離胺酸 4.6 mg/mL，pH 6.3",
+      "en": "50 mg/mL; citric acid 0.786, sodium citrate 13.52, NaCl 1.5, sucrose 10 and lysine 4.6 mg/mL at pH 6.3"
+     },
+     "source": "scirep2021mab",
+     "where": {
+      "zh": "Results「Robustness of the kinetic model」，與 mAb2 同一句",
+      "en": "Results, \"Robustness of the kinetic model\", the same sentence as mAb2"
+     },
+     "rate": null,
+     "flags": [
+      "子集取到 40 °C"
+     ]
+    },
+    {
+     "compound": {
+      "zh": "mAb2（IgG2，開發中的單株抗體）",
+      "en": "mAb2 (an IgG2 monoclonal antibody in development)"
+     },
+     "eaKJ": 83.68,
+     "eaReported": "around 20 kcal/mol",
+     "conditions": {
+      "zh": "約 150 mg/mL，pH 5.5 到 7.0",
+      "en": "about 150 mg/mL at pH 5.5 to 7.0"
+     },
+     "source": "scirep2021mab",
+     "where": {
+      "zh": "Results「Robustness of the kinetic model」",
+      "en": "Results, \"Robustness of the kinetic model\""
+     },
+     "rate": null,
+     "flags": [
+      "子集取到 40 °C",
+      "高濃度配方，聚集對濃度不是一級"
+     ]
+    },
+    {
+     "compound": {
+      "zh": "四支單株抗體、七種配方的低溫路徑",
+      "en": "The low-temperature pathway across four monoclonal antibodies in seven formulations"
+     },
+     "eaKJ": 75.31,
+     "eaReported": "around 18 kcal/mol",
+     "conditions": {
+      "zh": "mAb1 是 20 mM 組胺酸 pH 6.0，其餘六種配方的組成在補充資料 Table S1；分支模型全域擬合 40 到 75 °C 與 25 到 60 °C，取低溫那一支，並用 5 °C 放 1 到 3 年的實測驗證",
+      "en": "mAb1 in 20 mM histidine at pH 6.0, the other six formulations listed in supplementary Table S1; a branched model globally fitted over 40-75 °C and 25-60 °C, taking the low-temperature branch, validated against one to three years of real-time data at 5 °C"
+     },
+     "source": "jmedchem2022mab",
+     "where": {
+      "zh": "低溫分支的 Ea(NI)",
+      "en": "Ea(NI), the low-temperature branch"
+     },
+     "rate": null,
+     "flags": [
+      "同一批樣品的高溫路徑是 230 到 544 kJ/mol，差一個數量級；這一類的表觀活化能由限速步驟決定，沒有單一值，只有在哪個溫度窗口的值"
+     ]
     }
    ],
    "gaps": [
@@ -1203,10 +1432,10 @@
    ],
    "eaKJ": {
     "low": 47.28,
-    "mid": 47.28,
-    "high": 47.28,
-    "n": 1,
-    "sdKJ": null
+    "mid": 83.68,
+    "high": 104.6,
+    "n": 5,
+    "sdKJ": 23.81
    },
    "refRatePerMonth": {
     "tempC": 25,
@@ -1305,7 +1534,7 @@
       "zh": "乳劑裡的磷脂醯膽鹼（化學）",
       "en": "Phosphatidylcholine in the emulsion (chemical)"
      },
-     "eaKJ": 64.0,
+     "eaKJ": 64,
      "eaReported": "65 與 63 kJ/mol（藥用油與純化油兩種乳劑），這裡取兩者平均",
      "conditions": {
       "zh": "靜脈脂肪乳劑，熱逆境",
@@ -1348,7 +1577,7 @@
    "eaKJ": {
     "low": 51.27,
     "mid": 53.87,
-    "high": 64.0,
+    "high": 64,
     "n": 4,
     "sdKJ": 5.64
    },
@@ -1392,7 +1621,7 @@
       "zh": "A 型肝炎病毒（蛤蜊肉勻漿）",
       "en": "Hepatitis A virus (clam meat homogenate)"
      },
-     "eaKJ": 145.0,
+     "eaKJ": 145,
      "eaReported": "145 kJ/mol（一級模型；同篇 Weibull 模型是 170）",
      "conditions": {
       "zh": "50–72 °C 的熱失活",
@@ -1413,7 +1642,7 @@
       "zh": "A 型肝炎病毒（菠菜）",
       "en": "Hepatitis A virus (spinach)"
      },
-     "eaKJ": 162.0,
+     "eaKJ": 162,
      "eaReported": "162 ± 11 kJ/mol",
      "conditions": {
       "zh": "50–72 °C 的熱失活",
@@ -1434,7 +1663,7 @@
       "zh": "A 型肝炎病毒（淡菜勻漿）",
       "en": "Hepatitis A virus (blue mussel homogenate)"
      },
-     "eaKJ": 165.0,
+     "eaKJ": 165,
      "eaReported": "165 kJ/mol（一級模型；Weibull 是 153）",
      "conditions": {
       "zh": "熱失活",
@@ -1455,7 +1684,7 @@
       "zh": "貓杯狀病毒 FCV-F9（火雞熟肉）",
       "en": "Feline calicivirus FCV-F9 (turkey deli meat)"
      },
-     "eaKJ": 181.0,
+     "eaKJ": 181,
      "eaReported": "181 ± 16 kJ/mol（一級模型；Weibull 是 214 ± 28）",
      "conditions": {
       "zh": "熱失活",
@@ -1476,7 +1705,7 @@
       "zh": "鼠諾羅病毒 MNV-1（火雞熟肉）",
       "en": "Murine norovirus MNV-1 (turkey deli meat)"
      },
-     "eaKJ": 196.0,
+     "eaKJ": 196,
      "eaReported": "196 ± 5 kJ/mol（一級模型；Weibull 是 242 ± 36）",
      "conditions": {
       "zh": "熱失活",
@@ -1500,9 +1729,9 @@
     }
    ],
    "eaKJ": {
-    "low": 145.0,
-    "mid": 165.0,
-    "high": 196.0,
+    "low": 145,
+    "mid": 165,
+    "high": 196,
     "n": 5,
     "sdKJ": 19.43
    },
@@ -1543,7 +1772,7 @@
       "zh": "磷脂醯膽鹼的水解",
       "en": "Hydrolysis of phosphatidylcholine"
      },
-     "eaKJ": 64.0,
+     "eaKJ": 64,
      "eaReported": "65 與 63 kJ/mol（藥用油與純化油兩種乳劑），這裡取兩者平均",
      "conditions": {
       "zh": "靜脈脂肪乳劑，熱逆境",
@@ -1586,7 +1815,7 @@
    "eaKJ": {
     "low": 53.5,
     "mid": 58.75,
-    "high": 64.0,
+    "high": 64,
     "n": 2,
     "sdKJ": null
    },
@@ -1597,8 +1826,8 @@
     "kPerMonth": null,
     "n": 0,
     "note": {
-     "zh": "沒有任何一個成員拿得到參考溫度下的速率，照實留空。",
-     "en": "No member has a rate at the reference temperature, so this is left blank."
+     "zh": "兩個成員都只報磷脂水解的活化能，沒有儲存溫度下的速率。查到唯一一筆 25 °C 的一手數字是信使核糖核酸脂質奈米粒在 25 °C 放 8 週、毛細管電泳量到核酸碎片化從約 7% 升到約 30%（跨 pH 的最差值），換算成每月約 26.6%（Pharmaceutics 2025;17:1194，PMC12473483）；但那個脂質是該研究自製、刻意帶可水解酯鍵的指示劑，不是上市產品，而且終點是核酸碎片化不是藥物含量，所以沒有成員帶這個速率。上市的脂質體藥查不到任何溫度的每月損失：兩性黴素 B 脂質體最長只測到 7 天且只做 4 °C；脂質體小紅莓做過 25 °C 六個月的加速試驗，但歐盟公開評估報告只寫「符合規格」，沒有可換算的數字；脂質體伊立替康只有專利寫出速率，專利不算一手出處。",
+     "en": "Both members report only an activation energy for phospholipid hydrolysis, with no rate at a storage temperature. The one primary figure found at 25 degrees C is for mRNA lipid nanoparticles held at 25 degrees C for eight weeks, where capillary electrophoresis measured fragmentation rising from about 7% to about 30% (the worst value across pH), which is about 26.6% per month (Pharmaceutics 2025;17:1194, PMC12473483); but that lipid was made by the study itself with a deliberately hydrolysable ester bond as an internal indicator rather than being a marketed product, and the endpoint is nucleic-acid fragmentation rather than drug content, so no member carries that rate. For the marketed liposomal drugs no monthly loss could be found at any temperature: liposomal amphotericin B was followed for at most seven days and only at 4 degrees C; liposomal doxorubicin has six months of accelerated data at 25 degrees C, but the European public assessment report states only that it complies with specification and gives no convertible figure; liposomal irinotecan has a rate only in its patents, which do not count as a primary source."
     }
    },
    "logSd": null,

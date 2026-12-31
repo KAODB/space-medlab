@@ -800,10 +800,10 @@
     "vacuum": {
      "grade": "理",
      "text": {
-      "zh": "容器完好就不受影響；漏氣時水先跑，藥水變濃",
-      "en": "Not affected while the container is intact; in a leak the water escapes first and the solution becomes more concentrated"
+      "zh": "容器完好就不受影響；漏氣時水先跑，藥水變濃。真的乾掉會掉多少，胰島素本身沒人量過，最接近的一手數字是另一個蛋白質：過氧化氫酶在 pH 7.0、50 mM 磷酸鉀緩衝液裡跑完一整個冷凍乾燥循環，酵素活性掉 65 到 78%（濃度越低掉越多，0.1 mg/mL 那一組是 78%，8.0 mg/mL 那一組是 65%）。那是整個循環合計的一次性損失，不是每個月的速率，而且是酵素活性不是含量；拿來當「蛋白質藥水被抽乾會怎樣」的上限，不是胰島素的數字。",
+      "en": "Not affected while the container is intact; in a leak the water escapes first and the solution becomes more concentrated. How much is lost if it really dries out has not been measured for insulin itself; the closest primary figure is for another protein: catalase in 50 mM potassium phosphate buffer at pH 7.0 lost 65 to 78% of its enzymatic activity over one complete freeze-drying cycle, more at lower concentrations (78% in the 0.1 mg/mL arm, 65% in the 8.0 mg/mL arm). That is a one-off loss over the whole cycle rather than a monthly rate, and it is enzymatic activity rather than content; it stands as an upper bound for what happens when a protein solution is pumped dry, not as a figure for insulin."
      },
-     "source": ""
+     "source": "Lale 等 2011，Int J Pharm Investig 1(4):214-21（PMC3465145）"
     },
     "microgravity": {
      "grade": "空",
@@ -2050,6 +2050,10 @@
   {
    "text": "Correia 等 2012，PLoS One 7(12):e50733（PMC3515625）",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3515625/"
+  },
+  {
+   "text": "Lale 等 2011，Int J Pharm Investig 1(4):214-21（PMC3465145）",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3465145/"
   }
  ],
  "reference": {
