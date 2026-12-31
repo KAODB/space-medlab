@@ -173,6 +173,7 @@ export async function createStage(canvas, { base = '', env, modules, racks = [],
     get mode() { return mode; }, canvas, renderer,
     /** 艙內：goto(艙, 點, 法線) 到那裡、mark(代號, 點, 顏色, 法線) 放一顆圓點（顏色 null＝拿掉）、here 鏡頭在哪一艙 */
     get memory() { return { ...renderer.info.memory }; }, get out() { return out; }, // out：艙外那一組（太空站、天空、燈），測試用 // 顯示卡上現在有幾張圖、幾個幾何：測記憶體有沒有漏用的
-    inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, get at() { return inside.at; }, get sky() { return sky; }, get scene() { return inside.scene; }, get camera() { return inside.camera; }, get hand() { return inside.hand; }, get pose() { return inside.pose; }, set pose(v) { inside.pose = v; }, aimAt: el => inside.aimAt(el), screenOf: p => inside.screenOf(p, W, H) }, // sky、scene：測試用
+    inside: { goto, home: () => inside.home(), mark: (k, p, c, n) => inside.mark(k, p, c, n), get here() { return inside.here; }, get at() { return inside.at; }, get sky() { return sky; }, get scene() { return inside.scene; }, get camera() { return inside.camera; }, get hand() { return inside.hand; }, get pose() { return inside.pose; }, set pose(v) { inside.pose = v; }, aimAt: el => inside.aimAt(el),
+      addModule: o => inside.addModule(o), removeModule: id => inside.removeModule(id), freePorts: () => inside.freePorts(), get defs() { return inside.defs; }, get boxes() { return inside.boxes; }, get loaded() { return inside.loaded; }, screenOf: p => inside.screenOf(p, W, H) }, // sky、scene：測試用
   };
 }

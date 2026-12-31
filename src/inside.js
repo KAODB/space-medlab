@@ -115,6 +115,70 @@ export async function createInside({ base = '', renderer, film = null, modules, 
     for (const t of L.own) { t.dispose(); t.image?.close?.(); } // 原始模型帶進來、換材質時沒接過去的那幾張
   }
   let wanted = new Set();
+  // ── 自己接艙上去、再拆掉（這座站可以一直長下去）──
+  // 位置與朝向是算出來的，不是寫死的：讓新艙自己的第一個艙口正對 host 那個空口、貼在同一個點上。
+  // 所以任何一個艙的模型都接得上任何一面，接上去的艙自己剩下的口還能再接，像積木一樣。
+  const compose = (p, q) => new T.Matrix4().compose(p, q, new T.Vector3(1, 1, 1));
+  const boxOf = def => new T.Box3(new T.Vector3().fromArray(def.modelBox.min), new T.Vector3().fromArray(def.modelBox.max))
+    .applyMatrix4(compose(new T.Vector3().fromArray(def.position), new T.Quaternion().fromArray(def.quaternion)));
+  const localOf = (src, p, qInv) => (p.atLocal ? new T.Vector3().fromArray(p.atLocal)
+    : new T.Vector3().fromArray(p.at).sub(new T.Vector3().fromArray(src.position)).applyQuaternion(qInv));
+  let added = 0;
+
+  /** 哪些艙口還空著：可以接東西上去的地方 */
+  function freePorts() {
+    const out = [];
+    for (const [id, d] of defs) for (const p of d.ports ?? []) if (!p.to) out.push({ module: id, face: p.face, at: p.at, normal: p.normal });
+    return out;
+  }
+
+  /**
+   * 在 host 艙的 face 這一面接一個艙上去，用 proto 這一艙的模型。
+   * @returns {object|null} 新艙的定義；接不上回 null（沒有這個口、口已經接了東西、模型沒有艙口）
+   */
+  function addModule({ host, face, proto }) {
+    const h = defs.get(host), port = (h?.ports ?? []).find(x => x.face === face), src = defs.get(proto);
+    if (!h || !port || port.to || !src?.ports?.length || !src.modelBox) return null;
+    const id = `${proto}+${++added}`;
+    if (defs.has(id)) return null;
+    const qInv = new T.Quaternion().fromArray(src.quaternion).invert();
+    const mine = src.ports[0]; // 拿它的第一個口來對接
+    const nLocal = new T.Vector3().fromArray(mine.normal).applyQuaternion(qInv).normalize();
+    const pLocal = localOf(src, mine, qInv);
+    const dir = new T.Vector3().fromArray(port.normal).normalize(); // host 這個口朝外的方向
+    const q = new T.Quaternion().setFromUnitVectors(nLocal, dir.clone().negate()); // 新艙的口要朝回 host
+    const at = new T.Vector3().fromArray(port.at);
+    const pos = at.clone().sub(pLocal.clone().applyQuaternion(q));
+    const ports = src.ports.map((x, i) => ({
+      face: x.face, to: i === 0 ? host : null, state: i === 0 ? 'open' : 'closed',
+      at: localOf(src, x, qInv).applyQuaternion(q).add(pos).toArray(),
+      normal: new T.Vector3().fromArray(x.normal).applyQuaternion(qInv).applyQuaternion(q).toArray(),
+    }));
+    const def = { ...src, id, position: pos.toArray(), quaternion: q.toArray(), ports, addedFrom: proto, parent: host,
+      name: { zh: `${src.name?.zh ?? proto}（自己接的）`, en: `${src.name?.en ?? proto} (added)` } };
+    defs.set(id, def); boxes.set(id, boxOf(def));
+    near.set(id, new Set([host])); near.get(host).add(id);
+    port.to = id; port.state = 'open'; // 本來關著的口打開，通到新艙
+    if (here) around(here);
+    return def;
+  }
+
+  /** 拆掉自己接上去的艙（接在它後面的一起拆）。原本就有的 12 個艙拆不掉 */
+  function removeModule(id) {
+    const def = defs.get(id);
+    if (!def?.addedFrom) return false;
+    for (const x of def.ports ?? []) if (x.to && x.to !== def.parent) removeModule(x.to);
+    if (here === id) { // 人還在裡面：先回到接它的那一艙的中心，不然會被留在真空裡
+      const back = boxes.get(def.parent);
+      if (back) { pos.copy(back.getCenter(new T.Vector3())); here = def.parent; }
+    }
+    drop(id);
+    for (const [, d] of defs) for (const x of d.ports ?? []) if (x.to === id) { x.to = null; x.state = 'closed'; }
+    defs.delete(id); boxes.delete(id); near.delete(id);
+    for (const set of near.values()) set.delete(id);
+    return true;
+  }
+
   function around(id) { // 鏡頭在 id 這一艙：它和相鄰的艙要在，其餘放掉
     wanted = new Set([id, ...near.get(id)]); for (const w of wanted) load(w).catch(err => console.warn('inside：載不到', w, err));
     for (const k of [...live.keys()]) if (!wanted.has(k)) drop(k);
@@ -262,6 +326,7 @@ export async function createInside({ base = '', renderer, film = null, modules, 
 
   return {
     scene, camera, boxes, hand, update: step, attach, detach, visit, jump, home, mark, frame, load,
+    addModule, removeModule, freePorts, get defs() { return defs; },
     /** 畫面正中央瞄到什麼（第一人稱的準心打到的東西） */ aimAt(el) { const b = el.getBoundingClientRect(); return hitAt(b.left + b.width / 2, b.top + b.height / 2, el); },
     get here() { return here; }, get at() { return pos.toArray(); }, get loaded() { return [...live.keys()]; }, // at：鏡頭現在的位置，測試用 neighbours: id => [...(near.get(id) ?? [])],
     /** 加進射線的其他東西（例如樣品座的瓶子）：打到的話回它的 userData */ set extra(list) { extra.splice(0, extra.length, ...list); },

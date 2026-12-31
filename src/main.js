@@ -680,8 +680,13 @@ function renderTlogNote() {
 
 // 第一人稱的準心：每 150 毫秒看一次畫面正中央瞄到什麼，在準心下面寫一行。
 // 按 E 就等於在那個點按一下滑鼠——艙內本來就處處可放，有準心才看得出來。
-let aimTimer = null;
+let aimTimer = null, sayUntil = 0;
+function say(text) { // 接上、拆掉之類的回話：借準心下面那一行，撐三秒
+  const t = $('aimTip'); if (!t) return;
+  sayUntil = Date.now() + 3000; t.innerHTML = `<b>${esc(text)}</b>`; t.hidden = false;
+}
 function aimTick() {
+  if (Date.now() < sayUntil) return; // 正在說話，先不要被準心蓋掉
   const on = stage?.mode === 'inside' && stage.inside && board;
   const dot = $('aim'), tip = $('aimTip');
   if (!dot || !tip) return;
@@ -691,10 +696,27 @@ function aimTick() {
   try { h = stage.inside.aimAt($('gl')); } catch { h = null; }
   if (!h) { tip.hidden = true; return; }
   const name = board.labelOf(h);
-  const key = h.kind === 'hatch' ? T.aimHatch : h.kind === 'mark' ? T.aimMark : T.aimKey;
+  const free = h.kind === 'hatch' && !h.to; // 空著的艙口：可以接一個艙上去
+  const mine = stage.inside.defs?.get(h.module)?.addedFrom; // 自己接上去的艙：可以拆掉
+  const key = free ? T.addKey : h.kind === 'hatch' ? T.aimHatch : h.kind === 'mark' ? T.aimMark : mine ? `${T.aimKey}${T.sep}${T.rmKey}` : T.aimKey;
   tip.innerHTML = `${name ? `<b>${esc(name)}</b>` : ''}<kbd>${esc(key)}</kbd>`;
   tip.hidden = false;
 }
+function openAdd(h) { // 看著一個空艙口按 E：挑一個艙接上去
+  const box = $('addBox'), list = $('addList');
+  const protos = [...stage.inside.defs].filter(([, d]) => !d.addedFrom && (d.ports ?? []).length);
+  $('addH').textContent = T.addH; $('addNo').textContent = T.addNo;
+  list.innerHTML = protos.map(([id, d]) => `<button type="button" data-proto="${esc(id)}">${esc(L(d.name ?? { zh: id, en: id }))}</button>`).join('');
+  list.onclick = e => {
+    const proto = e.target.closest('button')?.dataset.proto; if (!proto) return;
+    box.hidden = true;
+    const def = stage.inside.addModule({ host: h.module, face: h.face, proto });
+    say(def ? T.addDone(L(def.name)) : T.addFail);
+  };
+  $('addNo').onclick = () => { box.hidden = true; };
+  box.hidden = false;
+}
+
 function aimWatch(on) {
   clearInterval(aimTimer); aimTimer = null;
   if (on) aimTimer = setInterval(aimTick, 150);
@@ -1140,7 +1162,18 @@ function wire() {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
     if (!(stage?.mode === 'inside' && stage.inside && board)) return;
     const h = stage.inside.aimAt($('gl')); if (!h) return;
-    e.preventDefault(); board.pick(h);
+    e.preventDefault();
+    if (h.kind === 'hatch' && !h.to) { openAdd(h); return; } // 空艙口：挑一個艙接上去
+    board.pick(h);
+  });
+  addEventListener('keydown', e => { // X：拆掉自己接上去的那一艙（原本就有的 12 個拆不掉）
+    if (e.code !== 'KeyX' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
+    if (!(stage?.mode === 'inside' && stage.inside)) return;
+    const h = stage.inside.aimAt($('gl')); if (!h) return;
+    const def = stage.inside.defs?.get(h.module); if (!def?.addedFrom) return;
+    e.preventDefault();
+    if (stage.inside.removeModule(h.module)) say(T.rmDone(L(def.name)));
   });
   $('rRun').addEventListener('click', runRange);
   $('rCsv').addEventListener('click', saveJaspCsv);
