@@ -577,7 +577,7 @@ function moreNow() {
 }
 // 存成 PDF：用瀏覽器的列印（目的地選「另存為 PDF」），要印哪些寫在 index.html 的 @media print。按按鈕或按 Ctrl／⌘＋P 都會先觸發 beforeprint：
 // 畫面上的圖只在第 3 步畫、寬度跟著左欄，所以這裡照 A4 內文的寬度另外畫一張剩餘含量的圖；報告全文抄一份；每一段的出處展開一起印
-let printWas = null;
+let printOpened = null; // 列印前展開的摺疊區，印完摺回去
 function beforePrint() {
   const r = S.result; if (!r) return;
   $('printOnly').hidden = false; const { cfg, keys, note } = chartOf('left');
@@ -585,9 +585,10 @@ function beforePrint() {
   if (cfg) { const host = $('printChart'); cfg.h = 210; cfg.aria = `${T.tabs.left}${T.colon}${planName(r.plan)}`; host.style.width = '182mm'; timeChart(host, cfg); host.style.width = ''; } // 寬度直接給 A4 內文寬（210 − 2×14 mm）：有的瀏覽器觸發 beforeprint 時已經換成列印的版面、寬度還是視窗寬，量出來會不對
   else $('printChart').innerHTML = `<p class="why">${note ?? esc(T.noSeries)}</p>`;
   $('printReport').textContent = $('reportText').textContent;
-  printWas ??= $('legsWhy').open; $('legsWhy').open = true;
+  printOpened ??= [...document.querySelectorAll('#sum details:not([open]), #mission details:not([open])')]; // 紙上沒辦法點開：摺起來的說明（每一段的出處、區間怎麼來的）展開一起印
+  for (const d of printOpened) d.open = true;
 }
-function afterPrint() { $('printOnly').hidden = true; if (printWas !== null) { $('legsWhy').open = printWas; printWas = null; } }
+function afterPrint() { $('printOnly').hidden = true; if (printOpened) { for (const d of printOpened) d.open = false; printOpened = null; } }
 let stageBoot = null; // 3D 第一次打開才載（three.js、太空站模型、艙內貼圖加起來很重，任務那一頁用不到）
 function setView(v) {
   S.view = v === '3d' ? '3d' : 'mission'; document.body.dataset.view = S.view;

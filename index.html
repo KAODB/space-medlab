@@ -176,7 +176,7 @@ body[data-view="3d"] #mission { display: none !important; }
   #mission .box { border: 1px solid #999; } .scroll { overflow: visible !important; }
   #legs input, #legs select { border: 0 !important; background: none !important; padding: 0 !important; appearance: none; -webkit-appearance: none; width: auto !important; min-width: 0; font: inherit; color: inherit; text-align: right; }
   #legs input { width: 3.6em !important; }
-  #legsWhy { border: 0; } #legsWhy > summary { list-style: none; } #legsWhy > summary::-webkit-details-marker { display: none; }
+  #legsWhy { border: 0; } summary { list-style: none; cursor: auto; } summary::-webkit-details-marker { display: none; } details.adv > summary::before { display: none !important; } /* 紙上不畫摺疊的箭頭（畫面用的箭頭樣式寫在後面，同樣的選擇器會蓋過來，所以要 !important） */
   tr, li, .note, #printChart, #printLegend { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   #printOnly { display: block !important; position: static !important; width: auto !important; }
