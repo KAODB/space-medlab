@@ -15,6 +15,9 @@ const BACK = [
   ['flight', 'landingDays', bi('脫離到落海', 'Undocking to splashdown')],
   ['ground', 'deliveryDays', bi('落海到交付', 'Splashdown to hand-over')],
 ];
+const ORBIT = Object.freeze(bi('在太空站上', 'On the station'));
+/** 每一段的名字（畫面的任務表在結果算出來之前就要列出每一段）：{ up: { ground, pad, ascent, stow }, orbit, back: { flight, ground } } */
+export const LEG_NAMES = Object.freeze({ up: Object.freeze(Object.fromEntries(UP.map(([k, , n]) => [k, n]))), orbit: ORBIT, back: Object.freeze(Object.fromEntries(BACK.map(([k, , n]) => [k, n]))) });
 
 /** 第 d 天的剩餘含量（兩點之間當直線）。超出兩端就取頭尾那一點 */
 export function remainingAt(result, d) {
@@ -37,7 +40,7 @@ export function missionLegs(result) {
   let from = 0;
   if (U) for (const [leg, mark, name] of UP) { const to = U[mark]; out.push({ id: `up-${leg}`, kind: 'up', name, fromDays: from, toDays: to, tempC: U[leg]?.value ?? null }); from = to; }
   const orbitEnd = R ? R.startDays : result.t.at(-1);
-  out.push({ id: 'orbit', kind: 'orbit', name: bi('在太空站上', 'On the station'), fromDays: from, toDays: orbitEnd, tempC: result.environment?.tempC?.value ?? null });
+  out.push({ id: 'orbit', kind: 'orbit', name: ORBIT, fromDays: from, toDays: orbitEnd, tempC: result.environment?.tempC?.value ?? null });
   if (R) { let f = R.startDays; for (const [leg, mark, name] of BACK) { const to = R[mark]; out.push({ id: `back-${leg}`, kind: 'back', name, fromDays: f, toDays: to, tempC: R[leg]?.value ?? null }); f = to; } }
   return out
     .map(s => ({ ...s, days: s.toDays - s.fromDays, lostPct: (remainingAt(result, s.fromDays) ?? 0) - (remainingAt(result, s.toDays) ?? 0) }))

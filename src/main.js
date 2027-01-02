@@ -1,7 +1,9 @@
 // 實驗室的主程式：狀態、計算的排程、右邊的分析欄。立體畫面在 stage.js，圖在 vector.js 與 charts.js，介面的字在 text.js。
 import { kAt, loadProduct, radicalShares, radLossPct, startRun } from './assay.js';
 import { loadEnv, orbitAt, lighting, spaceWeather, spaceWeatherNow, refresh, utcMs } from './env.js';
-import { loadFinishes, normalizePlan, simulate } from './plan.js';
+import { loadFinishes, loadRide, loadTrip, normalizePlan, simulate } from './plan.js';
+import * as TL from './timeline.js';
+import { LEG_NAMES, missionLegs, worstLeg } from './mission.js';
 import { P } from './params.js';
 import { TIER_COLORS } from './tiers.js';
 import { createVector } from './vector.js';
@@ -49,9 +51,9 @@ const SUPERSEDED = new Set(['自由基全部算在胰島素頭上，沒有扣掉
 
 const PLACES = ALTS.slice(0, 3); // 篩選表的三個地方：艙內、冷藏、艙外不包白色塑膠
 const BLANK_MIX = () => ({ name: '', active: null, others: [], limitPct: 95, stability: null, ownRate: null, formulation: null, solid: null, stabFit: null, seeking: null, msg: null, picks: null, priorClass: '' }); // 使用者正在配的那一份。formulation＝製劑條件、solid＝粉劑與凍乾，兩格沒填都是 null
-const S = { specsBy: {}, calib: null, tlog: null, range: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pack: null, kin: null, ends: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
+const S = { specsBy: {}, calib: null, tlog: null, range: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pack: null, kin: null, ends: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null, view: 'mission' }; // view：第一屏是「任務與結果」（mission）還是「太空站艙內（3D）」（3d）
 let findMod = null; const getFind = async () => (findMod ??= await import('./find.js'));
-let product, env, finishes, raw, tiers, stage = null, board = null, vec = null, chart = null, world = null, T = UI.zh;
+let product, env, finishes, trip, ride, raw, tiers, stage = null, board = null, vec = null, chart = null, world = null, T = UI.zh; // trip、ride：回程與上行的資料（data/trip.json、ride.json），開頁就載，主計算與看板共用
 
 // ── 字與數字的寫法 ──
 const L = x => (x && typeof x === 'object' ? x[S.lang] ?? x.zh : S.lang === 'en' ? EN[x] ?? x : ZH[x] ?? x); // 資料裡的中英對照；只有中文的句子查 text.js
@@ -72,6 +74,11 @@ const flare = v => { const e = Math.min(4, Math.max(0, Math.floor(Math.log10(v))
 const GAP_KINDS = ['unmeasured', 'notFound'];
 const gapTag = (k, cls = '') => `<span class="gap ${k}${cls}">${esc(T.gapName[k])}</span>`;
 const gapKey = () => `<p class="why">${GAP_KINDS.map(k => `${gapTag(k)}${esc(T.colon + T.gapKey[k])}`).join(esc(T.semi))}</p>`; // 一行圖例
+// 微重力與光：公開資料沒有這兩軸的數字。使用者需要的話可以到 GitHub 開一則需求（題目只帶軸的名字：自己組的配方名稱可能是商業機密，不放進網址）
+const ASK_AXES = ['microgravity', 'light'], ASK_URL = 'https://github.com/KAODB/space-medlab/issues/new';
+const askUrl = id => `${ASK_URL}?title=${encodeURIComponent(T.askTitle(L(product.axes.find(a => a.id === id)?.name ?? { zh: id, en: id })))}`;
+const askIds = f => ASK_AXES.filter(id => f.axes[id] && f.axes[id].used === null && f.axes[id].grade !== '—'); // 這一次真的沒有數字的那幾軸
+const askHtml = (ids, lead = '') => (ids.length ? `<p class="note ask">${lead ? `${esc(lead)}${esc(T.gap)}` : ''}${T.askLine(ids.map(id => `<a href="${esc(askUrl(id))}" target="_blank" rel="noopener">${esc(L(product.axes.find(a => a.id === id).name))}</a>`).join(esc(T.sep)))}</p>` : '');
 const leftGap = f => (f.loss.heatPct === null ? f.axes.temperature : f.axes.radiation).gap.gapKind; // 剩餘含量算不出來：跟著算不出來的那一軸（先看溫度）
 const axesGap = (f, ids) => ids.filter(a => f.axes[a].grade !== '—').map(a => `${axisShort(a)}${T.paren(T.gapName[f.axes[a].gap.gapKind])}`).join(T.sep); // 「微重力（◆ 沒人量過）、光（◇ 我沒查到）」；不適用的軸不算空
 const latlon = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
@@ -89,35 +96,53 @@ const srcLink = label => { const s = product.sources.find(x => x.text === label)
 const shortPlan = p => (p.where !== 'outside' ? T.wh[p.where] : `${T.wh.outside} ${L(finishes.finishes[p.finish].name).split(/[（(，,]/)[0].trim()}${p.insulationMm ? `${T.plus}${p.insulationMm} ${T.mm}` : ''}`); // 圖上用的短名
 const invK = k => { const m = product.model; return 1 / (1 / (m.refTempC.value + K0) - m.gasConstant.value / m.activationEnergy.value * Math.log(k / m.kRefPerMonth.value)) - K0; }; // 反應速率 → 溫度
 function cumMkt(r) { // 從開始到每個時間點的等效溫度（把反應速率平均，再換回溫度）。拿它當向量圖的高度，路徑碰到界線面就等於熱那一半的允許量用完
-  let sum = 0; return r.tempC.mkt.map((c, i) => (i === 0 ? c : invK((sum += kAt(product, c)) / i)));
+  // 只在軌：格子等距，每一格一樣重。有上行或回程：那幾段的格子短很多（上行一格 0.03 到 0.09 天，在軌 180 天一格 0.75 天），要照每一格的長度加權，不然上行那 96 格會被當成跟在軌一樣長
+  let sum = 0; if (!r.uplink && !r.returnTrip) return r.tempC.mkt.map((c, i) => (i === 0 ? c : invK((sum += kAt(product, c)) / i)));
+  const t = r.t; return r.tempC.mkt.map((c, i) => (i === 0 ? c : invK((sum += kAt(product, c) * (t[i] - t[i - 1])) / (t[i] - t[0]))));
 }
-function mktAt(r, cm, days) { // 到第幾天為止的等效溫度。第一天之內用每分鐘一筆的溫度算：頭幾個小時就出事的設計，粗格子內插會差很多
-  if (days > 1) return grid(r.t, cm, days);
-  const d = r.firstDay, n = Math.max(1, Math.min(d.tS.length - 1, Math.round(days * 1440))); let sum = 0; for (let i = 1; i <= n; i++) sum += kAt(product, d.tempC[i]);
-  return invK(sum / n);
+function mktAt(r, cm, days) { // 到第幾天為止的等效溫度。在軌第一天之內用每分鐘一筆的溫度算：頭幾個小時就出事的設計，粗格子內插會差很多
+  const o = TL.orbitStart(r); if (days > o + 1 || (o > 0 && days <= o)) return TL.at(r.t, cm, days); // 上行那幾段與在軌第一天之後：粗格子（不等距）內插
+  const d = r.firstDay, n = Math.max(1, Math.min(d.tS.length - 1, Math.round((days - o) * 1440))); let sum = 0; for (let i = 1; i <= n; i++) sum += kAt(product, d.tempC[i]);
+  if (!o) return invK(sum / n);
+  return invK((kAt(product, TL.at(r.t, cm, o)) * o + sum / 1440) / (o + n / 1440)); // 上行那幾天的平均速率乘天數，加上在軌每一分鐘的速率（一分鐘＝1/1440 天）
 }
+// 從第 0 天到第 d 天的劑量（Gy）。只在軌：照天數平均分（跟以前一樣）。有上行或回程：地面那幾段沒有劑量，照輻射那一軸用掉的比例換算（流失與劑量成正比，assay.js 的 radPct）；那一軸算不出來才退回照天數平均分
+function doseAt(x, d) {
+  const rad = x.axes.radiation.used, end = rad.at(-1);
+  return (x.uplink || x.returnTrip) && end > 0 ? x.final.doseGy * TL.at(x.t, rad, d) / end : x.final.doseGy * d / TL.endDay(x);
+}
+// ── 一趟的每一段（任務表與報告共用）：多久、幾度、掉幾個百分點、這一段結束時剩多少 ──
+const legTemp = (r, g) => { // 上行、回程每一段的溫度整段不變（ride.json、trip.json）；在軌放艙內、冷藏是固定的環境溫度，艙外與升降溫程序寫這一段的最低到最高
+  if (g.tempC !== null && g.tempC !== undefined) return `${fix(g.tempC, 1)} °C`;
+  const inLeg = r.t.map((d, i) => i).filter(i => r.t[i] > g.fromDays + 1e-9 && r.t[i] <= g.toDays + 1e-9), lo = Math.min(...inLeg.map(i => r.tempC.min[i]), ...(g.kind === 'orbit' ? r.firstDay.tempC : [])), hi = Math.max(...inLeg.map(i => r.tempC.max[i]), ...(g.kind === 'orbit' ? r.firstDay.tempC : []));
+  return Number.isFinite(lo) && Number.isFinite(hi) ? `${fix(lo, 1)}${T.to}${fix(hi, 1)} °C` : '—';
+};
+const legLive = r => r.remainingPct[0] !== null; // 剩餘含量整欄算不出來時，每一段掉多少也算不出來（mission.js 會把 null 當 0，不能照抄）
+const legLost = (r, g) => (legLive(r) ? fix(g.lostPct, 2) : null), legLeft = (r, g) => (legLive(r) ? `${TL.at(r.t, r.remainingPct, g.toDays).toFixed(2)}%` : null);
 function planName(p) {
   if (p.where !== 'outside') return `${T.wh[p.where]} ${fix(p.where === 'cold' ? env.cold.tempC.value : env.cabin.tempC.value, 1)} °C`;
   return `${T.wh.outside}${T.dot}${L(finishes.finishes[p.finish].name).replace(/\s*[（(].*?[）)]/g, '')}${p.insulationMm ? `${T.plus}${T.insul} ${p.insulationMm} ${T.mm}` : ''}`;
 }
 function partsName(ids) { const hit = Object.entries(PRESETS).find(([, v]) => (v ?? product.parts.map(q => q.id)).join() === ids.join()); return hit ? T.presets[hit[0]] : ids.map(short).join(T.sep); }
-const cell = (xs, x) => { const i = xs.findIndex(v => v > x); return i <= 0 ? (x <= xs[0] ? 0 : xs.length - 2) : i - 1; }; // 時間格不一定等距：有回程時最後會多幾個點
-const grid = (xs, ys, x) => { const i = cell(xs, x), a = ys[i], b = ys[i + 1]; return a === null || b === null ? null : a + (b - a) * Math.min(1, Math.max(0, (x - xs[i]) / xs[1])); };
-const interp = (xs, ys, x) => { // 跟 grid 一樣是直線內插，但格子可以不等距
-  let a = 0, b = xs.length - 1; if (x <= xs[0]) return ys[0]; if (x >= xs[b]) return ys[b];
-  while (b - a > 1) { const m = (a + b) >> 1; if (xs[m] <= x) a = m; else b = m; }
-  const p = ys[a], q = ys[b]; return p === null || q === null ? null : p + (q - p) * (x - xs[a]) / (xs[b] - xs[a]);
-};
-// 整段的序列：第一天用每分鐘一筆的細資料，之後接 240 格的粗資料。頭幾個小時就出事的設計，只用粗格子會把那一段畫成一條斜線。
-// 這裡當第一天就是整份的第一天：主頁這一欄不設上行（「怎麼送上去」在太空站那一格的卡片裡，卡片的圖直接畫 r.t，本來就含上行那幾點）
-const fineOf = new WeakMap();
-function fine(r) {
-  let f = fineOf.get(r); if (f) return f;
-  const d = r.firstDay, j = r.t.findIndex(x => x > 1 + 1e-9), k = j < 0 ? r.t.length : j, join = (a, b) => [...a, ...b.slice(k)];
-  f = { t: join(d.tS.map(x => x / DAY), r.t), left: join(d.remainingPct, r.remainingPct), rad: join(d.used.radiation, r.axes.radiation.used), heat: join(d.used.temperature, r.axes.temperature.used) };
-  fineOf.set(r, f); return f;
+// ── 一趟的時間軸 ──
+// 有上行時第 0 天是交到發射場那一刻，在軌從 TL.orbitStart 開始；有回程時最後一點是交到手上那一刻。格子不等距（上行、回程那幾段比較密），
+// 內插、找最近的格子、在軌第一天每分鐘一筆的細資料，一律用 timeline.js，不自己假設等距。
+// S.cursor 是從第 0 天算起的秒數；S.t0（打開這一頁的那一分鐘）是進到在軌的那一刻，也是引擎算日照用的開始時間（plan.startUnixS）
+const oS = r => TL.orbitStart(r) * DAY; // 在軌那一刻是第幾秒
+const nowCursor = r => oS(r) + Date.now() / 1000 - S.t0; // 「現在」在時間軸上的哪裡：打開這一頁的那一分鐘剛進到在軌
+const viewT = () => (S.now ? Date.now() / 1000 : S.t0 + S.cursor - (S.result ? oS(S.result) : 0)); // 畫面上的時間。「現在」就照真實的時鐘走：樣品放滿了，時鐘、位置與地圖也不停
+const since = (r, s) => (r.uplink ? T.afterUp : T.after)(dur(s)); // 從第 0 天算起過了多久：有上行時第 0 天是交到發射場，不是進到在軌
+function spanOf(r) { // 「放 180 天」那一句：有上行或回程時寫成「上行 7.4 天、在軌 180 天、回程 2.8 天（共 190.2 天）」；只在軌時跟以前逐字一樣
+  const o = TL.orbitStart(r), R = r.returnTrip;
+  return T.span(r.plan.days, o ? fix(o, 1) : null, R ? fix(TL.endDay(r) - R.startDays, 1) : null, fix(TL.endDay(r), 1));
 }
-const viewT = () => (S.now ? Date.now() / 1000 : S.t0 + S.cursor); // 畫面上的時間。「現在」就照真實的時鐘走：樣品放滿了，時鐘、位置與地圖也不停
+function iceSay(r) { // 結冰是什麼時候：在軌時從進到在軌算起（跟以前一樣寫「出艙後」），上行或回程途中結冰就照實講是哪一段
+  const d = iceAt(r), o = TL.orbitStart(r), R = r.returnTrip;
+  if (d < o) return { where: 'up', text: T.iceUp(dur(d * DAY)), screen: T.screenIceUp(dur(d * DAY)) };
+  if (R && d > R.startDays) return { where: 'back', text: T.iceBack(dur((d - R.startDays) * DAY)), screen: T.screenIceBack(dur((d - R.startDays) * DAY)) };
+  return { where: 'orbit', rel: d - o, text: T.freezeIn(dur((d - o) * DAY)), screen: T.screenIce(dur((d - o) * DAY)) };
+}
+const tripBands = r => [r.uplink ? [0, TL.orbitStart(r)] : null, r.returnTrip ? [r.returnTrip.startDays, TL.endDay(r)] : null].filter(Boolean); // 圖上灰底的兩段：上行、回程
 const runs = flags => { const out = []; let from = -1; flags.forEach((f, i) => { if (f && from < 0) from = i; if ((!f || i === flags.length - 1) && from >= 0) { out.push([from, f ? i : i - 1]); from = -1; } }); return out; };
 
 // ── 計算：丟給背景執行緒，一次算一份；現在這份設計排最前面 ──
@@ -126,7 +151,7 @@ const others = new Map(); // 候選配方：代號 → load 過的 product（原
 const productOf = pid => (pid ? others.get(pid)?.product ?? product : product);
 let pool = null; // 主設計這一條的背景執行緒池（跟實驗室批跑同一個 createPool）：核心數－1、上限 8，由訪客的裝置決定
 function addProduct(id, json, loaded) { others.set(id, { json, product: loaded }); if (pool && !pool.dead) pool.tell({ addProduct: { id, json } }); }
-const local = (plan, pid) => new Promise(r => setTimeout(r, 40)).then(() => simulate({ product: productOf(pid), env, finishes, plan }));
+const local = (plan, pid) => new Promise(r => setTimeout(r, 40)).then(() => simulate({ product: productOf(pid), env, finishes, plan, trip, ride })); // 背景執行緒開不了時在這裡算：上行與回程的資料也要給，不然有上行的計畫會丟錯
 function startWorker() {
   try {
     pool = createPool(() => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }),
@@ -178,7 +203,7 @@ function still(fn) {
   const at = () => el.getBoundingClientRect().top - (mine || !inner ? 0 : box.getBoundingClientRect().top), y = at(); fn(); const d = at() - y; if (Math.abs(d) >= 1) (inner ? box : window).scrollBy(0, d);
 }
 async function recompute() {
-  const my = ++S.token, plan = { ...S.plan }; dropWaiting(); S.busy = true; $('sum').style.opacity = .45; $('sum').setAttribute('aria-busy', 'true');
+  const my = ++S.token, plan = { ...S.plan }; dropWaiting(); S.busy = true; $('sum').style.opacity = .45; $('sum').setAttribute('aria-busy', 'true'); $('mission').classList.add('busy');
   { const keep = [`${S.pid ?? ''}|${keyOf(plan)}`, S.base && `${S.pid ?? ''}|${keyOf({ ...S.base.plan, days: plan.days })}`]; if (alive() && [...flyKeys].some(k => !keep.includes(k))) restart(); } // 設計改了，正在算的有用不到的舊計畫（三年的計畫要算幾秒到十幾秒）：不等它
   try {
     const r = await run(plan, true, S.pid); if (my !== S.token) return;
@@ -189,13 +214,13 @@ async function recompute() {
     }
     S.result = r; S.long = plan.days >= 1095 ? r : null; // 兩個都算好才換上去：中間不會出現新結果配舊天數的基準
     computeEndpoints(r); // 含量以外的終點：吃算好的溫度歷程事後再算一遍，便宜，不用進 worker
-    S.cursor = Math.min(S.cursor, plan.days * DAY); steady(() => { renderResults(); moved(true); });
+    S.cursor = Math.min(S.cursor, endS(r)); steady(() => { renderResults(); moved(true); }); // 時間軸的終點：有回程時是交到手上那一刻，比 plan.days 晚
     if (!S.long && r.daysToLimit === null) run({ ...plan, days: 1095 }, false, S.pid).then(x => { if (my !== S.token) return; S.long = x; steady(() => { renderSummary(); renderVector(); }); }, () => {});
     S.alts = ALTS.map(a => ({ plan: canon({ ...plan, ...a }), result: null })); steady(renderAlts);
     for (const a of S.alts) run(a.plan, false, S.pid).then(x => { if (my !== S.token) return; a.result = x; steady(() => { renderAlts(); renderVector(); }); }, () => {});
     runScreen(my);
   } catch (err) { if (my === S.token) $('sumnote').textContent = `${T.calcFail}${err.message}`; }
-  finally { if (my === S.token) { S.busy = false; $('sum').style.opacity = 1; $('sum').removeAttribute('aria-busy'); } }
+  finally { if (my === S.token) { S.busy = false; $('sum').style.opacity = 1; $('sum').removeAttribute('aria-busy'); $('mission').classList.remove('busy'); } }
 }
 function setPlan(patch) {
   const prev = S.plan, next = { ...prev, ...patch }; S.plan = next; steady(syncForm);
@@ -208,32 +233,27 @@ function setParts(ids) {
 }
 
 // ── 時間游標 ──
-const endS = r => r.t[r.t.length - 1] * DAY; // 時間軸的終點：有回程時比 plan.days 多幾天
-const tempAt = (r, s) => (s <= DAY ? r.firstDay.tempC[Math.min(r.firstDay.tS.length - 1, Math.round(s / 60))] : grid(r.t, r.tempC.mean, s / DAY));
+const endS = r => TL.endDay(r) * DAY; // 時間軸的終點：有上行或回程時比 plan.days 多幾天
 const iceDay = r => r.events.find(e => e.type === 'freeze')?.tDays ?? Infinity; // 第一次結冰是第幾天（沒結冰就是無限大）。標示寫結冰過就不能用，這一刻之後的剩餘含量只是照液態的算法往下算，畫面上不當成結果
 // 結冰是熱模型算出來的，缺安定性數據（溫度那一軸留空）照樣看得出來，所以 limitingAxis 不會寫結冰：凡是「這一份結不結冰」都用 iced，不然同一格在篩選表寫結冰、點進去卻一個字都沒提
 const iced = r => r.limitingAxis === 'freezing' || iceDay(r) < Infinity;
 const iceAt = r => (iceDay(r) === Infinity ? r.daysToLimit : iceDay(r)); // 結冰是第幾天：limitingAxis 不是結冰的時候 daysToLimit 是 null，要改讀結冰那個事件
-function frostAt(r, s) {
-  if (r.plan.where !== 'outside') return 0;
-  if (s <= DAY) { const k = r.firstDay.frozen[Math.min(r.firstDay.tS.length - 1, Math.round(s / 60))]; return k > 0 ? Math.max(.4, k) : 0; }
-  const i = Math.min(r.t.length - 1, cell(r.t, s / DAY) + 1); return r.tempC.mean[i] < FREEZE ? 1 : r.tempC.min[i] < FREEZE ? .5 : 0;
-}
 let slow = 0;
+const chartX = () => (S.tab === 'day1' ? (S.cursor - oS(S.result)) / 3600 : S.cursor / DAY); // 圖上的游標：第一天那張的橫軸是進到在軌之後幾小時，其他是從第 0 天算起幾天
 function moved(jump = false) {
   const r = S.result; if (!r) return; const t = viewT();
-  stage?.setTime(t, { jump }); stage?.setFrost(frostAt(r, S.cursor));
+  stage?.setTime(t, { jump }); stage?.setFrost(TL.frostAt(r, S.cursor, FREEZE));
   const due = performance.now(); if (!jump && due - slow < (S.now ? 250 : 50)) return; slow = due; // 讀數、地圖、圖上的游標不用每一格都重畫
-  chart?.cursor(S.tab === 'day1' ? S.cursor / 3600 : S.cursor / DAY); vec?.cursor(S.cursor / DAY / product.model.daysPerMonth.value); world?.set(t); renderTele(); tickWx();
+  chart?.cursor(chartX()); vec?.cursor(S.cursor / DAY / product.model.daysPerMonth.value); if (S.view === '3d') { world?.set(t); renderTele(); } tickWx(); // 讀數與地圖在 3D 那一頁：任務那一頁不畫
 }
 function syncClock() { $('play').textContent = S.playing ? T.pause : T.play; $('play').setAttribute('aria-pressed', S.playing); $('now').setAttribute('aria-pressed', S.now); }
-function goNow() { S.playing = false; S.now = true; syncClock(); S.cursor = Math.min(S.result ? endS(S.result) : Infinity, Math.max(0, Date.now() / 1000 - S.t0)); moved(true); } // 回到現在：時間照真實的時鐘走
+function goNow() { S.playing = false; S.now = true; syncClock(); S.cursor = S.result ? Math.min(endS(S.result), Math.max(0, nowCursor(S.result))) : Math.max(0, Date.now() / 1000 - S.t0); moved(true); } // 回到現在：時間照真實的時鐘走
 function scrub(s) { S.playing = false; S.now = false; syncClock(); S.cursor = Math.min(endS(S.result), Math.max(0, s)); moved(true); }
 function setPlaying(on) { if (on && S.result && S.cursor >= endS(S.result)) S.cursor = 0; S.playing = on; S.now = false; syncClock(); slow = 0; moved(); } // 按暫停時讀數補畫一次，不然文字會停在前一次更新，跟畫面差最多半分鐘
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!S.result) return; const end = endS(S.result);
-  if (S.now) { S.cursor = Math.min(end, Math.max(0, Date.now() / 1000 - S.t0)); moved(); }
+  if (S.now) { S.cursor = Math.min(end, Math.max(0, nowCursor(S.result))); moved(); }
   else if (S.playing) { S.cursor = Math.min(end, S.cursor + dt * S.speed); const done = S.cursor >= end; if (done) setPlaying(false); moved(done); }
 }
 // 接下來 100 分鐘內，日照與異常區各在什麼時候換狀態（算一次，用到下一次換狀態為止）
@@ -246,15 +266,17 @@ function upcoming(t) {
 }
 let tele = '', posH = '';
 function renderTele() {
-  const r = S.result; if (!r) return; const t = viewT(), li = lighting(env, t), o = orbitAt(env, t), temp = tempAt(r, S.cursor), f = fine(r), left = interp(f.t, f.left, S.cursor / DAY), lit = li.sunlit > .5, inn = x => dur(Math.max(60, x - t));
-  const when = S.now ? `<div class="t"><b>${esc(T.nowIs)}</b>${utc(t, true)}</div><div>${esc(T.yourTime(wall(t)))}</div>` : `<div class="t sim"><b>${esc(t > Date.now() / 1000 + 30 ? T.predicted : T.shown)}</b>${utc(t)}</div><div>${esc(T.after(dur(S.cursor)))}</div>`;
+  const r = S.result; if (!r) return; const t = viewT(), li = lighting(env, t), o = orbitAt(env, t), temp = TL.tempAt(r, S.cursor), f = TL.fineSeries(r), left = TL.at(f.t, f.left, S.cursor / DAY), lit = li.sunlit > .5, inn = x => dur(Math.max(60, x - t));
+  const when = S.now ? `<div class="t"><b>${esc(T.nowIs)}</b>${utc(t, true)}</div><div>${esc(T.yourTime(wall(t)))}</div>` : `<div class="t sim"><b>${esc(t > Date.now() / 1000 + 30 ? T.predicted : T.shown)}</b>${utc(t)}</div><div>${esc(since(r, S.cursor))}</div>`;
   let where; // 離軌道資料超過 14 天：那一刻太空站在哪裡已經無法預測，不寫座標與倒數，只說是示意
   if (o.stale) where = `<div class="hot">${esc(T.chips.stale(Math.round(Math.abs(o.elementsAgeDays))))}</div>`;
   else { const up = upcoming(t);
     where = `<div>${esc(T.chips.iss)} ${latlon(li.latDeg, li.lonDeg)} · ${Math.round(li.altKm)} ${esc(T.km)}</div><div class="dot${lit ? ' on' : ''}">${esc(lit ? T.chips.sun : T.chips.shade)}${up.lit ? esc(T.chips.then(inn(up.lit), lit ? T.chips.toShade : T.chips.toSun)) : ''}</div><div${li.inSAA ? ' class="hot"' : ''}>${esc(li.inSAA ? T.chips.saa : T.chips.noSaa)}${up.saa ? esc(T.chips.then(inn(up.saa), li.inSAA ? T.chips.leave : T.chips.enter)) : ''}</div>`; }
   const pos = `${when}${where}<div class="tag">${esc(T.simtag)}</div>`; if (pos !== posH) steady(() => { $('pos').innerHTML = posH = pos; }); // 手機上這塊排在頁面裡：字換行多一行少一行，下面的內容不能跟著跳
-  const over = S.now && t - S.t0 > r.plan.days * DAY + 1, frost = frostAt(r, S.cursor) > 0, wasIce = S.cursor / DAY >= iceDay(r); // 樣品已經放滿：讀數停在最後一刻，時鐘繼續走。結冰過之後不寫剩餘含量
-  const html = `<span><b>${esc(T.chips.at[r.plan.where])}</b> ${esc(T.predicted)}${esc(T.colon)}${esc(T.teleTemp)} ${fix(temp, 1)} °C${frost ? ` · ${esc(T.frozen)}` : wasIce ? ` · ${esc(T.wasFrozen)}` : ''}${left === null || frost || wasIce ? '' : ` · ${esc(T.left)} ${left.toFixed(2)}%`}${over ? ` · ${esc(T.chips.done(r.plan.days))}` : ''}</span>`;
+  const over = S.now && nowCursor(r) > endS(r) + 1, frost = TL.frostAt(r, S.cursor, FREEZE) > 0, wasIce = S.cursor / DAY >= iceDay(r); // 樣品已經放滿：讀數停在最後一刻，時鐘繼續走。結冰過之後不寫剩餘含量
+  const legs = r.uplink || r.returnTrip ? missionLegs(r) : null, leg = legs && (legs.find(l => S.cursor / DAY < l.toDays) ?? legs.at(-1)); // 游標落在哪一段：上行、回程途中不在太空站上
+  const here = leg && leg.kind !== 'orbit' ? `${T.chips[leg.kind]}${T.colon}${L(leg.name)}` : T.chips.at[r.plan.where];
+  const html = `<span><b>${esc(here)}</b> ${esc(T.predicted)}${esc(T.colon)}${esc(T.teleTemp)} ${fix(temp, 1)} °C${frost ? ` · ${esc(T.frozen)}` : wasIce ? ` · ${esc(T.wasFrozen)}` : ''}${left === null || frost || wasIce ? '' : ` · ${esc(T.left)} ${left.toFixed(2)}%`}${over ? ` · ${esc(r.returnTrip ? T.chips.handed(fix(TL.endDay(r), 1)) : T.chips.done(r.plan.days))}` : ''}</span>`;
   if (html !== tele) steady(() => { $('tele').innerHTML = tele = html; });
 }
 
@@ -366,17 +388,17 @@ async function bootStage() {
     const racks = placesOf(iss, modules).map(p => ({ module: p.module, id: p.id, code: p.code, point: p.point, normal: p.normal, width: p.width, height: p.height })); // 每一格機架位的靶面：沒有它，模型裡一整片的機架面點不出是哪一格
     stage = await createStage($('gl'), { env, modules, racks, onHover: tipVial, onState: s => { box.hidden = !s.loading; box.textContent = T.loading; },
       onPick: i => { if (i !== S.pick) useCand(i); }, onInsidePick: h => board?.pick(h), onInsideHover: (h, x, y) => board?.hover(h, x, y) });
-    box.hidden = true; stage.setSamples(vialTags()); reframe(); moved(true); await showWhere(); moved(true);
-    bootBoard(modules, iss).then(() => aimWatch(true)).catch(err => console.error('實驗室的看板開不起來', err));
+    box.hidden = true; stage.setSamples(vialTags()); stage.run(S.view === '3d'); reframe(); moved(true); await showWhere(); moved(true); // 載的時候使用者可能已經切回任務那一頁：那就先不畫
+    bootBoard(modules, iss).then(() => { if (S.view === '3d') aimWatch(true); }).catch(err => console.error('實驗室的看板開不起來', err));
     if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => stage.preload().catch(() => {}), 1200); // 桌機：先在背景把艙外載好
   } catch (err) { console.error(err); box.hidden = false; box.textContent = T.noGl; }
 }
 
 // 實驗室的看板：太空站裡點到的地方都可以放實驗，很多個一起算（board.js）
 async function bootBoard(modules, iss) {
-  const [{ createBoard }, { loadField }, { loadTrip, loadRide }, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson, priorartJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety'), getJson('priorart')]);
-  raw = { ...raw, trip: tripJson, ride: rideJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
-  if (alive()) pool.tell({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, priorart: priorartJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
+  const [{ createBoard }, { loadField }, fj, budget, opsJson, powerJson, safetyJson, priorartJson] = await Promise.all([import('./board.js'), import('./field.js'), getJson('field'), getJson('budget'), getJson('ops'), getJson('power'), getJson('safety'), getJson('priorart')]);
+  // 上行與回程的資料開頁就載了（start），背景執行緒建起來時就有。以前在這裡才補進 raw、再送一次 init：init 會把 worker 裡的候選配方清掉，之後算候選配方 B、C 會丟「沒有這個配方」
+  board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip, ride, ops: opsJson, power: powerJson, safety: safetyJson, priorart: priorartJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
           tint: (c, r) => { const b = c?.cand ?? c, prov = b?.provenance; if (!prov) return null; const sp = spectrum(lambdaOfResult({ limitingAxis: r?.limitingAxis ?? null, provenance: prov, built: b }).lambda); return sp.pct === null ? null : sp; }, // 每一列的顏色：越靠實際量測越紅
     seen, judge: e => judge(e.result, e.cand?.cand ?? null), verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
     setWhere: w => { if ((w === 'outside') !== (S.plan.where === 'outside')) setPlan({ where: w }); } } });
@@ -395,47 +417,48 @@ function chartOf(tab) { // 某一個分頁的圖要畫什麼、圖例寫什麼�
   const r = S.result, b = baseDiffers() ? S.base.result : null, keys = [];
   const key = (c, label, cls = '') => keys.push(`<span class="key"><i class="${cls}" style="--c:${c}"></i>${esc(label)}</span>`);
   const yLin = (lo, hi, u = '') => { const [a, z, st] = nice(lo, hi, 4), ticks = []; for (let v = a; v <= z + st * 1e-6; v += st) ticks.push({ v, label: minus(+v.toFixed(4)) + u }); return { min: a, max: z, ticks }; };
-  const end = Math.max(r.plan.days, b?.plan.days ?? 0), dayTicks = []; for (let st = nice(0, end, 6)[2], v = 0; v <= end + 1e-9; v += st) dayTicks.push({ v, label: String(+v.toFixed(2)) });
-  const xDays = { min: 0, max: end, ticks: dayTicks, title: T.daysT }, at = (x, d) => Math.min(x.t.length - 1, Math.round(d / x.t[1]));
+  const end = Math.max(TL.endDay(r), b ? TL.endDay(b) : 0), dayTicks = []; for (let st = nice(0, end, 6)[2], v = 0; v <= end + 1e-9; v += st) dayTicks.push({ v, label: String(+v.toFixed(2)) }); // 橫軸到最後一點：有回程時是交到手上那一刻
+  const xDays = { min: 0, max: end, ticks: dayTicks, title: r.uplink ? T.daysUpT : T.daysT }, at = (x, d) => TL.nearest(x.t, d), bands = tripBands(r); // 格子不等距：找最近的那一格要二分找，不能拿第一格的寬度去除
+  const tripKey = () => { if (bands.length) key('#191919', T.tripKey(!!r.uplink, !!r.returnTrip), 'box'); }; // 灰底那兩段是什麼
   const who = (x, label, v) => (v === null || v === undefined ? '' : `<b>${v}</b> ${esc(label)}<br>`);
   let cfg = null, note = null;
   if (tab === 'day1') {
     const hours = x => x.firstDay.tS.map(s => s / 3600), all = [...r.firstDay.tempC, ...(b ? b.firstDay.tempC : []), FREEZE], out = r.plan.where === 'outside';
     const bands = out ? runs(r.firstDay.sunlit.map(v => v < .5)).map(([i, j]) => [r.firstDay.tS[i] / 3600, r.firstDay.tS[j] / 3600]) : [], marks = runs(r.firstDay.inSAA).map(([i]) => r.firstDay.tS[i] / 3600);
     key(COL.cur, `${T.cur}${T.colon}${T.drugTemp}`); if (b) key(COL.base, T.base); if (bands.length) key('#191919', T.eclipse, 'box'); if (marks.length) key('', T.saaPass, 'tick'); key(COL.ice, `${T.freezeLine} ${fix(FREEZE, 2)} °C`, 'dash');
-    cfg = { x: { min: 0, max: 24, ticks: [0, 3, 6, 9, 12, 15, 18, 21, 24].map(v => ({ v, label: String(v) })), title: T.hoursT }, y: { ...yLin(Math.min(...all) - 1, Math.max(...all) + 1), title: '°C' }, bands, marks,
+    cfg = { x: { min: 0, max: 24, ticks: [0, 3, 6, 9, 12, 15, 18, 21, 24].map(v => ({ v, label: String(v) })), title: r.uplink ? T.hoursOrbitT : T.hoursT }, y: { ...yLin(Math.min(...all) - 1, Math.max(...all) + 1), title: '°C' }, bands, marks,
       series: [...(b ? [{ color: COL.base, xs: hours(b), ys: b.firstDay.tempC, width: 1.6 }] : []), { color: COL.cur, xs: hours(r), ys: r.firstDay.tempC }],
-      refs: [{ y: FREEZE, color: COL.ice }], onPick: x => scrub(x * 3600),
-      tip: x => { const i = Math.min(r.firstDay.tS.length - 1, Math.round(x * 60)); return `${who(r, T.cur, `${fix(r.firstDay.tempC[i], 1)} °C`)}${b ? who(b, T.base, `${fix(b.firstDay.tempC[i], 1)} °C`) : ''}${esc(T.after(dur(x * 3600)))}${out ? ` · ${esc(r.firstDay.sunlit[i] > .5 ? T.chips.sun : T.chips.shade)}` : ''}`; } };
+      refs: [{ y: FREEZE, color: COL.ice }], onPick: x => scrub(oS(r) + x * 3600), // 這張的橫軸是進到在軌之後幾小時
+      tip: x => { const i = Math.min(r.firstDay.tS.length - 1, Math.round(x * 60)); return `${who(r, T.cur, `${fix(r.firstDay.tempC[i], 1)} °C`)}${b ? who(b, T.base, `${fix(b.firstDay.tempC[i], 1)} °C`) : ''}${esc((r.uplink ? T.afterOrbit : T.after)(dur(x * 3600)))}${out ? ` · ${esc(r.firstDay.sunlit[i] > .5 ? T.chips.sun : T.chips.shade)}` : ''}`; } };
   } else if (tab === 'temp') {
     const all = [...r.tempC.min, ...r.tempC.max, ...(b ? b.tempC.mean : []), FREEZE];
-    key(COL.cur, `${T.cur}${T.colon}${T.meanLine}`); key(COL.cur, T.meanBand, 'box'); if (b) key(COL.base, T.base); key(COL.ice, `${T.freezeLine} ${fix(FREEZE, 2)} °C`, 'dash');
-    cfg = { x: xDays, y: { ...yLin(Math.min(...all) - 1, Math.max(...all) + 1), title: '°C' }, onPick: x => scrub(x * DAY),
+    key(COL.cur, `${T.cur}${T.colon}${T.meanLine}`); key(COL.cur, T.meanBand, 'box'); if (b) key(COL.base, T.base); key(COL.ice, `${T.freezeLine} ${fix(FREEZE, 2)} °C`, 'dash'); tripKey();
+    cfg = { x: xDays, y: { ...yLin(Math.min(...all) - 1, Math.max(...all) + 1), title: '°C' }, bands, onPick: x => scrub(x * DAY),
       series: [{ color: COL.cur, xs: r.t, ys: r.tempC.max, fillTo: r.tempC.min }, ...(b ? [{ color: COL.base, xs: b.t, ys: b.tempC.mean, width: 1.6 }] : []), { color: COL.cur, xs: r.t, ys: r.tempC.mean }],
       refs: [{ y: FREEZE, color: COL.ice }],
-      tip: x => { const i = at(r, x); return `${who(r, T.cur, `${fix(r.tempC.mean[i], 1)} °C`)}${esc(`${fix(r.tempC.min[i], 1)}${T.to}${fix(r.tempC.max[i], 1)} °C`)}<br>${b ? who(b, T.base, x <= b.plan.days ? `${fix(b.tempC.mean[at(b, x)], 1)} °C` : null) : ''}${esc(T.dayN(+x.toFixed(1)))}`; } };
+      tip: x => { const i = at(r, x); return `${who(r, T.cur, `${fix(r.tempC.mean[i], 1)} °C`)}${esc(`${fix(r.tempC.min[i], 1)}${T.to}${fix(r.tempC.max[i], 1)} °C`)}<br>${b ? who(b, T.base, x <= TL.endDay(b) ? `${fix(b.tempC.mean[at(b, x)], 1)} °C` : null) : ''}${esc(T.dayN(+x.toFixed(1)))}`; } };
   } else if (tab === 'left') {
-    const fr = fine(r), fb = b ? fine(b) : null, all = [...fr.left, ...(fb ? fb.left : [])].filter(v => v !== null);
+    const fr = TL.fineSeries(r), fb = b ? TL.fineSeries(b) : null, all = [...fr.left, ...(fb ? fb.left : [])].filter(v => v !== null);
     if (fr.left.some(v => v !== null)) {
       const ice = iceDay(r), bIce = b ? iceDay(b) : Infinity; // 結冰過就不能用，所以結冰的設計整張圖換成一句話：結冰幾乎都發生在第一天，線短到看不見，看起來像圖壞了。基準結冰的時候不畫基準那條線：它會貼在 100%，看起來反而比較好
-      if (ice < Infinity) note = `<b style="color:var(--ink)">${esc(T.freezeIn(dur(ice * DAY)))}</b>${T.gap}${esc(T.iceNoChart(T.tabs[ice < 1 ? 'day1' : 'temp']))}`;
+      if (ice < Infinity) { const s = iceSay(r); note = `<b style="color:var(--ink)">${esc(s.text)}</b>${T.gap}${esc(T.iceNoChart(T.tabs[s.where === 'orbit' && s.rel < 1 ? 'day1' : 'temp']))}`; } // 在軌第一天結冰才叫人看第一天那張
       else {
-        key(COL.cur, T.cur); if (bIce < Infinity) keys.push(`<span class="key">${esc(`${T.base}${T.colon}${T.frozen}`)}</span>`); else if (fb && fb.left.some(v => v !== null)) key(COL.base, T.base); key(COL.crit, T.limitLine(product.limitPct), 'dash');
-        cfg = { x: xDays, y: { ...yLin(Math.max(0, Math.min(...all, product.limitPct) - .5), 100, '%'), title: T.leftAxis }, onPick: x => scrub(x * DAY),
+        key(COL.cur, T.cur); if (bIce < Infinity) keys.push(`<span class="key">${esc(`${T.base}${T.colon}${T.frozen}`)}</span>`); else if (fb && fb.left.some(v => v !== null)) key(COL.base, T.base); key(COL.crit, T.limitLine(product.limitPct), 'dash'); tripKey();
+        cfg = { x: xDays, y: { ...yLin(Math.max(0, Math.min(...all, product.limitPct) - .5), 100, '%'), title: T.leftAxis }, bands, onPick: x => scrub(x * DAY),
           series: [...(fb && bIce === Infinity ? [{ color: COL.base, xs: fb.t, ys: fb.left, width: 1.6 }] : []), { color: COL.cur, xs: fr.t, ys: fr.left }], refs: [{ y: product.limitPct, color: COL.crit }],
-          tip: x => { const v = interp(fr.t, fr.left, x), w = fb && x <= b.plan.days ? interp(fb.t, fb.left, x) : null; return `${who(r, T.cur, v === null ? null : `${v.toFixed(2)}%`)}${who(b, T.base, x >= bIce ? T.frozen : w === null ? null : `${w.toFixed(2)}%`)}${esc(T.dayN(+x.toFixed(1)))}`; } };
+          tip: x => { const v = TL.at(fr.t, fr.left, x), w = fb && x <= TL.endDay(b) ? TL.at(fb.t, fb.left, x) : null; return `${who(r, T.cur, v === null ? null : `${v.toFixed(2)}%`)}${who(b, T.base, x >= bIce ? T.frozen : w === null ? null : `${w.toFixed(2)}%`)}${esc(T.dayN(+x.toFixed(1)))}`; } };
       }
     } else note = `${esc(T.cLeft + T.colon)}${gapTag(leftGap(r.final))}`;
   } else {
-    const fr = fine(r), fb = b ? fine(b) : null, ser = { radiation: 'rad', temperature: 'heat' }, lines = [['radiation', COL.rad], ['temperature', COL.heat]].filter(([a]) => fr[ser[a]].some(v => v !== null));
+    const fr = TL.fineSeries(r), fb = b ? TL.fineSeries(b) : null, ser = { radiation: 'rad', temperature: 'heat' }, lines = [['radiation', COL.rad], ['temperature', COL.heat]].filter(([a]) => fr[ser[a]].some(v => v !== null));
     if (lines.length) {
       const top = Math.max(...lines.flatMap(([a]) => [...fr[ser[a]], ...(fb ? fb[ser[a]] : [])]).filter(v => v !== null)) > 1 ? 10 : 1, ice = r.events.filter(e => e.type === 'freeze').map(e => e.tDays);
-      for (const [a, c] of lines) key(c, axisShort(a)); key(COL.crit, T.fullLine, 'dash'); if (b) keys.push(`<span class="key">${esc(T.dashBase)}</span>`); if (ice.length) key('', `${T.frozen}`, 'tick');
+      for (const [a, c] of lines) key(c, axisShort(a)); key(COL.crit, T.fullLine, 'dash'); if (b) keys.push(`<span class="key">${esc(T.dashBase)}</span>`); if (ice.length) key('', `${T.frozen}`, 'tick'); tripKey();
       const gaps = axesGap(r.final, r.final.unknownAxes); if (gaps) keys.push(`<span class="key">${esc(T.unknownAx(gaps))}</span>`);
-      cfg = { x: xDays, y: { min: 1e-6, max: top, log: true, title: T.pctAllow, ticks: [1e-6, 1e-4, 1e-2, 1, ...(top > 1 ? [10] : [])].map(v => ({ v, label: `${sig(v * 100, 1)}%` })) }, marks: ice, onPick: x => scrub(x * DAY),
+      cfg = { x: xDays, y: { min: 1e-6, max: top, log: true, title: T.pctAllow, ticks: [1e-6, 1e-4, 1e-2, 1, ...(top > 1 ? [10] : [])].map(v => ({ v, label: `${sig(v * 100, 1)}%` })) }, marks: ice, bands, onPick: x => scrub(x * DAY),
         series: lines.flatMap(([a, c]) => [...(fb && fb[ser[a]].some(v => v !== null) ? [{ color: c, xs: fb.t, ys: fb[ser[a]], width: 1.4, dash: '4 3' }] : []), { color: c, xs: fr.t, ys: fr[ser[a]], label: axisShort(a) }]),
         refs: [{ y: 1, color: COL.crit }],
-        tip: x => `${lines.map(([a]) => { const v = interp(fr.t, fr[ser[a]], x); return who(r, axisShort(a), v === null ? null : pct(v)); }).join('')}${esc(T.dayN(+x.toFixed(1)))}` };
+        tip: x => `${lines.map(([a]) => { const v = TL.at(fr.t, fr[ser[a]], x); return who(r, axisShort(a), v === null ? null : pct(v)); }).join('')}${esc(T.dayN(+x.toFixed(1)))}` };
     }
   }
   return { cfg, keys: keys.join(''), note };
@@ -447,7 +470,7 @@ function renderChart() {
   leg.style.minHeight = ''; let tall = 0; for (const [k, c] of all) { if (k === 'wx' && !desk) continue; leg.innerHTML = c.keys; tall = Math.max(tall, leg.offsetHeight); } leg.innerHTML = keys; leg.style.minHeight = `${tall}px`; // 圖例先留好這幾個分頁裡最高的那個高度：不然切分頁時圖例從一行變兩行，分頁那一列會被推上推下
   if (wx) { chart = null; wxAge = ''; drawWx(); tickWx(); return; } // 一般的圖留在原地（桌機藏起來照樣佔位置：整塊高度不變）
   if (!cfg) { chart = null; host.innerHTML = `<p class="why" style="padding:18px 4px;font-size:13.5px">${note ?? esc(T.noSeries)}</p>`; return; }
-  cfg.h = desk ? 166 : 150; cfg.aria = `${T.tabs[S.tab]}${T.colon}${planName(r.plan)}`; chart = timeChart(host, cfg); chart.cursor(S.tab === 'day1' ? S.cursor / 3600 : S.cursor / DAY);
+  cfg.h = desk ? 166 : 150; cfg.aria = `${T.tabs[S.tab]}${T.colon}${planName(r.plan)}`; chart = timeChart(host, cfg); chart.cursor(chartX());
 }
 
 // ── 三步流程 ──
@@ -465,12 +488,113 @@ function setStep(n, focus = true) {
   S.step = Math.min(3, Math.max(0, n));
   document.body.dataset.step = S.step;
   for (const el of stepBlocks()) el.hidden = el.dataset.step !== String(S.step) || el.dataset.empty === '1'; // 沒有內容的區塊（data-empty）到了它那一步也不開
-  $('time').hidden = S.step !== 3; $('more').hidden = true;
+  $('time').hidden = S.step !== 3; $('more').hidden = true; requestAnimationFrame(moreNow);
   renderSteps();
   if (S.step === 3) { renderChart(); reframe(); }
   $('panel').scrollTop = 0;
   const head = stepBlocks().find(el => !el.hidden)?.querySelector('h2');
   if (focus && head) { head.tabIndex = -1; head.focus({ preventScroll: true }); } // 鍵盤與螢幕報讀：換步驟時焦點跟著走到這一步的標題
+}
+
+// ── 第一屏：這一趟的每一段（可以直接改）＋結果表 ──
+// 預設是不控溫的上行與回程（每一段用規格範圍的上限，最壞情況），使用者在表裡改運法與時數。3D 收在另一個分頁，第一次打開才載
+const UP_LEGS = [['ground', 'groundHours'], ['pad', 'padHours'], ['ascent', 'ascentHours'], ['stow', 'stowHours']], BACK_LEGS = [['flight', 'flightHours'], ['ground', 'deliveryHours']];
+const UP_MAX = { groundHours: 720, padHours: 720, ascentHours: 240, stowHours: 720 }, BACK_MAX = { flightHours: 240, deliveryHours: 720 }; // 跟 plan.js 的 UP_HOURS、HOURS 同一組（plan.js 沒有匯出；test/timeline.test.mjs 釘住上限收、上限＋1 擋）
+const upDefault = (mode = 'ambient') => ({ mode, ...Object.fromEntries(UP_LEGS.map(([, k]) => [k, ride[k].value])) }); // ride.json 四段的預設時數
+const backDefault = (mode = 'ambient') => ({ mode, ...Object.fromEntries(BACK_LEGS.map(([, k]) => [k, trip[k].value])) }); // trip.json 兩段的預設時數
+let upKeep = null, backKeep = null; // 選「不算」之前填的時數：再選回來時照用
+function legTempOf(r, g) { // 這一段的溫度：艙外與自己量的溫度紀錄整段會變，寫最低到最高；其餘照運法或環境的固定溫度
+  return g.kind === 'orbit' && (r.plan.where === 'outside' || r.plan.tempProfile) ? legTemp(r, { ...g, tempC: null }) : legTemp(r, g);
+}
+function renderMission() {
+  const box = $('legs'); if (!box || !ride || !trip || !S.plan) return;
+  const p = S.plan, r = S.result, legs = new Map(r ? missionLegs(r).map(g => [g.id, g]) : []), live = !!r && legLive(r), gap = () => gapTag(leftGap(r.final)); // leftGap 只在算不出剩餘含量時才有東西可讀
+  const ice = r && iced(r) ? iceAt(r) ?? Infinity : Infinity; // 結冰那一刻之後的剩餘含量只是照液態的算法往下算，不當成結果（跟摘要一樣）：那一段寫「結冰」，之後每一段寫「結冰過」
+  const calc = id => { const g = legs.get(id); if (!g) return '<td class="num c">…</td>'.repeat(3); // 這一段還在算（剛改成有這一段）
+    const t = `<td class="num c">${esc(legTempOf(r, g))}</td>`;
+    if (ice <= g.toDays) { const w = ice >= g.fromDays ? T.frozen : T.wasFrozen; return `${t}<td class="num c">—</td><td class="num c"><b>${esc(w)}</b></td>`; }
+    return `${t}<td class="num c">${live ? esc(fix(g.lostPct, 2)) : gap()}</td><td class="num c">${live ? esc(legLeft(r, g)) : gap()}</td>`; };
+  const num = (k, v, max, u, name, step = 'any') => `<input type="number" data-k="${k}" min="1" max="${max}" step="${step}" value="${+v}" aria-label="${esc(`${name}${T.colon}${T.cHow}${T.paren(u)}`)}"> ${esc(u)}`; // 讀螢幕的人聽得到是哪一段
+  const sel = (k, opts, v, label) => `<select data-k="${k}" aria-label="${esc(label)}">${opts.map(([x, t]) => `<option value="${x}"${x === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const grp = (name, control) => `<tr class="grp"><th colspan="5">${esc(name)}${control}</th></tr>`;
+  const modes = m => [['', T.legNone], ...Object.keys(m).map(k => [k, L(m[k].name)])], U = p.uplink, B = p.returnTrip, rows = [];
+  rows.push(grp(T.legUp, sel('up', modes(ride.modes), U?.mode ?? '', T.cardUplink)));
+  if (U) for (const [leg, k] of UP_LEGS) rows.push(`<tr><td>${esc(L(LEG_NAMES.up[leg]))}</td><td class="how">${num(k, U[k] ?? ride[k].value, UP_MAX[k], T.hourU, L(LEG_NAMES.up[leg]))}</td>${calc(`up-${leg}`)}</tr>`);
+  else rows.push(`<tr class="off"><td colspan="5">${esc(T.upNone)}</td></tr>`);
+  rows.push(grp(T.legOrbit, sel('where', ['cabin', 'cold', 'outside'].map(w => [w, T.wh[w]]), p.where, T.where)));
+  rows.push(`<tr><td>${esc(L(LEG_NAMES.orbit))}</td><td class="how">${num('days', p.days, 1095, T.dayU, L(LEG_NAMES.orbit), '1')}</td>${calc('orbit')}</tr>`);
+  rows.push(grp(T.legBack, sel('back', modes(trip.modes), B?.mode ?? '', T.cardReturn)));
+  if (B) for (const [leg, k] of BACK_LEGS) rows.push(`<tr><td>${esc(L(LEG_NAMES.back[leg]))}</td><td class="how">${num(k, B[k] ?? trip[k].value, BACK_MAX[k], T.hourU, L(LEG_NAMES.back[leg]))}</td>${calc(`back-${leg}`)}</tr>`);
+  else rows.push(`<tr class="off"><td colspan="5">${esc(T.retNone)}</td></tr>`);
+  box.innerHTML = `<table><thead><tr><th>${esc(T.cLeg)}</th><th>${esc(T.cHow)}</th><th class="num">${esc(T.cLegT)}</th><th class="num">${esc(T.cLegLost)}</th><th class="num">${esc(T.cLegLeft)}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  const w = live && (U || B) && ice === Infinity ? worstLeg(r) : null, el = $('legsWorst'); // 結冰時主結論是結冰（哪一段、什麼時候），不是哪一段化學流失最多
+  el.hidden = !(ice < Infinity || (w && w.lostPct > 0)); el.textContent = ice < Infinity ? iceSay(r).text : el.hidden ? '' : T.legWorst(L(w.name), w.lostPct.toFixed(2), w.sharePct === null ? '—' : Math.round(w.sharePct));
+  renderMissionSrc(); renderMres();
+}
+function renderMissionSrc() { // 摺疊區：每一段的時數與溫度從哪來（ride.json、trip.json 的說明），上行沒查到的照 gapTag 標
+  const p = S.plan, U = p.uplink, B = p.returnTrip, out = [], li = x => `<li>${x}</li>`;
+  const leg = (name, hours, tempObj) => li(`<b>${esc(name)}</b>${esc(T.colon)}${esc(T.legDefault(sig(hours.value, 3), L(hours.note)))}${tempObj ? `${T.gap}${esc(T.legTempSrc(fix(tempObj.value, 1), L(tempObj.note)))}` : ''}`);
+  if (U) {
+    const m = ride.modes[U.mode]; out.push(`<p class="why">${esc(T.legDay0)}</p>`, `<h3 class="sub" style="margin-top:6px">${esc(`${T.legUp}${T.colon}${L(m.name)}`)}</h3>`, `<ul>${UP_LEGS.map(([g, k]) => leg(L(LEG_NAMES.up[g]), ride[k], m[g])).join('')}</ul>`);
+    if (ride.gaps?.length) out.push(`<p class="why">${esc(T.upGaps)}</p><ul>${ride.gaps.map(g => li(`${gapTag(g.gapKind)} ${esc(L(g.why))}`)).join('')}</ul>`);
+  }
+  out.push(`<h3 class="sub" style="margin-top:6px">${esc(T.legOrbit)}</h3><p class="why">${esc(T.legOrbitSrc(T.hEnv))}</p>`);
+  if (B) { const m = trip.modes[B.mode]; out.push(`<h3 class="sub" style="margin-top:6px">${esc(`${T.legBack}${T.colon}${L(m.name)}`)}</h3>`, `<ul>${leg(L(LEG_NAMES.back.flight), trip.flightHours, m.flight)}${leg(L(LEG_NAMES.back.ground), trip.deliveryHours, m.ground)}</ul>`); }
+  $('legsSrc').innerHTML = out.join('');
+}
+function renderMres() { // 結果表：每一個終點最後一天的值、區間（含量那一列）、規格、第幾天碰到、根據（跟第 3 步的終點表同一份 S.ends）
+  const box = $('mres'), head = $('mresFirst'), r = S.result, e = S.ends; if (!box) return;
+  if (!r) { box.innerHTML = ''; head.textContent = ''; return; }
+  if (!e || !e.table.length) { box.innerHTML = ''; head.textContent = T.mresNone; return; }
+  const nameOf = id => { const x = e.table.find(y => y.endpointId === id); return x ? L(x.name) : id; };
+  head.textContent = e.first ? T.endsFirst(nameOf(e.first.endpointId), sig(e.first.day, 4)) : T.endsNoFirst;
+  const got = rangeNow(r), iv = got?.iv, range = iv && iv.lo !== null ? T.rangeCell(fix(Math.max(0, iv.lo), 1), fix(Math.min(110, iv.hi), 1), Math.round(iv.level * 100)) : '';
+  const rows = e.table.map(x => {
+    const u = unit(x.unit) ? ` ${unit(x.unit)}` : '';
+    const val = x.final === null ? (x.grade === '—' ? esc(L(product.grades['—'].name)) : gapTag(x.gap.gapKind)) : esc(`${big(x.final, 4)}${u}`);
+    const lim = x.limit === null ? `<span class="why">${esc(T.endsNoLimit)}</span>` : esc(`${x.direction === 'down' ? '≥' : '≤'} ${big(x.limit, 4)}${u}`);
+    const g = `<span class="g ${GRADE[x.grade].cls}" title="${esc(L(product.grades[x.grade].text))}">${esc(L(product.grades[x.grade].name))}</span>`;
+    return `<tr><td><b>${esc(L(x.name))}</b></td><td class="num">${val}</td><td class="num">${x.endpointId === 'assay' && range ? esc(range) : ''}</td><td class="num">${lim}</td><td class="num">${x.daysToLimit === null ? '' : esc(sig(x.daysToLimit, 4))}</td><td>${g}</td></tr>`;
+  });
+  box.innerHTML = `<table><thead><tr><th>${esc(T.cEnd)}</th><th class="num">${esc(T.cLast)}</th><th class="num">${esc(T.cRange)}</th><th class="num">${esc(T.cSpec)}</th><th class="num">${esc(T.cWhen)}</th><th>${esc(T.cGrade)}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${e.table.some(x => x.grade === '空') ? gapKey() : ''}${askHtml(askIds(r.final), (g => (g ? T.unknownAx(g) : ''))(axesGap(r.final, r.final.unknownAxes)))}`; // 第一屏也講哪幾軸沒有數字、需要的話去哪裡提
+}
+function onLegChange(e) { // 任務表裡改了一格：跟第 2 步的控制項走同一個 setPlan，兩邊同步
+  const el = e.target, k = el.dataset?.k; if (!k) return;
+  const p = S.plan, v = el.value, n = +v, keep = () => steady(renderMission); // 不合法的值：畫回原來的數字
+  if (k === 'up') { if (p.uplink) upKeep = p.uplink; setPlan({ uplink: v ? { ...(upKeep ?? upDefault(v)), mode: v } : null }); return; }
+  if (k === 'back') { if (p.returnTrip) backKeep = p.returnTrip; setPlan({ returnTrip: v ? { ...(backKeep ?? backDefault(v)), mode: v } : null }); return; }
+  if (k === 'where') { setPlan({ where: v }); return; }
+  if (v.trim() === '' || !Number.isFinite(n)) { keep(); return; }
+  if (k === 'days') { setPlan({ days: Math.min(1095, Math.max(1, Math.round(n))) }); keep(); return; }
+  if (k in UP_MAX && p.uplink) { setPlan({ uplink: { ...p.uplink, [k]: Math.min(UP_MAX[k], Math.max(1, n)) } }); keep(); return; }
+  if (k in BACK_MAX && p.returnTrip) { setPlan({ returnTrip: { ...p.returnTrip, [k]: Math.min(BACK_MAX[k], Math.max(1, n)) } }); keep(); }
+}
+// 「▼ 圖表在下面」：第 3 步、圖有一半以上不在左欄的畫面裡。捲動時由 IntersectionObserver 更新；換步驟、換分頁時圖可能一直在畫面外（任務表很長），
+// 觀察器看不到「從沒顯示變成顯示但在畫面外」這種變化（前後都是 0），所以這兩個時候自己量一次
+function moreNow() {
+  const box = $('view').getBoundingClientRect(), vis = el => { const r = el.getBoundingClientRect(); return r.height ? Math.max(0, Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top)) / r.height : 0; };
+  $('more').hidden = S.step !== 3 || Math.max(vis($('chart')), vis($('wx'))) >= .5;
+}
+// 存成 PDF：用瀏覽器的列印（目的地選「另存為 PDF」），要印哪些寫在 index.html 的 @media print。按按鈕或按 Ctrl／⌘＋P 都會先觸發 beforeprint：
+// 畫面上的圖只在第 3 步畫、寬度跟著左欄，所以這裡照 A4 內文的寬度另外畫一張剩餘含量的圖；報告全文抄一份；每一段的出處展開一起印
+let printWas = null;
+function beforePrint() {
+  const r = S.result; if (!r) return;
+  $('printOnly').hidden = false; const { cfg, keys, note } = chartOf('left');
+  $('printLegend').innerHTML = cfg ? keys : '';
+  if (cfg) { const host = $('printChart'); cfg.h = 210; cfg.aria = `${T.tabs.left}${T.colon}${planName(r.plan)}`; host.style.width = '182mm'; timeChart(host, cfg); host.style.width = ''; } // 寬度直接給 A4 內文寬（210 − 2×14 mm）：有的瀏覽器觸發 beforeprint 時已經換成列印的版面、寬度還是視窗寬，量出來會不對
+  else $('printChart').innerHTML = `<p class="why">${note ?? esc(T.noSeries)}</p>`;
+  $('printReport').textContent = $('reportText').textContent;
+  printWas ??= $('legsWhy').open; $('legsWhy').open = true;
+}
+function afterPrint() { $('printOnly').hidden = true; if (printWas !== null) { $('legsWhy').open = printWas; printWas = null; } }
+let stageBoot = null; // 3D 第一次打開才載（three.js、太空站模型、艙內貼圖加起來很重，任務那一頁用不到）
+function setView(v) {
+  S.view = v === '3d' ? '3d' : 'mission'; document.body.dataset.view = S.view;
+  for (const b of $('views').children) b.setAttribute('aria-selected', b.dataset.view === S.view);
+  if (S.view === '3d') { if (!stageBoot) stageBoot = bootStage(); else { stage?.run(true); if (board) aimWatch(true); reframe(); } moved(true); }
+  else { stage?.run(false); aimWatch(false); }
+  requestAnimationFrame(moreNow);
 }
 
 // ── 取樣時間表 ──
@@ -492,23 +616,26 @@ function setPulls(text) {
 // 報告最前面那一節的結論句（候選 × 地方的篩選表接在後面，由候選模組提供）
 function renderVerdictLine() { // 現在這一格（選中的配方 × 地方）的一句話結論
   const r = S.result, f = r.final, left = f.remainingPct;
-  const say = iced(r) ? T.screenIce(dur(iceAt(r) * DAY))
+  const say = iced(r) ? iceSay(r).screen
     : left === null ? T.screenNone(haveOf(f), T.gapName[leftGap(f)])
-    : T.screenLeft(r.plan.days, left.toFixed(2), { low: T.verdictLow, thin: T.verdictThin, endOver: T.verdictEndOver }[judge(r)] ?? verdictText(f));
+    : T.screenLeft(spanOf(r), left.toFixed(2), { low: T.verdictLow, thin: T.verdictThin, endOver: T.verdictEndOver }[judge(r)] ?? verdictText(f));
   $('verdictLine').textContent = T.pScreen(say);
 }
 
-// 取樣日那幾天的預測值：從引擎算好的 241 點內插，不另外再算一次
+// 取樣日那幾天的預測值：從引擎算好的點內插，不另外再算一次。取樣日是在軌的第幾天（ICH 的取樣表從放上去那一刻算起）：
+// 有上行時第 0 天是進到在軌那一刻，那時已經被上行吃掉一點，不寫死 100%；有回程時最後加一列「交到手上」
 function renderPullTable() {
-  const r = S.result, list = pullList().filter(d => d <= r.plan.days), rad = r.axes.radiation.used, live = r.remainingPct[0] !== null; // live：這一欄的剩餘含量算不算得出來（算不出來時引擎整欄都是 null，第 0 天也不能寫死 100%，不然整欄對不起來）
-  const doseEnd = rad[rad.length - 1], dose = d => (doseEnd ? r.final.doseGy * grid(r.t, rad, d) / doseEnd : 0); // 流失與劑量成正比（assay.js 的 radPct），所以用比例換算；總劑量是 0 就每天都是 0
+  const r = S.result, list = pullList().filter(d => d <= r.plan.days), rad = r.axes.radiation.used, live = r.remainingPct[0] !== null, o = TL.orbitStart(r), f = TL.fineSeries(r); // live：這一欄的剩餘含量算不算得出來（算不出來時引擎整欄都是 null，第 0 天也不能寫死 100%，不然整欄對不起來）
+  const doseEnd = rad[rad.length - 1], dose = x => (doseEnd ? r.final.doseGy * TL.at(r.t, rad, x) / doseEnd : 0); // 流失與劑量成正比（assay.js 的 radPct），所以用比例換算；總劑量是 0 就每天都是 0。x 是從第 0 天算起的天數
   const hasDose = doseEnd > 0 || r.final.doseGy === 0; // ponytail: 這張表的劑量是從輻射那一軸換算的；選的成分算不出輻射（或流失是 0、換算不了）時整欄不畫，劑量本身照樣有
-  const td = h => `<td class="num">${h}</td>`;
-  $('pullTable').innerHTML = `<table><caption class="why" style="caption-side:bottom;text-align:left;padding-top:4px">${esc(T.pullsLine(list.join(T.sep), list.length))}</caption>
-    <thead><tr><th>${esc(T.cPullDay)}</th><th>${esc(T.cPullDate)}</th><th class="num">${esc(T.cPullLeft)}</th>${hasDose ? `<th class="num">${esc(T.cPullDose)}</th>` : ''}</tr></thead><tbody>${list.map(d => {
-    const left = d === 0 ? (live ? 100 : null) : grid(r.t, r.remainingPct, d);
-    return `<tr><td>${esc(T.dayN(d))}</td><td class="num">${esc(dateOf(startS(), d))}</td>${td(left === null ? gapTag(leftGap(r.final)) : esc(`${left.toFixed(2)}%`))}${hasDose ? td(esc(`${fix(dose(d) * 1000, 1)} ${T.mGy}`)) : ''}</tr>`;
-  }).join('')}</tbody></table>`;
+  const td = h => `<td class="num">${h}</td>`, cellOf = left => td(left === null ? gapTag(leftGap(r.final)) : esc(`${left.toFixed(2)}%`));
+  const rows = list.map(d => {
+    const left = d === 0 && !o ? (live ? 100 : null) : TL.at(f.t, f.left, o + d); // 在軌第一天那幾個取樣日用每分鐘一筆的細資料
+    return `<tr><td>${esc(T.dayN(d))}</td><td class="num">${esc(dateOf(startS(), d))}</td>${cellOf(left)}${hasDose ? td(esc(`${fix(dose(o + d) * 1000, 1)} ${T.mGy}`)) : ''}</tr>`;
+  });
+  if (r.returnTrip) { const e = TL.endDay(r); rows.push(`<tr><td>${esc(T.pullHanded)}</td><td class="num">${esc(dateOf(startS(), e - o))}</td>${cellOf(r.remainingPct.at(-1))}${hasDose ? td(esc(`${fix(r.final.doseGy * 1000, 1)} ${T.mGy}`)) : ''}</tr>`); }
+  $('pullTable').innerHTML = `<table><caption class="why" style="caption-side:bottom;text-align:left;padding-top:4px">${esc(T.pullsLine(list.join(T.sep), list.length))}${o ? esc(`${T.gap}${T.pullsOrbit}`) : ''}</caption>
+    <thead><tr><th>${esc(T.cPullDay)}</th><th>${esc(T.cPullDate)}</th><th class="num">${esc(T.cPullLeft)}</th>${hasDose ? `<th class="num">${esc(T.cPullDose)}</th>` : ''}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 // ── 候選配方 ──
@@ -1192,7 +1319,7 @@ function renderSummary() {
   const r = S.result, f = r.final, left = f.remainingPct, b = baseDiffers() ? S.base.result : null, notes = [], ice = iced(r);
   // 最先出事的是結冰：結冰就是主結論。化學流失的百分比還照液態在算，退到下面當參考
   $('big').innerHTML = ice ? `<span class="word">${esc(T.frozen)}</span>` : left === null ? gapTag(leftGap(f), ' word') : `${left.toFixed(2)}<small>%</small>`;
-  $('sumlab').textContent = ice ? T.freezeIn(dur(iceAt(r) * DAY)) : T.sumlab(r.plan.days, product.limitPct);
+  $('sumlab').textContent = ice ? iceSay(r).text : T.sumlab(spanOf(r), product.limitPct);
   // 含量在範圍內不等於這一份藥沒事：別的終點算得出數字、卻沒有規格線可比的時候，
   // 那一項是好是壞沒有人知道，所以整頁不給綠燈。胰島素就是這一種——含量 97.69%
   // 在範圍內，可是聚集體算得出 0.36% 而聚集體沒有一體適用的上限。蛋白質藥的保存
@@ -1209,12 +1336,12 @@ function renderSummary() {
     : jv === 'low'
     ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictRangeLow(fix(Math.max(0, range.iv.lo), 1), sig(product.limitPct, 3), Math.round(range.iv.level * 100)))}</span>`
     : unjudged.length && seen(f) === 'within'
-    ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictUnjudged(unjudged.map(e => e.name?.zh ?? e.name?.en ?? e.endpointId).join(T.sep)))}</span>`
+    ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictUnjudged(unjudged.map(e => (e.name ? L(e.name) : e.endpointId)).join(T.sep)))}</span>`
     : mark(f, true);
-  if (ice) notes.push(left === null ? noLeftWhy() : T.iceNote(r.plan.days, left.toFixed(2))); // 結冰又算不出剩餘含量（缺安定性數據）：那一句也要寫，不然取樣表整欄的「我沒查到」沒有交代
+  if (ice) notes.push(left === null ? noLeftWhy() : T.iceNote(spanOf(r), left.toFixed(2))); // 結冰又算不出剩餘含量（缺安定性數據）：那一句也要寫，不然取樣表整欄的「我沒查到」沒有交代
   else {
     if (left === null) notes.push(noLeftWhy());
-    if (r.daysToLimit !== null) notes.push(T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY))));
+    if (r.daysToLimit !== null) notes.push(T.first(axisShort(r.limitingAxis), since(r, r.daysToLimit * DAY)));
     if (r.daysToLimit !== null && r.limitingAxis === 'temperature' && thinPrior(cand)) notes.push(T.outThin(cand.prior.refRate.n)); // 超出也一樣：天數是借來的 1 筆速率算的，要講
     else if (S.long && S.long !== r && thinPrior(cand)) notes.push(T.noLongThin(cand.prior.refRate.n)); // 1 筆借來的速率不往三年後推
     else if (S.long && S.long !== r) notes.push(S.long.daysToLimit !== null ? T.keepGoing(Math.round(S.long.daysToLimit), axisShort(S.long.limitingAxis)) : seen(f) === 'partial' ? T.keepGoing3Only(haveOf(f)) : T.keepGoing3);
@@ -1222,10 +1349,10 @@ function renderSummary() {
   if (!ice && b && left !== null && b.final.remainingPct !== null && Math.abs(left - b.final.remainingPct) >= .005) notes.push(T.vsBase(left > b.final.remainingPct ? T.more : T.less, Math.abs(left - b.final.remainingPct).toFixed(2)));
   const gaps = axesGap(f, f.unknownAxes); if (gaps) notes.push(T.unknownAx(gaps));
   // 判定那一行被區間佔走時，「別的終點沒有規格可比」那一條不可以跟著消失（胰島素兩條都中）
-  if (GRAY.has(jv) && unjudged.length) notes.push(T.unjudgedAlso(unjudged.map(e => e.name?.zh ?? e.name?.en ?? e.endpointId).join(T.sep)));
+  if (GRAY.has(jv) && unjudged.length) notes.push(T.unjudgedAlso(unjudged.map(e => (e.name ? L(e.name) : e.endpointId)).join(T.sep)));
   if (eo?.worst) notes.push(T.endOverWorst);
   if (eo && thinPrior(cand)) notes.push(`${T.verdictThinLong(cand.prior.refRate.n)}${T.period}`.trimEnd()); // 判定那一行被終點佔走時，速率借來的那一條也要講
-  $('sumnote').textContent = notes.join(T.gap);
+  $('sumnote').textContent = notes.join(T.gap); $('sumAsk').innerHTML = askHtml(askIds(f));
   renderRange(r, range ?? rangeNow(r));
 }
 const gradeOf = (r, id) => { const a = r.final.axes[id]; return honestGrade(S.cands[S.pick]?.cand, id, id === 'freezing' && a.grade !== '—' && a.used !== null && r.thermal.model !== 'ambient' ? '算' : a.grade); }; // 艙外會不會結冰是熱模型算的；「不能結冰」這條界線才是文獻寫的。借同類速率的溫度軸降成「理」（src/grade.js）
@@ -1248,7 +1375,7 @@ function renderAxes() {
     const cite = list => (list?.length ? `<br>${esc(T.src)}${list.map(srcLink).join(esc(T.sep))}` : '');
     const said = g === '空' ? '' : `${borrowedWhy(r, ax.id) ? `${esc(borrowedWhy(r, ax.id))}<br>` : ''}${esc(L(a.why))}${cite(a.sources)}`; // 「空」那幾格的原文就是「沒查到」，會跟「沒人量過」打架：沒有數字的列改由 gap 說是哪一種空、附出處
     const why = a.used === null && !na ? `${esc(L(a.gap.why))}${cite(a.gap.sources)}${said && `<br>${said}`}` : said;
-    const body = a.used === null ? `<details><summary>${esc(T.whyNone)}</summary><div class="why">${why}</div></details>` : `<div class="why">${why}</div>`;
+    const body = a.used === null ? `<details><summary>${esc(T.whyNone)}</summary><div class="why">${why}</div></details>${askHtml(askIds(r.final).filter(id => id === ax.id))}` : `<div class="why">${why}</div>`; // 提需求的那一句排在摺疊區外面
     const per = slope === null || na || ax.id === 'freezing' ? '' : `${slope < 0 ? '−' : '+'}${sig(Math.abs(slope) * 100, 2)}%`;
     return `<tr class="top"><td><b>${esc(L(ax.name))}</b></td><td class="num">${val}${meter}</td><td class="num">${esc(per)}</td><td>${g === '空' ? '' : `<span class="g ${GRADE[g].cls}" title="${esc(L(product.grades[g].text))}">${esc(L(product.grades[g].name))}</span>`}</td></tr><tr class="sub"><td colspan="4">${body}</td></tr>`;
   });
@@ -1350,24 +1477,24 @@ function ensureVector() { // 換了候選配方，安定性常數與下限都跟
 function renderVector() {
   const r = S.result; if (!r) return; if (!ensureVector()) { $('vecKey').innerHTML = ''; return; } const b = baseDiffers() ? S.base.result : null, dpm = product.model.daysPerMonth.value;
   const design = (x, name, color, long) => {
-    const days = x.plan.days, cm = cumMkt(x), ice = iceDay(x), at = (d, of = x) => ({ m: d / dpm, gy: of.final.doseGy * d / of.plan.days });
-    const tipAt = (d, c, left) => `<b>${esc(name)}</b><br>${esc(T.dayN(+d.toFixed(1)))}${T.colon}${esc(T.vEq)} ${fix(c, 1)} °C${T.comma}${sig(x.final.doseGy * d / days, 2)} Gy${d >= ice ? `${T.comma}${esc(T.wasFrozen)}` : left === null ? '' : `${T.comma}${esc(T.left)} ${left.toFixed(2)}%`}`;
+    const days = TL.endDay(x), cm = cumMkt(x), ice = iceDay(x), at = (d, of = x) => ({ m: d / dpm, gy: doseAt(of, d) }); // days：這一份的最後一天（有上行或回程時比 plan.days 多）
+    const tipAt = (d, c, left) => `<b>${esc(name)}</b><br>${esc(T.dayN(+d.toFixed(1)))}${T.colon}${esc(T.vEq)} ${fix(c, 1)} °C${T.comma}${sig(doseAt(x, d), 2)} Gy${d >= ice ? `${T.comma}${esc(T.wasFrozen)}` : left === null ? '' : `${T.comma}${esc(T.left)} ${left.toFixed(2)}%`}`;
     const pts = x.t.map((d, i) => ({ ...at(d), c: cm[i], tip: tipAt(d, cm[i], x.remainingPct[i]) }));
-    const marks = x.daysToLimit === null ? [] : [{ ...at(x.daysToLimit), c: mktAt(x, cm, x.daysToLimit), label: `✕ ${axisShort(x.limitingAxis)}`, tip: `<b>${esc(name)}</b><br>${esc(T.first(axisShort(x.limitingAxis), T.after(dur(x.daysToLimit * DAY))))}` }];
+    const marks = x.daysToLimit === null ? [] : [{ ...at(x.daysToLimit), c: mktAt(x, cm, x.daysToLimit), label: `✕ ${axisShort(x.limitingAxis)}`, tip: `<b>${esc(name)}</b><br>${esc(T.first(axisShort(x.limitingAxis), since(x, x.daysToLimit * DAY)))}` }];
     let ext = null; // 照這樣繼續放（最多三年）會走到哪裡
     if (long && long !== x && x.daysToLimit === null) {
-      const lc = cumMkt(long), stop = long.daysToLimit ?? long.plan.days, ep = []; long.t.forEach((d, i) => { if (d > days && d < stop) ep.push({ ...at(d, long), c: lc[i] }); });
+      const lc = cumMkt(long), stop = long.daysToLimit ?? TL.endDay(long), ep = []; long.t.forEach((d, i) => { if (d > days && d < stop) ep.push({ ...at(d, long), c: lc[i] }); });
       const end = { ...at(stop, long), c: mktAt(long, lc, stop) }; ep.push(end);
       ext = { pts: ep, hit: long.daysToLimit === null ? null : { ...end, label: T.vHit(Math.round(stop)), short: T.vHitS(Math.round(stop)), tip: `<b>${esc(name)}</b><br>${esc(T.vHitTip(Math.round(stop), axisShort(long.limitingAxis)))}` } };
     }
     return { name, sub: iced(x) ? T.frozen : x.final.remainingPct === null ? '' : `${T.left} ${x.final.remainingPct.toFixed(2)}%`, color, pts, marks, minC: x.thermal.minC, maxC: x.thermal.maxC, ext };
   };
-  const ends = x => `${planName(x.plan)}${T.comma}${sig(x.plan.days / dpm, 2)} ${T.months}${T.comma}${sig(x.final.doseGy, 2)} Gy${T.comma}${T.vEq} ${fix(cumMkt(x).at(-1), 0)} °C`;
+  const ends = x => `${planName(x.plan)}${T.comma}${sig(TL.endDay(x) / dpm, 2)} ${T.months}${T.comma}${sig(x.final.doseGy, 2)} Gy${T.comma}${T.vEq} ${fix(cumMkt(x).at(-1), 0)} °C`;
   const designs = [design(r, T.cur, COL.cur, S.long)], shown = new Set([keyOf(r.plan)]); if (b) { designs.push(design(b, T.base, COL.base, null)); shown.add(keyOf(b.plan)); }
   const others = S.alts.filter(a => a.result && !shown.has(keyOf(a.plan))).map(({ plan, result: x }) => {
     const c = cumMkt(x).at(-1), out = x.daysToLimit !== null || iced(x), far = c > 40 || c < -10;
-    return { m: x.plan.days / dpm, gy: x.final.doseGy, c, out, name: `${shortPlan(plan)}${out ? ` ✕${axisShort(iced(x) && x.limitingAxis !== 'freezing' ? 'freezing' : x.limitingAxis)}` : ''}${far ? T.paren(`${fix(c, 0)} °C`) : ''}`,
-      tip: `<b>${esc(planName(plan))}</b><br>${x.final.remainingPct === null || iced(x) ? '' : `${esc(T.left)} ${x.final.remainingPct.toFixed(2)}%${T.comma}`}${fix(x.thermal.minC, 0)}${T.to}${fix(x.thermal.maxC, 0)} °C${T.comma}${esc(T.vEq)} ${fix(c, 0)} °C${out ? `<br>${esc(T.first(axisShort(iced(x) && x.limitingAxis !== 'freezing' ? 'freezing' : x.limitingAxis), T.after(dur(iceAt(x) * DAY))))}` : ''}` };
+    return { m: TL.endDay(x) / dpm, gy: x.final.doseGy, c, out, name: `${shortPlan(plan)}${out ? ` ✕${axisShort(iced(x) && x.limitingAxis !== 'freezing' ? 'freezing' : x.limitingAxis)}` : ''}${far ? T.paren(`${fix(c, 0)} °C`) : ''}`,
+      tip: `<b>${esc(planName(plan))}</b><br>${x.final.remainingPct === null || iced(x) ? '' : `${esc(T.left)} ${x.final.remainingPct.toFixed(2)}%${T.comma}`}${fix(x.thermal.minC, 0)}${T.to}${fix(x.thermal.maxC, 0)} °C${T.comma}${esc(T.vEq)} ${fix(c, 0)} °C${out ? `<br>${esc(T.first(axisShort(iced(x) && x.limitingAxis !== 'freezing' ? 'freezing' : x.limitingAxis), since(x, iceAt(x) * DAY)))}` : ''}` };
   });
   vec.set({ designs, others, aria: T.vAria(`${T.cur}${T.colon}${ends(r)}`, b ? `${T.base}${T.colon}${ends(b)}` : ''),
     labels: { time: T.vx, dose: T.vy, temp: T.vz, ice: T.vIce(fix(FREEZE, 2)), move: T.vMove, wallTip: (c, gy, m) => esc(T.vWall(fix(c, 1), sig(gy, 2), +m.toFixed(1), product.limitPct)) } });
@@ -1381,7 +1508,7 @@ function renderAlts() {
     const x = a.result, name = planName(a.plan), me = keyOf(a.plan) === now, tr = me ? '<tr class="now" data-here tabindex="-1">' : '<tr>'; if (!x) return `${tr}<td>${esc(name)}</td><td colspan="4" class="why">${esc(T.calc)}</td></tr>`; // data-here：按了「套用」之後鍵盤焦點停在這一列（見 holdFocus）
     const left = x.final.remainingPct, v = judge(x), ice = iced(x), iceD = ice ? iceAt(x) : Infinity, lim = x.daysToLimit ?? Infinity, when = Math.min(lim, iceD); // 結冰可能早於算得出來的那幾軸（lim），也可能是唯一看得出來的一件事
     const eo = v === 'endOver' ? endOverOf(endsNow(x, S.cands[S.pick]?.cand ?? null)) : null;
-    const first = when < Infinity ? `${axisShort(iceD < lim ? 'freezing' : x.limitingAxis)}${T.comma}${T.after(dur(when * DAY))}` : eo ? `${eo.name}${T.comma}${T.after(dur(eo.day * DAY))}` : v === 'within' ? T.never : v === 'low' ? T.verdictLow : v === 'thin' ? T.verdictThin : v === 'partial' ? T.onlyNum(haveOf(x.final)) : T.verdict[x.final.verdict]; // 沒有數字的軸不能當成沒事
+    const first = when < Infinity ? `${axisShort(iceD < lim ? 'freezing' : x.limitingAxis)}${T.comma}${since(x, when * DAY)}` : eo ? `${eo.name}${T.comma}${since(x, eo.day * DAY)}` : v === 'within' ? T.never : v === 'low' ? T.verdictLow : v === 'thin' ? T.verdictThin : v === 'partial' ? T.onlyNum(haveOf(x.final)) : T.verdict[x.final.verdict]; // 沒有數字的軸不能當成沒事
     const range = `${fix(x.thermal.minC, 0)}${T.to}${fix(x.thermal.maxC, 0)}\u00a0°C`; // 欄位夠寬就自己一欄，不夠寬就寫在放法底下（index.html 的 .wo、.wn）
     return `${tr}<td>${esc(name)}<div class="wn">${range}</div></td><td class="num">${ice ? esc(T.frozen) : left === null ? gapTag(leftGap(x.final)) : `${left.toFixed(2)}%`}</td><td class="num wo">${range}</td><td>${glued(mark(x.final, false, v), first)}</td><td>${me ? `<span class="kind m">${esc(T.nowUsing)}</span>` : `<button type="button" class="btn" data-apply="${i}">${esc(T.apply)}</button>`}</td></tr>`;
   });
@@ -1409,8 +1536,8 @@ function renderMix() { // 第二層：氫氧自由基分給誰。容器 #mix 由
       <p class="why">${esc(T.cK)}${T.colon}${esc(T.kUnit)}${T.semi}${esc(T.cConc)}${T.colon}${esc(T.mM)}</p>`);
     if (prot && v.shares.length === 1) out.push(`<p class="note">${esc(T.mixOne)}</p>`);
     if (!prot) out.push(`<p class="note">${esc(T.mixNo)}</p>`);
-    if (prot && v.shares.length > 1) { const sec = r.plan.days * DAY; let a = null, all = null; try { a = radLoss(use, r.final.doseGy, sec); all = radLoss(['chains'], r.final.doseGy, sec); } catch { /* 沒有劑量就不寫這一句 */ }
-      if (a !== null && all !== null) out.push(`<p class="note">${esc(T.mixLoss(r.plan.days, sig(a, 3), sig(all, 3)))}</p>`); }
+    if (prot && v.shares.length > 1) { const sec = r.plan.days * DAY; let a = null, all = null; try { a = radLoss(use, r.final.doseGy, sec); all = radLoss(['chains'], r.final.doseGy, sec); } catch { /* 沒有劑量就不寫這一句 */ } // 劑量是在軌那幾天累積的（上行、回程的地面段沒有太空的劑量），時間用在軌天數
+      if (a !== null && all !== null) out.push(`<p class="note">${esc(T.mixLoss(spanOf(r), sig(a, 3), sig(all, 3)))}</p>`); }
     const notes = rows.filter(s => s.note).map(s => `<li><b>${esc(who(s))}</b>${T.colon}${esc(L(s.note))}</li>`);
     if (prot) notes.push(`<li><b>${esc(T.insulin)}</b>${T.colon}${esc(L(product.model.proteinKOH.measuredNote))}</li>`);
     for (const n of v.notCompeting) notes.push(`<li>${esc(T.notIn)}<b>${esc(short(n.id))}</b>${T.colon}${esc(L(n.reason))}</li>`);
@@ -1448,10 +1575,15 @@ function reportText() {
   // 安定性數據從哪來、組配方時借了什麼、哪個輸入沒用上：畫面上在候選卡與「這一份怎麼組的」，報告拿出去給別人看時也要帶著（驗收：報告少了關鍵警語）
   if (cand) o.push(`[${T.rData}]`, `  ${T.cData}${T.colon}${fromLabel(cand)}`, ...(cand.ownRateDropped ? [`  ${L(cand.ownRateDropped)}`] : []), ...(cand.issues ?? []).filter(i => i.zh !== cand.ownRateDropped?.zh).map(i => `  - ${L(i)}`), ''); // 沒用上那一句已經寫在上面，不重複
   o.push(`[${T.rParts}]`, `  ${partsName(r.plan.parts)}${T.colon}${r.plan.parts.map(id => L(part(id).name)).join(T.semi)}`, '', `[${T.rDesign}]`);
-  line(T.where, planName(r.plan)); line(T.days, r.plan.days); line(T.sealed, r.plan.sealed ? T.sealedYes : T.sealedNo); line(T.start, utc(r.plan.startUnixS));
+  line(T.where, planName(r.plan)); line(T.days, r.plan.days); line(T.sealed, r.plan.sealed ? T.sealedYes : T.sealedNo); line(r.uplink ? T.startOrbit : T.start, utc(r.plan.startUnixS)); // 有上行時引擎的開始時間是進到在軌那一刻，交到發射場在那之前
+  if (r.uplink || r.returnTrip) { // 這一趟的每一段：畫面上的任務表同一份
+    o.push('', `[${T.rLegs}]`);
+    for (const g of missionLegs(r)) line(L(g.name), T.legLine(dur(g.days * DAY), legTemp(r, g), legLost(r, g) ?? T.gapName[leftGap(f)], legLeft(r, g) ?? T.gapName[leftGap(f)]));
+    const w = legLive(r) ? worstLeg(r) : null; if (w && w.lostPct > 0) o.push(`  ${T.legWorst(L(w.name), w.lostPct.toFixed(2), w.sharePct === null ? '—' : Math.round(w.sharePct))}`);
+  }
   const froze = iced(r); o.push('', `[${T.rResult}]`); // 最先出事的是結冰：跟畫面上的摘要一樣先寫結冰，化學流失的百分比退到後面當參考
-  if (froze) { o.push(`  ${T.frozen}${T.colon}${T.freezeIn(dur(iceAt(r) * DAY))}`); if (f.remainingPct !== null) o.push(`  ${T.iceNote(r.plan.days, f.remainingPct.toFixed(2))}`); }
-  else line(T.sumlab(r.plan.days, product.limitPct), f.remainingPct === null ? `${T.gapName[leftGap(f)]}${T.paren(noLeftWhy())}` : `${f.remainingPct.toFixed(2)}%`);
+  if (froze) { o.push(`  ${T.frozen}${T.colon}${iceSay(r).text}`); if (f.remainingPct !== null) o.push(`  ${T.iceNote(spanOf(r), f.remainingPct.toFixed(2))}`); }
+  else line(T.sumlab(spanOf(r), product.limitPct), f.remainingPct === null ? `${T.gapName[leftGap(f)]}${T.paren(noLeftWhy())}` : `${f.remainingPct.toFixed(2)}%`);
   const rg = froze ? null : rangeNow(r);
   const jv = judge(r);
   const eo = jv === 'endOver' ? endOverOf(S.ends) : null;
@@ -1461,7 +1593,7 @@ function reportText() {
     o.push(`  ${rg.skip ? `${T.rRange}${T.colon}${T.rangeUnvalidated}` : iv.lo === null ? `${T.rRange}${T.colon}${T.rangeNone}` : T.rangeIs(fix(Math.max(0, iv.lo), 1), fix(Math.min(110, iv.hi), 1), Math.round(iv.level * 100))}`); // rangeIs 自己就帶「含模型誤差的區間」
     o.push(`      ${L(rg.skip ?? iv.why)}`, ...(iv?.gaps ?? []).map(g => `      ${T.gapName[g.gapKind]}${T.colon}${L(g.what)}`));
   }
-  if (!froze && r.daysToLimit !== null) o.push(`  ${T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY)))}`);
+  if (!froze && r.daysToLimit !== null) o.push(`  ${T.first(axisShort(r.limitingAxis), since(r, r.daysToLimit * DAY))}`);
   if (!froze && r.daysToLimit !== null && r.limitingAxis === 'temperature' && thinPrior(cand)) o.push(`  ${T.outThin(cand.prior.refRate.n)}`); // 畫面摘要有這一句，報告也要有
   line(T.eDoseTotal, `${sig(f.doseGy, 3)} Gy`); if (r.plan.where === 'outside') line(T.eThermal, `${fix(r.thermal.minC, 1)}${T.to}${fix(r.thermal.maxC, 1)} °C`);
   o.push('', `[${T.rAxes}]`);
@@ -1470,6 +1602,7 @@ function reportText() {
     o.push(`  ${L(ax.name)}${T.colon}${v}${g === '空' ? '' : T.paren(L(product.grades[g].name))}`, ...(none ? [`      ${L(a.gap.why)}`] : []), ...(borrowedWhy(r, ax.id) ? [`      ${borrowedWhy(r, ax.id)}`] : []), ...(g === '空' ? [] : [`      ${L(a.why)}`]));
   }
   if (axesGap(f, f.unknownAxes)) o.push(`  ${GAP_KINDS.map(k => `${T.gapName[k]}${T.colon}${T.gapKey[k]}`).join(T.semi)}`);
+  { const ids = askIds(f); if (ids.length) o.push(`  ${T.askText(ids.map(id => L(product.axes.find(a => a.id === id).name)).join(T.sep), ASK_URL)}`); } // 報告是純文字：網址照寫
   // 含量以外的終點與證據強度：畫面上有、報告以前沒有（驗收 B10：拿報告出去的人看不到聚集體、降解產物，也看不到這份有幾成是推的）
   const e = S.ends;
   if (e?.table?.length) {
@@ -1494,7 +1627,7 @@ function reportText() {
   return o.join('\n');
 }
 function renderReport() { $('reportText').textContent = reportText(); $('copied').textContent = ''; }
-function renderResults() { renderSummary(); renderScreen(); renderVerdictLine(); renderPullTable(); renderBase(); renderAxes(); renderEndpoints(); renderVector(); renderMatrix(); renderDrill(); renderEnv(); renderAssume(); renderReport(); renderChart(); renderFx(); renderSpectrum(); }
+function renderResults() { renderMission(); renderSummary(); renderScreen(); renderVerdictLine(); renderPullTable(); renderBase(); renderAxes(); renderEndpoints(); renderVector(); renderMatrix(); renderDrill(); renderEnv(); renderAssume(); renderReport(); renderChart(); renderFx(); renderSpectrum(); }
 
 // ── 固定的字、表單 ──
 function renderPartsBoxes() {
@@ -1517,6 +1650,7 @@ function renderStatic() {
   $('finish').innerHTML = Object.entries(finishes.finishes).map(([id, f]) => `<option value="${id}">${esc(L(f.name))} · α ${f.alpha.value} · ε ${f.eps.value}</option>`).join('');
   $('speed').innerHTML = [1, 60, 600].map((v, i) => `<option value="${v}">${esc(T.sp[i])}</option>`).join(''); $('speed').value = S.speed;
   $('tabs').innerHTML = Object.keys(T.tabs).map(k => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${esc(T.tabs[k])}</button>`).join('');
+  $('views').innerHTML = ['mission', '3d'].map(v => `<button type="button" role="tab" data-view="${v}" aria-selected="${v === S.view}">${esc(T.views[v])}</button>`).join(''); $('views').setAttribute('aria-label', T.viewsLabel);
   $('steps').firstElementChild.innerHTML = ''; renderSteps(); renderCands(); renderNewCand();
   $('open').querySelector('.stepcards').innerHTML = T.stepCards.map((c, i) => `<li><b>${i + 1}</b><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p></li>`).join('');
   $('openNote').textContent = T.openNote(L(product.name));
@@ -1573,7 +1707,9 @@ function syncForm() {
   for (const w of ['cabin', 'cold', 'outside']) $(`w-${w}`).checked = p.where === w;
   $('finish').value = p.finish; $('insul').value = p.insulationMm; $('insulOut').textContent = p.insulationMm ? `${p.insulationMm} ${T.mm}` : T.noInsul; $('days').value = $('daysN').value = p.days; $('sealed').checked = p.sealed;
   for (const id of ['finish', 'insul']) { $(id).disabled = !out; document.querySelector(`label[for="${id}"]`).classList.toggle('off', !out); }
-  $('finishHelp').textContent = out ? T.finishHelp : T.finishOff; $('start').textContent = `${utc(startS())} ${T.startNote}`;
+  $('finishHelp').textContent = out ? T.finishHelp : T.finishOff; $('start').textContent = `${utc(startS())} ${p.uplink ? T.startUp : T.startNote}`;
+  document.querySelector('[data-t="start"]').textContent = p.uplink ? T.startOrbit : T.start; // 有上行時引擎的開始時間是到太空站那一刻（交到發射場在那之前）
+  renderMission(); // 第一屏的任務表跟第 2 步的控制項是同一份計畫
   if (S.pulls && S.pulls.some(d => d > p.days)) S.pulls = null; // 天數縮短到取樣日後面：回到建議的時間表
   if ($('pulls').children.length) renderPulls();
 }
@@ -1588,10 +1724,13 @@ function wire() {
   $('parts').addEventListener('change', e => setParts(product.parts.map(p => p.id).filter(id => $(`p-${id}`).checked)));
   $('presets').addEventListener('click', e => { const k = e.target.dataset.preset; if (k) setParts(PRESETS[k] ?? product.parts.map(p => p.id)); });
   $('where').addEventListener('change', e => setPlan({ where: e.target.value }));
+  $('views').addEventListener('click', e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v && v !== S.view) setView(v); });
+  $('legs').addEventListener('change', onLegChange);
+  $('pdf').addEventListener('click', () => print()); addEventListener('beforeprint', beforePrint); addEventListener('afterprint', afterPrint);
   addEventListener('keydown', e => { // E：把樣品放在準心瞄到的地方。輸入框裡打字時不算
     if (e.code !== 'KeyE' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
-    if (!(stage?.mode === 'inside' && stage.inside && board)) return;
+    if (!(S.view === '3d' && stage?.mode === 'inside' && stage.inside && board)) return; // 只在 3D 那一頁：任務那一頁按 E 不該把樣品放到看不見的地方
     const h = stage.inside.aimAt($('gl')); if (!h) return;
     e.preventDefault();
     if (h.kind === 'hatch' && !h.to) { openAdd(h); return; } // 空艙口：挑一個艙接上去
@@ -1600,7 +1739,7 @@ function wire() {
   addEventListener('keydown', e => { // X：拆掉自己接上去的那一艙（原本就有的 12 個拆不掉）
     if (e.code !== 'KeyX' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
-    if (!(stage?.mode === 'inside' && stage.inside)) return;
+    if (!(S.view === '3d' && stage?.mode === 'inside' && stage.inside)) return;
     const h = stage.inside.aimAt($('gl')); if (!h) return;
     const def = stage.inside.defs?.get(h.module); if (!def?.addedFrom) return;
     e.preventDefault();
@@ -1675,8 +1814,8 @@ function wire() {
 // ── 開始 ──
 async function start(saved = {}) {
   try {
-    const [pj, ej, fj, kj, rj, ckj] = await Promise.all(['insulin', 'env', 'finishes', 'koh', 'prior', 'pack'].map(async n => { const res = await fetch(new URL(`../data/${n}.json`, import.meta.url)); if (!res.ok) throw new Error(`${n}.json ${res.status}`); return res.json(); }));
-    raw = { product: pj, env: ej, finishes: fj }; product = loadProduct(pj); env = loadEnv(ej); finishes = loadFinishes(fj); S.koh = loadKoh(kj); S.priors = loadPriors(rj); S.pack = loadPack(ckj);
+    const [pj, ej, fj, kj, rj, ckj, tj, uj] = await Promise.all(['insulin', 'env', 'finishes', 'koh', 'prior', 'pack', 'trip', 'ride'].map(async n => { const res = await fetch(new URL(`../data/${n}.json`, import.meta.url)); if (!res.ok) throw new Error(`${n}.json ${res.status}`); return res.json(); }));
+    raw = { product: pj, env: ej, finishes: fj, trip: tj, ride: uj }; product = loadProduct(pj); env = loadEnv(ej); finishes = loadFinishes(fj); trip = loadTrip(tj); ride = loadRide(uj); S.koh = loadKoh(kj); S.priors = loadPriors(rj); S.pack = loadPack(ckj); // trip、ride 一開始就進 raw：背景執行緒池建起來時就有，有上行或回程的計畫才算得出來
   } catch (err) { $('sumnote').textContent = `資料載入失敗 / Data failed to load: ${err.message}`; return; }
   // 非一級模型與分級表的資料檔。載不起來不擋整頁：只是「含量以外的終點」那一塊不出現
   // （endpointsFor 收到空的 data 時，project() 會回「空」並講明是哪個模型沒有載入）
@@ -1698,8 +1837,9 @@ async function start(saved = {}) {
   S.version = await getJson('version').catch(() => null); // dev/pages.sh 發佈時寫的（是哪一個版本、哪一天）；本機開發沒有這個檔，報告寫「開發版」
   tiers = [...new Set(product.parts.map(p => p.layer.zh))];
   const all = product.parts.map(p => p.id);
-  const safe = p => { try { const n = normalizePlan({ parts: p.parts, where: p.where, finish: p.finish, insulationMm: p.insulationMm, days: p.days, sealed: p.sealed }, { product, env, finishes }); return { parts: all.filter(id => n.parts.includes(id)), where: n.where, container: 'vial', finish: n.finish, insulationMm: Math.round(n.insulationMm), days: Math.round(n.days), sealed: n.sealed }; } catch { return null; } };
-  S.plan = (saved.plan && safe(saved.plan)) || { parts: all, where: 'cabin', container: 'vial', finish: 'white', insulationMm: 0, days: 180, sealed: true };
+  const safe = p => { try { const n = normalizePlan({ parts: p.parts, where: p.where, finish: p.finish, insulationMm: p.insulationMm, days: p.days, sealed: p.sealed, uplink: p.uplink ?? undefined, returnTrip: p.returnTrip ?? undefined }, { product, env, finishes, trip, ride }); return { parts: all.filter(id => n.parts.includes(id)), where: n.where, container: 'vial', finish: n.finish, insulationMm: Math.round(n.insulationMm), days: Math.round(n.days), sealed: n.sealed, ...(n.uplink ? { uplink: { ...n.uplink } } : {}), ...(n.returnTrip ? { returnTrip: { ...n.returnTrip } } : {}) }; } catch { return null; } }; // 上行與回程照樣帶過去（不合格式就整份不用，回到預設）
+  S.plan = (saved.plan && safe(saved.plan)) || { parts: all, where: 'cabin', container: 'vial', finish: 'white', insulationMm: 0, days: 180, sealed: true, uplink: upDefault(), returnTrip: backDefault() }; // 預設帶不控溫的上行與回程（最壞情況），在第一屏的任務表改
+  if (saved.view === '3d') S.view = '3d';
   try { S.lang = saved.lang ?? localStorage.getItem('lab-lang') ?? S.lang; } catch { /* 讀不到就用預設 */ } if (!UI[S.lang]) S.lang = 'zh';
   if (UI.zh.tabs[saved.tab]) S.tab = saved.tab; if ([1, 60, 600].includes(saved.speed)) S.speed = saved.speed;
   S.t0 = Math.floor(Date.now() / 60000) * 60; // 實驗從打開這一頁的那一分鐘開始，畫面上的時間就是真正的現在
@@ -1708,7 +1848,7 @@ async function start(saved = {}) {
   if (Array.isArray(saved.pulls) && saved.pulls.length) S.pulls = saved.pulls.filter(d => Number.isInteger(d) && d >= 0 && d <= S.plan.days);
   startWorker();
   try { initCands(); if ([0, 1, 2].includes(saved.pick)) useCand(saved.pick, false); if (!saved.plan) S.plan = { ...S.plan, parts: S.cands[S.pick].cand.parts }; } catch (err) { console.error('initCands', err); $('sumnote').textContent = `候選配方建不起來 / Candidates failed: ${err.message}`; } // 建不起來就留原廠那一份，其他照常
-  vec = createVector($('vec'), { product, freezeC: FREEZE }); vecPid = S.pid; world = createWorld($('map'), { env, src: new URL('../assets/earth-map.jpg', import.meta.url).href }); renderStatic(); renderWx(); wire(); bootStage();
+  vec = createVector($('vec'), { product, freezeC: FREEZE }); vecPid = S.pid; world = createWorld($('map'), { env, src: new URL('../assets/earth-map.jpg', import.meta.url).href }); renderStatic(); renderWx(); wire(); setView(S.view); // 3D 第一次打開才載
   const bp = saved.base && safe(saved.base); if (bp) S.base = { plan: bp, result: null }; // 基準的結果由 recompute() 照現在的天數算
   setStep(S.step, false);
   await recompute(); requestAnimationFrame(frame);
@@ -1716,5 +1856,5 @@ async function start(saved = {}) {
   if (OPEN) { pull().catch(() => {}); setInterval(() => { if (!document.hidden) pull().catch(() => {}); }, 15 * 60000); } else fromDb();
 }
 const hot = window.claude?.hot; // 網頁更新時把使用者改過的設計帶過去
-hot?.snapshot?.(() => ({ step: S.step, pick: S.pick, pulls: S.pulls, plan: S.plan, base: S.base?.plan ?? null, lang: S.lang, tab: S.tab, speed: S.speed, cursor: S.cursor, t0: S.t0, now: S.now }));
+hot?.snapshot?.(() => ({ step: S.step, pick: S.pick, pulls: S.pulls, plan: S.plan, base: S.base?.plan ?? null, lang: S.lang, tab: S.tab, speed: S.speed, cursor: S.cursor, t0: S.t0, now: S.now, view: S.view }));
 if (hot?.ready) hot.ready(d => start(d ?? {})); else start(hot?.data ?? {});

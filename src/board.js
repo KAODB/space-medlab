@@ -39,8 +39,10 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     stage.inside?.mark(p.id, p.point, list.length ? colour(verdictOf(list) === 'run' ? 'mute' : verdictOf(list)) : null, p.normal);
   }
   /** 在 p 這個地方放 cands 這幾個配方，各放 days 天。t＝設定溫度那一檔（p.temps 的第幾個，-1＝艙內溫度） */
+  // 卡片上的運法跟主計畫一樣時，用主計畫那一份（時數是使用者在第一屏的任務表改過的）；不一樣就照這個運法的預設時數
+  const sameAs = (mine, mode) => (mode && mine?.mode === mode ? { ...mine } : mode ? { mode } : null);
   function put(p, cands, days, t, ret = '', up = '') {
-    const setC = t >= 0 ? p.temps[t] : undefined, back = ret ? { mode: ret } : null, send = up ? { mode: up } : null;
+    const setC = t >= 0 ? p.temps[t] : undefined, back = sameAs(ctx.plan().returnTrip, ret), send = sameAs(ctx.plan().uplink, up);
     for (const i of cands) {
       const c = ctx.cands()[i]; if (!c) continue;
       const plan = ctx.canon({ ...ctx.plan(), parts: c.cand.parts, where: p.outside ? 'outside' : 'cabin', days, returnTrip: back, uplink: send });
@@ -55,7 +57,7 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     remark(p); later();
   }
   function all() { // 每一格都放一份：用卡片上選的配方與天數，有設定溫度的設備用第一檔
-    const o = open ?? { cands: [ctx.pick()], days: ctx.plan().days, ret: '', up: '' };
+    const o = open ?? { cands: [ctx.pick()], days: ctx.plan().days, ret: ctx.plan().returnTrip?.mode ?? '', up: ctx.plan().uplink?.mode ?? '' }; // 運法預設跟主計畫一樣
     for (const p of [...places, OUT]) put(p, o.cands, o.days, p.temps.length ? 0 : -1, o.ret, o.up);
   }
   function csv(daily) { // daily：每個實驗每個時間點一列；不然一個實驗一列
@@ -77,7 +79,7 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
 
   // ── 卡片：點到的那個地方 ──
   const inFlow = () => getComputedStyle($('card')).position !== 'absolute'; // 手機與平板：卡片排在畫面下面
-  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? '', up: open?.up ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10, watts: 50, duty: 100, mb: 100 } }; $('card').innerHTML = card(); $('card').hidden = false; if (inFlow()) $('card').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); draw(); } // 手機上不捲過去的話，使用者會以為點了沒反應
+  function show(p) { open = { place: p, cands: open?.cands ?? [ctx.pick()], days: open?.days ?? ctx.plan().days, t: p.temps.length ? 0 : -1, ret: open?.ret ?? ctx.plan().returnTrip?.mode ?? '', up: open?.up ?? ctx.plan().uplink?.mode ?? '', use: open?.use ?? { litres: 1, times: 4, minutes: 20, kg: 10, watts: 50, duty: 100, mb: 100 } }; $('card').innerHTML = card(); $('card').hidden = false; if (inFlow()) $('card').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); draw(); } // 手機上不捲過去的話，使用者會以為點了沒反應
   function close() { open = null; $('card').hidden = true; }
   function doseLine(p) {
     if (p.outside) return esc(T().outDose);
@@ -85,7 +87,7 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     return `${(+d.value).toFixed(3)} ${esc(T().mGyDay)}<span class="why">${esc(T().paren(T().doseFrom[d.from]))}</span>`;
   }
   function card() {
-    const o = open; if (!o) return ''; const p = o.place, t = T(), cabinC = raw.env.cabin.tempC.value;
+    const o = open; if (!o) return ''; const p = o.place, t = T(), cabinC = raw.env.cabin.tempC.value, rt = sameAs(ctx.plan().returnTrip, o.ret), ut = sameAs(ctx.plan().uplink, o.up); // rt、ut：這一格回程、上行用的時數（跟主計畫同一種運法就是主計畫的）
     const temps = p.outside ? `<span class="why">${esc(t.outTemp)}</span>` : `<select id="cardT">${p.temps.map((x, i) => `<option value="${i}"${i === o.t ? ' selected' : ''}>${esc(t.tempSet(x.value, x.fac ? L(x.fac) : ''))}</option>`).join('')}<option value="-1"${o.t < 0 ? ' selected' : ''}>${esc(t.tempCabin(cabinC))}</option></select>`;
     return `<button type="button" class="x" id="cardX" aria-label="${esc(t.cardClose)}">×</button>
       <h3>${esc(placeName(p))}</h3><p class="why">${esc(p.outside ? t.labOutWhere : L(names.get(p.module) ?? { zh: p.module, en: p.module }))}${p.asOf ? `${t.dot}${esc(t.asOf(p.asOf))}` : ''}</p>
@@ -94,7 +96,8 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
       <label for="cardD">${esc(t.cardDays)}</label><input id="cardD" type="number" min="1" max="1095" step="1" value="${o.days}">
       <label for="cardU">${esc(t.cardUplink)}</label><select id="cardU">${UPLINK.map(m => `<option value="${m}"${m === o.up ? ' selected' : ''}>${esc(m ? L(ride.modes[m].name) : t.upNone)}</option>`).join('')}</select>
       <label for="cardR">${esc(t.cardReturn)}</label><select id="cardR">${RETURN.map(m => `<option value="${m}"${m === o.ret ? ' selected' : ''}>${esc(m ? `${L(trip.modes[m].name)}${t.paren(`${trip.modes[m].flight.value} °C`)}` : t.retNone)}</option>`).join('')}</select></div>
-      ${o.ret ? `<p class="why">${esc(t.retHow(trip.flightHours.value, trip.deliveryHours.value))}</p>` : ''}
+      ${o.up ? `<p class="why">${esc(t.upHow(...['groundHours', 'padHours', 'ascentHours', 'stowHours'].map(k => ut?.[k] ?? ride[k].value)))}</p>` : ''}
+      ${o.ret ? `<p class="why">${esc(t.retHow(rt?.flightHours ?? trip.flightHours.value, rt?.deliveryHours ?? trip.deliveryHours.value))}</p>` : ''}
       ${limits(p, o)}
       <div class="row2"><button type="button" class="btn solid" id="cardRun">${esc(t.cardRun)}</button><button type="button" class="btn" id="cardAll">${esc(t.labAll(places.length + 1))}</button></div>
       <div id="cardPlot" hidden><div id="cardP1"></div><div id="cardP2"></div></div><ul class="res" id="cardRes"></ul>`;

@@ -31,7 +31,7 @@ h1, h2, h3, p { margin: 0; } h1, h2, h3 { text-wrap: balance; }
 #app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(440px, 38vw, 600px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "view head" "view panel"; height: 100%; }
 
 /* ── 左：實驗室的畫面（上面疊著現在的時間、位置、世界地圖與今天的太空天氣），下面是時間軸 ── */
-#view { grid-area: view; display: grid; grid-template-rows: auto minmax(290px, 1fr) auto; min-width: 0; padding: 12px 0 0 12px; overflow-y: auto; }
+#view { grid-area: view; display: grid; grid-template-rows: auto auto minmax(290px, 1fr) auto; min-width: 0; padding: 12px 0 0 12px; overflow-y: auto; } /* 四列：分頁、樣品讀數、鏡頭畫面（或任務表）、時間軸 */
 #feed { position: relative; display: grid; min-height: 0; }
 #stage { position: relative; background: #000; border-radius: 3px; overflow: hidden; min-height: 0; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
@@ -49,7 +49,7 @@ h1, h2, h3, p { margin: 0; } h1, h2, h3 { text-wrap: balance; }
 #side { flex: 0 0 clamp(214px, 32%, 296px); padding: 6px; pointer-events: auto; }
 #side.big #wxs { display: none; }
 @media (min-width: 941px) { #feed { container-type: size; } }
-@media (min-width: 941px) and (max-width: 1060px) { #view { grid-template-rows: auto minmax(340px, 1fr) auto; } } /* 左欄窄的時候，左上的時間塊會折成比較多行：鏡頭畫面要留高一點，樣品座才有地方放 */
+@media (min-width: 941px) and (max-width: 1060px) { #view { grid-template-rows: auto auto minmax(340px, 1fr) auto; } } /* 左欄窄的時候，左上的時間塊會折成比較多行：鏡頭畫面要留高一點，樣品座才有地方放 */
 @container (min-width: 640px) { #side.big { flex: 0 1 min(640px, calc((100cqh - 124px) * 2)); min-width: clamp(214px, 32%, 296px); } #ovs:has(#side.big) #pos { flex-shrink: 0; } } /* 放大的地圖連同圖說不能比鏡頭畫面高，也不能把左邊的時間擠掉；畫面不夠寬就不放大 */
 #mapBtn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; } #side.big #mapBtn { cursor: zoom-out; } #mapBtn:focus-visible { outline-color: #fff; }
 #map { display: block; width: 100%; aspect-ratio: 2 / 1; background: #0d2238; }
@@ -130,7 +130,7 @@ h1 { font: 600 19px/1.2 var(--display); letter-spacing: .01em; }
 .verdict::before { content: ""; width: 11px; height: 11px; flex: none; background: var(--s); border-radius: 50%; }
 .verdict.out::before { border-radius: 0; } .verdict.unknown::before, .verdict.partial::before { background: none; border: 2px solid var(--mute); }
 #sumnote { grid-column: 1 / -1; font-size: 12.5px; margin-top: 6px; }
-#sumRange { grid-column: 1 / -1; } /* 區間那一塊佔滿整列：排進第一欄（auto 寬）的話，展開說明會把第一欄撐寬、右邊的判定被擠成一字一行 */
+#sumAsk { grid-column: 1 / -1; } #sumAsk .note { margin-top: 6px; } #sumRange { grid-column: 1 / -1; } /* 區間那一塊佔滿整列：排進第一欄（auto 寬）的話，展開說明會把第一欄撐寬、右邊的判定被擠成一字一行 */
 .blk { padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
 .blk > h2 { font: 600 12.5px/1.3 var(--display); letter-spacing: .06em; color: var(--ink); margin-bottom: 4px; display: flex; gap: 8px; }
 .blk > h2 b { font-family: var(--mono); font-weight: 500; color: var(--mute); }
@@ -139,9 +139,53 @@ h1 { font: 600 19px/1.2 var(--display); letter-spacing: .01em; }
 @media (hover: hover) { .btn:hover, .tabs button:hover { background: #e6e8ea; } } /* 手機沒有游標：不加這個條件，按過之後旁邊那顆按鈕會一直留著灰底 */ .btn.solid, .tabs button[aria-selected="true"]:hover { background: var(--ink); color: #fff; }
 .btn:disabled { opacity: .45; cursor: default; }
 /* 視窗矮、圖表在畫面外的時候，左欄底下貼一條「圖表在下面」（main.js 看圖有沒有露出一半）。它跟另外三塊疊在同一格裡再黏在底邊，所以那三塊的位置要寫死，不然自動排位會把它們擠到下面去 */
-#tele { grid-area: 1 / 1; } #feed { grid-area: 2 / 1; } #time { grid-area: 3 / 1; } /* 樣品讀數那一條在鏡頭畫面上面：放下面的話，前兩步沒有時間軸，它就落在整頁的左下角（成品左下角不放字） */
-#more { grid-area: 1 / 1 / 4 / 2; align-self: end; position: sticky; bottom: 0; z-index: 6; width: 100%; height: 24px; border: 0; border-top: 1px solid var(--rule); background: var(--paper); padding: 0; font-size: 12px; line-height: 22px; cursor: pointer; }
+#views { grid-area: 1 / 1; } #tele { grid-area: 2 / 1; } #feed, #mission { grid-area: 3 / 1; } #time { grid-area: 4 / 1; } /* 樣品讀數那一條在鏡頭畫面上面：放下面的話，前兩步沒有時間軸，它就落在整頁的左下角（成品左下角不放字） */
+#more { grid-area: 1 / 1 / 5 / 2; align-self: end; position: sticky; bottom: 0; z-index: 6; width: 100%; height: 24px; border: 0; border-top: 1px solid var(--rule); background: var(--paper); padding: 0; font-size: 12px; line-height: 22px; cursor: pointer; }
 @media (hover: hover) { #more:hover { background: #e6e8ea; } }
+/* ── 第一屏：「任務與結果」（預設）與「太空站艙內（3D）」兩個分頁。任務那一頁是這一趟的每一段（可以直接改）加結果表；3D 第一次打開才載 ── */
+#views { justify-self: start; margin: 0 12px 10px 0; min-height: min-content; } #views button { padding: 5px 14px; } /* .tabs 有 overflow: hidden（圓角要切齊），格子的列在放不下時會把它壓到 0：最小高度照內容 */
+#mission { min-width: 0; padding: 0 12px 16px 0; }
+#mission > h2 { font: 600 15px/1.3 var(--display); letter-spacing: .01em; margin: 2px 0 3px; }
+#mission .lead { margin-bottom: 8px; } #mission h3.sub { margin-top: 18px; }
+#mission .box { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 2px 10px 4px; }
+#legs tr.grp th { color: var(--ink); font-size: 12.5px; padding: 10px 6px 4px; border-bottom: 1px solid var(--rule); white-space: normal; }
+#legs tr.grp th select { width: auto; margin-left: 8px; font-weight: 400; }
+#legs tr.grp:first-child th { padding-top: 6px; }
+#legs td input[type="number"] { width: 6.2em; text-align: right; }
+#mission th.num { font-family: var(--body); } #mission th { white-space: normal; vertical-align: bottom; } /* 欄名是字：不用等寬字，可以換行，欄才不會被欄名撐寬 */
+@media (max-width: 940px) { #legs td, #legs th { padding-left: 4px; padding-right: 4px; } #legs table { font-size: 11.5px; } #legs td input[type="number"] { width: 3.9em; padding-left: 3px; padding-right: 3px; } #legs td:first-child { min-width: 5em; } #legs tr.grp th select { margin-left: 6px; } #mission .box { padding: 2px 4px 4px; } #mres td, #mres th { padding-left: 4px; padding-right: 4px; } #mres td.num .why { white-space: normal; } } /* 數字不拆行（拆開比橫捲難讀）；「沒有規格」這種字可以換行 */ /* 手機：五欄擠進一個畫面寬，掉多少、剩多少不用橫捲才看得到 */
+#legs td.how { white-space: nowrap; } #legs tr.off td { color: var(--mute); }
+#mission.busy #legs td.c, #mission.busy #legsWorst, #mission.busy #mres, #mission.busy #mresFirst { opacity: .45; } /* 還在算：舊的數字變淡（跟上面的摘要一樣） */
+#legsWhy ul { margin: 4px 0 6px; padding-left: 18px; } #legsWhy li { margin: 4px 0; font-size: 12px; } #legsWhy > div { padding: 0 11px 8px; }
+body[data-view="mission"] #feed, body[data-view="mission"] #tele, body[data-view="mission"] #labBlk { display: none !important; } /* 任務那一頁不放鏡頭畫面、樣品讀數與實驗室看板（那些在 3D 那一頁） */
+body[data-view="mission"] #view { grid-template-rows: repeat(4, max-content); align-content: start; } /* 沒有鏡頭畫面要撐高：每一列照內容的高度，不把空間平均分給每一列 */
+body[data-view="3d"] #mission { display: none !important; }
+#pdfRow { margin-top: 14px; align-items: center; } #pdfRow .why { flex: 1 1 220px; }
+#printOnly { position: fixed; left: -10000px; top: 0; width: 182mm; } /* 只在列印時出現：印之前在畫面外照 A4 內文的寬度畫一張圖（要量得到寬度，不能 display: none） */
+@media print { /* 存成 PDF：只印抬頭與摘要、任務表與結果表、剩餘含量的圖、報告全文。頁尾只放置中的頁碼 */
+  @page { size: A4; margin: 14mm 14mm 16mm; @bottom-center { content: counter(page); font-size: 9pt; color: #666; } @top-center { content: ""; } } /* 頁邊定義了頁碼與一個空的頁首：瀏覽器自己的頁首頁尾（日期、標題、網址）就不會印上去（Chrome 實測） */
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body { font-size: 10.5pt; }
+  #app { display: block !important; height: auto !important; overflow: visible !important; }
+  #app > *, #view > *, #head > * { display: none !important; }
+  #head, #view, #mission, #head > .row, #sub { display: block !important; }
+  #head { margin: 0 0 10px !important; padding: 0 0 8px !important; } #head > .row > button { display: none !important; }
+  #sum { display: grid !important; } #sum > * { display: block !important; }
+  #view { padding: 0 !important; overflow: visible !important; height: auto !important; }
+  #mission { padding: 0 !important; } #pdfRow { display: none !important; }
+  #mission .box { border: 1px solid #999; } .scroll { overflow: visible !important; }
+  #legs input, #legs select { border: 0 !important; background: none !important; padding: 0 !important; appearance: none; -webkit-appearance: none; width: auto !important; min-width: 0; font: inherit; color: inherit; text-align: right; }
+  #legs input { width: 3.6em !important; }
+  #legsWhy { border: 0; } #legsWhy > summary { list-style: none; } #legsWhy > summary::-webkit-details-marker { display: none; }
+  tr, li, .note, #printChart, #printLegend { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  #printOnly { display: block !important; position: static !important; width: auto !important; }
+  #printOnly h2 { font: 600 12pt/1.3 var(--display); margin: 14px 0 6px; }
+  #printLegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 9pt; margin-bottom: 4px; }
+  #printChart svg { width: 100% !important; height: auto !important; }
+  #printReport { white-space: pre-wrap; font: 8.5pt/1.5 var(--mono); border: 0; padding: 0; margin: 0; }
+  #mission.busy #legs td.c, #mission.busy #legsWorst, #mission.busy #mres, #mission.busy #mresFirst { opacity: 1; }
+}
 .row2 { display: flex; flex-wrap: wrap; gap: 6px; }
 #parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
 #parts label { display: flex; flex-wrap: wrap; gap: 2px 7px; align-items: center; padding: 5px 8px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; min-width: 0; }
@@ -318,7 +362,7 @@ tr.now td { background: #e9eef6; }
   #card { position: relative; right: auto; bottom: auto; width: auto; max-height: none; margin-top: 6px; box-shadow: none; } /* relative：關閉鈕才黏在卡片上，不會飛到 3D 畫面角落 */
   html, body { height: auto; overflow: visible; } #app { display: block; height: auto; } #view { display: block; overflow: visible; padding: 10px 10px 0; } #feed { display: block; } #tele { padding-right: 0; } .wxgrid { grid-template-columns: 1fr; } #wxPlot2 { display: none; }
   #ovs { position: static; display: block; } .ov { margin-top: 6px; border-radius: 3px; } #side, #side.big { max-width: none; } #mapBtn { cursor: default; } #stage { aspect-ratio: 4 / 3; min-height: 0; } #time { padding-right: 0; }
-  #panel { overflow: visible; padding: 0 16px 24px; } #head { margin: 0 10px; padding-top: 12px; } #pos .hot { max-width: none; } .tabs { margin-left: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--ink); width: 100%; } .tabs button, .tabs button + button { grid-column: span 2; border-left: 0; padding: 9px 4px; line-height: 1.25; } .tabs button:nth-child(n+4) { grid-column: span 3; } #more { display: none; } /* 五個分頁排成兩列（3＋2），不用橫滑才看得到最後一個 */ .ov { background: #24282c; }
+  #panel { overflow: visible; padding: 0 16px 24px; } #head { margin: 0 10px; padding-top: 12px; } #pos .hot { max-width: none; } .tabs { margin-left: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--ink); width: 100%; } .tabs button, .tabs button + button { grid-column: span 2; border-left: 0; padding: 9px 4px; line-height: 1.25; } .tabs button:nth-child(n+4) { grid-column: span 3; } #more { display: none; } /* 五個分頁排成兩列（3＋2），不用橫滑才看得到最後一個 */ #views.tabs { grid-template-columns: 1fr 1fr; margin: 0 0 10px; } #views.tabs button { grid-column: auto; } #mission { padding-right: 0; } .ov { background: #24282c; }
 }
 @media (max-width: 440px) { #parts { grid-template-columns: 1fr; } .form { grid-template-columns: 1fr; gap: 4px 0; } .form > label, .form > span.l { margin-top: 6px; font-weight: 600; }
   th { white-space: normal; vertical-align: bottom; line-height: 1.25; } th, td { padding-left: 4px; padding-right: 4px; } td.num .why { white-space: normal; } .wo { display: none; } #axes td.num { white-space: normal; } #axes .g { white-space: normal; line-height: 1.3; padding: 2px 4px; } html[lang="zh-Hant"] #axes .g { white-space: nowrap; } .meter { min-width: 52px; } /* 手機：表格不能比螢幕寬，欄名可以換行，次要的欄收起來 */
@@ -327,14 +371,22 @@ tr.now td { background: #e9eef6; }
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
-<body>
+<body data-view="mission">
 <div id="app">
   <header id="head">
     <div class="row"><h1 data-t="title"></h1><button id="lang" class="btn" type="button"></button></div>
     <p id="sub"></p>
-    <div id="sum"><div id="big"></div><div id="sumlab"></div><div id="verdict"></div><div id="sumnote"></div><div id="sumRange"></div></div>
+    <div id="sum"><div id="big"></div><div id="sumlab"></div><div id="verdict"></div><div id="sumnote"></div><div id="sumAsk"></div><div id="sumRange"></div></div>
   </header>
   <section id="view">
+    <div id="views" class="tabs" role="tablist"></div>
+    <section id="mission" aria-labelledby="missionH">
+      <h2 id="missionH" data-t="missionH"></h2><p class="lead" data-t="missionLead"></p>
+      <div class="box scroll"><div id="legs"></div></div><p id="legsWorst" class="note" hidden></p>
+      <details class="adv" id="legsWhy"><summary><b data-t="legsWhyH"></b></summary><div id="legsSrc"></div></details>
+      <h3 class="sub" data-t="mresH"></h3><p id="mresFirst" class="note"></p><div id="mres" class="scroll"></div>
+      <div class="row2" id="pdfRow"><button id="pdf" class="btn solid" type="button" data-t="pdf"></button><span class="why" data-t="pdfNote"></span></div>
+    </section>
     <div id="feed">
       <div id="stage">
         <canvas id="gl" tabindex="0"></canvas>
@@ -447,5 +499,6 @@ tr.now td { background: #e9eef6; }
   </aside>
 </div>
 <script type="module" src="./src/main.js"></script>
+<section id="printOnly" hidden><h2 data-t="printChartH"></h2><div id="printLegend"></div><div id="printChart" class="plot"></div><h2 data-t="printReportH"></h2><pre id="printReport"></pre></section>
 </body>
 </html>

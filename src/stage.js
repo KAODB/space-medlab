@@ -139,7 +139,7 @@ export async function createStage(canvas, { base = '', env, modules, racks = [],
   // ── 每一幀 ──
   let cold = 0, tried = false, last = performance.now(), clock = 0, rate = 1, soft = 0, dusk = 0, dawn = 1; // soft：快轉停下來以後，還有幾秒要繼續疊（疊到跟現在的畫面一樣為止，亮度才不會跳）；dusk：晨昏那幾分鐘是 1，過後慢慢回到 0；dawn：照到樣品的陽光淡入到幾成；rate：畫面時間跑得比真的快幾倍（抹平過的）
   inside.attach(canvas, hands); // 一開場就在艙內
-  renderer.setAnimationLoop(now => {
+  const loop = now => {
     const real = Math.min(.1, (now - last) / 1000); last = now; clock += real; if (!W || !H) return;
     slow = slow * .95 + real * .05; if (slow > .04 && (fine > 1 || ratio > 1) && clock > 4) { if (fine > 1) fine = 1; else ratio = Math.max(1, ratio * .82); slow = .02; size(); } // 跟不上就先不把主角畫細，再降解析度
     const jumped = snap > 0, dt = jumped ? (snap--, 10) : Math.max(real, warp); soft = warp > real * 2 ? 3 : soft - real; rate += ((jumped ? 1 : warp / Math.max(real, .001)) - rate) * .2; warp = 0;
@@ -160,8 +160,12 @@ export async function createStage(canvas, { base = '', env, modules, racks = [],
     const draw = () => film.render(outer, camera, dt, { ...look, subject: rack, focus: focus(real, jumped), blur: 3.6 * shrink / Math.min(outV.d, VIEW.d) * W * ratio / 1280 }); // 43 毫米鏡頭，半公尺外開 f/9，退遠就把光圈開大（1.1 公尺約 f/4），背景一直維持同樣的模糊：樣品離鏡頭只有半公尺，四百公里外的地球不可能同時對到焦。樣品對到焦，30 公尺外的太空站與地球都沒對到，邊緣跟貼圖一樣模糊，看起來才像拍的
     if (!tried) { tried = true; samples.frost(1); draw(); samples.frost(cold); } // 冰的樣子到艙外的第一格先偷畫一次（那時遮罩還蓋著）：留到真的結冰那一刻才第一次畫，顯示卡要編譯，快轉會頓 0.3 秒
     draw();
-  });
+  };
+  let running = true; renderer.setAnimationLoop(loop);
   return {
+    /** 畫不畫：3D 那一頁藏起來時停掉（顯示卡與電池不用一直跑），回到那一頁再開。停的那段時間不算進鏡頭的擺動與曝光的過渡 */
+    run(on) { on = !!on; if (on === running) return; running = on; if (on) last = performance.now(); renderer.setAnimationLoop(on ? loop : null); },
+    get running() { return running; },
     /** 架上放哪幾瓶：一個候選配方一瓶。座的長短變了，鏡頭的遠近跟著改 */
     setSamples(list) { const was = samples.size.L; samples.setSamples(list); const L = samples.size.L; if (L === was) return; D1 = clamp(VIEW.d * L / .252, .24, .6); outV.d = D1; size(); },
     /** ('cabin'｜'cold'｜'outside', 外表材質)：艙外是艙外的畫面，艙內與冷藏都在艙內；艙外的樣品座與標籤照外表材質換樣子 */ show,

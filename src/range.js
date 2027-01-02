@@ -8,6 +8,7 @@
 // 其餘照 interval.js：兩點實測、整張試驗表、原廠資料走 own；類別先驗走 prior（驗證的藥不到 5 個，它自己會說給不出）。
 import { paramSdFromFit, predictionInterval } from './interval.js';
 import { fitStability } from './fit.js';
+import { endDay } from './timeline.js';
 
 const freeze = Object.freeze;
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
@@ -61,9 +62,11 @@ export function rangeFor({ result: r, built = null, calib = null, product = null
   const fit = built?.fit ?? (from === 'own' ? heatFit(built?.product ?? product) : null);
   // 參數那一層照這一趟實際的溫度歷程算（∫k dt），不是「參考溫度的 k × 天數」：冷藏時後者會寬好幾十倍
   const heat = r.final?.loss?.heatPct, lnLoss = isNum(heat) && heat >= 0 && heat < 100 ? -Math.log(1 - heat / 100) : null;
+  // 預測到第幾天：這一趟的最後一點。有上行或回程時比 plan.days 晚（交到手上那一刻），只在軌時就是 plan.days
+  const horizonDays = endDay(r);
   let paramSd = null;
-  try { paramSd = fit ? paramSdFromFit(fit, { horizonDays: r.plan.days, lnLoss }) : null; } catch { paramSd = null; }
-  const iv = predictionInterval({ pointPct: left, horizonDays: r.plan.days, method: from === 'prior' ? 'prior' : 'own',
+  try { paramSd = fit ? paramSdFromFit(fit, { horizonDays, lnLoss }) : null; } catch { paramSd = null; }
+  const iv = predictionInterval({ pointPct: left, horizonDays, method: from === 'prior' ? 'prior' : 'own',
     paramSdPct: paramSd, calib, windowDays: dataWindowDays(built, product), startPct: 100 });
   const low = iv.lo !== null && isNum(limitPct) && left >= limitPct && iv.lo < limitPct;
   return freeze({ iv, skip: null, low });

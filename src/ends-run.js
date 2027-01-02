@@ -31,7 +31,7 @@ export function endsOfRun({ cand, sim, product, env, priors, pack, kin, plan, pr
   let packResult = null;
   try {
     const id = f?.container?.materialId ?? null;
-    if (id && pack) packResult = packEffect(id, { days: plan.days, env, product, pack });
+    if (id && pack) packResult = packEffect(id, { days: sim.t?.at(-1) ?? plan.days, env, product, pack }); // 藥跟容器接觸的天數＝整趟（有上行與回程時比 plan.days 長）
   } catch { packResult = null; } // 容器那一格查不到幾何：水分不算隨時間變（solid.js 自己會講）
   // 候選自己的 product：下限（limitPct）是使用者在表單上填的，拿原廠那一份的 90% 去套別人的配方是錯的
   return endpointsFor({ built: cand, prior, sim, product: cand?.product ?? product, formulation: f, solid: cand?.solid ?? null,
