@@ -65,6 +65,24 @@ export function dailyRows(x) {
     where: p.where ?? '', returnMode: p.returnTrip?.mode ?? null, sealed: p.sealed ?? null, finish: p.where === 'outside' ? p.finish ?? null : null, insulationMm: p.where === 'outside' ? p.insulationMm ?? null : null };
   return r.t.map((d, i) => ({ status: 'done', ...base, day: +d.toFixed(4), remainingPct: r.remainingPct[i], tempMeanC: r.tempC?.mean?.[i] ?? null, tempMinC: r.tempC?.min?.[i] ?? null, tempMaxC: r.tempC?.max?.[i] ?? null }));
 }
+/** 含量以外的終點，一個終點一列。ends＝endpointsFor() 的回傳值 */
+export const ENDPOINT_COLS = ['endpoint', 'name', 'unit', 'direction', 'value', 'limit', 'limitSource', 'daysToLimit', 'grade', 'gapKind', 'neverMeasured', 'from', 'firstToFail', 'notes', 'why', 'sources'];
+export function endpointRows(ends) {
+  if (!ends || !Array.isArray(ends.table)) return [];
+  const firstId = ends.first?.endpointId ?? null;
+  return ends.table.map(r => ({
+    endpoint: r.endpointId, name: r.name?.en ?? '', unit: r.unit ?? '', direction: r.direction ?? '',
+    value: r.final, limit: r.limit, limitSource: r.limitSource ?? '', daysToLimit: r.daysToLimit, grade: r.grade,
+    // 兩種缺口在下載的檔案裡也要分得開：neverMeasured 為 true 的那幾列是「公開資料確定沒人量過」，
+    // 也就是還沒有人做過的量測；gapKind 是 notFound 的只是這次沒查到。合成一欄就分不出來了
+    gapKind: r.gap?.gapKind ?? '', neverMeasured: r.gap ? r.gap.opportunity : '',
+    from: r.from ?? '', firstToFail: firstId === null ? '' : r.endpointId === firstId,
+    // 非摺不可的那幾句（規格線只能當參考、數字是換算出來的）：在畫面上排在摺疊區外面，下載的檔案裡也要有
+    notes: (r.notes ?? []).map(n => n.text?.en ?? '').filter(Boolean).join(' | '),
+    why: r.why?.en ?? '', sources: (r.sources ?? []).join(' | '),
+  }));
+}
+
 /** CSV（Excel 打得開：開頭加 BOM，逗號與引號照規矩跳脫）。字串開頭是 = + - @ 的前面加 '：配方名是使用者自己取的，試算表會把它當公式跑 */
 export function toCsv(rows, cols = COLS) {
   const cell = v => { if (v === null || v === undefined) return ''; const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };

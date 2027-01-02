@@ -1,0 +1,186 @@
+{
+  "schema": "kin/1",
+  "kind": "disperse",
+  "what": {
+    "zh": "懸液與乳劑（phys-disperse）這一類，歐士華熟成與乳析要用的物性。八個參數全部是 null：這些都是「這個配方自己的」物性，查不到可以代表整類的數字。下面 members 留的兩筆是正十二烷／水這種膠體物理的模型乳劑，用來驗算 LSW 公式的形狀與單位（算出來的 ω 跟原文報的理論值同一個數量級），不是藥品乳劑的預設值，所以標成 usable: false。",
+    "en": "The physical properties that Ostwald ripening and creaming need for the suspensions-and-emulsions class (phys-disperse). All eight parameters are null: every one of them is a property of the individual formulation, and no figure that could stand for the whole class was found. The two members below are for n-dodecane in water, a colloid-physics model emulsion used here to check the form and the units of the LSW expression (the omega it gives is the same order of magnitude as the theoretical value reported in the source), not a default for a drug emulsion, and they are therefore marked usable: false."
+  },
+  "generatedBy": "A4（Claude Opus 5）2027-01-01；查的範圍與被丟掉的出處寫在 dev/補數/A4-findings.json，公式的推導寫在 docs/模型-分散系.md",
+  "sources": {
+    "ijms2009ess": {
+      "text": "Int J Mol Sci 2009;10:761-804，doi 10.3390/ijms10030761（PMID 19399220，PMC2672001）",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2672001/"
+    },
+    "langmuir2024pick": {
+      "text": "Langmuir 2024;40:3702-14，doi 10.1021/acs.langmuir.3c03423（PMID 38316052，PMC10883058）",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10883058/"
+    },
+    "pubchem8182": {
+      "text": "PubChem CID 8182（正十二烷）：分子量 170.33、密度 0.7495 g/cm³（20 °C，實驗性質那一節，原始來源 HSDB），2027-01-01 取用",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8182"
+    }
+  },
+  "classes": {
+    "phys-disperse": {
+      "refTempC": 20,
+      "params": {
+        "r0Nm": {
+          "value": null,
+          "unit": "奈米",
+          "gapKind": "notFound",
+          "sourceIds": [],
+          "note": {
+            "zh": "起始油滴半徑（終點 dropletNm 是直徑＝2r）。每一支乳劑出廠時的油滴大小都不一樣，沒有可以代表整類的數字；成品的放行報告或藥典檢驗報告上有，要使用者填。",
+            "en": "The initial droplet radius; the dropletNm endpoint is the diameter, 2r. Every emulsion leaves the factory with its own droplet size and no figure can stand for the class; it appears on the product's release or compendial test report and has to be entered by the user."
+          },
+          "n": 0
+        },
+        "deltaRhoKgM3": {
+          "value": null,
+          "unit": "公斤／立方公尺",
+          "gapKind": "notFound",
+          "sourceIds": [],
+          "note": {
+            "zh": "分散相與連續相的密度差。乳劑是負的（油比水輕，往上浮），懸液是正的（藥粉比水重，往下沉），同一類裡兩種都有，平均起來沒有意義；要使用者照自己的油相與連續相填。資料檔裡只記大小（幾何平均算不了負數），run 取絕對值，所以呼叫端傳正的或負的都算得出來，正負只決定往上浮還是往下沉。",
+            "en": "The density difference between the dispersed and the continuous phase. It is negative for an emulsion, where oil is lighter than water and rises, and positive for a suspension, where the powder is heavier and settles; the class holds both, so an average would be meaningless. The user enters it for their own oil and continuous phase. The data file records magnitudes only, since a geometric mean cannot take negatives, and run uses the absolute value, so a caller may pass either sign; the sign only decides whether the phase rises or settles."
+          },
+          "n": 0
+        },
+        "viscosityPaS": {
+          "value": null,
+          "unit": "帕·秒",
+          "gapKind": "notFound",
+          "sourceIds": [],
+          "note": {
+            "zh": "連續相的黏度。水系的乳劑接近純水，但加了甘油、聚山梨醇酯或增稠劑就差很多，沒有查到可以代表整類的數字。注意這個模型不隨溫度調黏度（說明寫在 assumptions）。",
+            "en": "The viscosity of the continuous phase. An aqueous emulsion is close to pure water, but glycerol, a polysorbate or a thickener changes it substantially, and no class-wide figure was found. Note that this model does not adjust viscosity with temperature; that is stated in the assumptions."
+          },
+          "n": 0
+        },
+        "gammaNPerM": {
+          "value": null,
+          "unit": "牛頓／公尺",
+          "gapKind": "notFound",
+          "sourceIds": ["ijms2009ess"],
+          "note": {
+            "zh": "油水界面張力。乳化劑一吸附上去就掉下來（同一篇寫十二烷基硫酸鈉 0.1 g/L 在 100 秒內讓正十二烷／水掉 15 mN/m），所以沒有乳化劑的裸界面數字不能代表成品。量級參照：正十二烷／水 48.5 mN/m（Int J Mol Sci 2009;10:761-804 圖 11 圖說，原文沒有寫那一筆是幾度，所以不收成 members）。藥品乳劑（大豆油加卵磷脂）加了乳化劑之後的界面張力沒有查到一手數值。",
+            "en": "The oil-water interfacial tension. It falls as soon as an emulsifier adsorbs: the same paper records that sodium dodecyl sulfate at 0.1 g/L lowers the n-dodecane-water tension by 15 mN/m within 100 seconds, so a bare-interface figure cannot stand for a finished product. For scale, n-dodecane against water is 48.5 mN/m (the caption of Figure 11 in Int J Mol Sci 2009;10:761-804; the paper does not state the temperature of that value, which is why it is not recorded as a member). No first-hand value was found for a pharmaceutical emulsion of soybean oil with lecithin once the emulsifier is present."
+          },
+          "n": 0
+        },
+        "diffusionM2PerS": {
+          "value": null,
+          "unit": "平方公尺／秒",
+          "gapKind": "notFound",
+          "sourceIds": [],
+          "note": {
+            "zh": "油分子在連續相裡的擴散係數。沒有查到任何一篇直接量三酸甘油酯（大豆油、中鏈三酸甘油酯）在水裡擴散係數的文獻。小分子在水裡一般落在 1e-9 到 1e-10 平方公尺／秒這個量級，但那是量級不是這個配方的數字，所以留 null。",
+            "en": "The diffusion coefficient of the oil molecule in the continuous phase. No paper measuring it directly for a triglyceride (soybean oil or medium-chain triglyceride) in water was found. Small molecules in water generally fall between 1e-9 and 1e-10 square metres per second, but that is an order of magnitude rather than a figure for this formulation, so the value is left null."
+          },
+          "n": 0
+        },
+        "solubilityVolFrac": {
+          "value": null,
+          "unit": "體積分率",
+          "gapKind": "notFound",
+          "sourceIds": ["langmuir2024pick"],
+          "note": {
+            "zh": "油在連續相裡的溶解度，用體積分率（無因次）。這一格決定整個熟成速率：正十二烷是 4.5e-9、角鯊烷小 300 倍（同一篇寫 20 °C 的 3.4 µg/dm³ 與 25 °C 的 0.012 µg/dm³），藥品乳劑用的長鏈三酸甘油酯又更低，而且沒有查到一手數值。拿正十二烷頂替會把油滴長大的速度高估好幾個數量級，所以留 null。",
+            "en": "The solubility of the oil in the continuous phase as a volume fraction, dimensionless. This cell sets the whole ripening rate: n-dodecane is 4.5e-9 and squalane is three hundred times lower (the same paper gives 3.4 micrograms per cubic decimetre at 20 °C and 0.012 at 25 °C), while the long-chain triglycerides used in drug emulsions are lower still and no first-hand value was found. Substituting the n-dodecane figure would overstate droplet growth by orders of magnitude, so the value is left null."
+          },
+          "n": 0
+        },
+        "molarVolumeM3PerMol": {
+          "value": null,
+          "unit": "立方公尺／莫耳",
+          "gapKind": "notFound",
+          "sourceIds": ["pubchem8182"],
+          "note": {
+            "zh": "油的莫耳體積＝分子量÷密度。單一成分的油（正十二烷）算得出來，植物油是三酸甘油酯的混合物，沒有單一的分子量，要看配方自己的組成，所以留 null。",
+            "en": "The molar volume of the oil, its molecular weight divided by its density. It can be worked out for a single-component oil such as n-dodecane, but a vegetable oil is a mixture of triglycerides with no single molecular weight and depends on the composition of the formulation, so the value is left null."
+          },
+          "n": 0
+        },
+        "coalescencePerDay": {
+          "value": null,
+          "unit": "每天",
+          "gapKind": "notFound",
+          "sourceIds": ["ijms2009ess"],
+          "note": {
+            "zh": "聚結：油滴數目的一級速率常數。沒有查到可以換算成「每天」的一手數字。最接近的是 Int J Mol Sci 2009;10:761-804 報的正十二烷／水（0.5 M 氯化鈉）凝聚加聚結合起來的 d(R³)/dt＝3.11e-22 立方公尺／秒，比同一篇估的熟成速率大四個數量級；但那是固定值（零級），跟這裡用的「油滴數目一級衰減」不是同一種式子，換算不過來，所以留 null。",
+            "en": "Coalescence as a first-order rate constant for the droplet count. No first-hand figure that converts to a per-day rate was found. The closest is the combined flocculation-and-coalescence d(R^3)/dt of 3.11e-22 cubic metres per second reported for n-dodecane in water with 0.5 M sodium chloride in Int J Mol Sci 2009;10:761-804, four orders of magnitude above the ripening rate estimated in the same paper; but that is a constant, a zero-order form, and does not convert into the first-order decay of droplet count used here, so the value is left null."
+          },
+          "n": 0
+        }
+      },
+      "members": [
+        {
+          "compound": {
+            "zh": "正十二烷在水裡的溶解度（膠體物理的模型乳劑）",
+            "en": "Solubility of n-dodecane in water, a colloid-physics model emulsion"
+          },
+          "conditions": {
+            "zh": "純油／水，沒有乳化劑；原文是在討論正十二烷與角鯊烷的奈米乳劑為什麼熟成速率差那麼多時引的。",
+            "en": "Pure oil against water with no emulsifier; the paper quotes it while explaining why the ripening rates of n-dodecane and squalane nanoemulsions differ so much."
+          },
+          "tempC": 20,
+          "values": { "solubilityVolFrac": 4.5364e-9 },
+          "reported": "n-dodecane (aqueous solubility = 3.4 μg dm–3 at 20 °C)",
+          "conversion": "3.4 µg/dm³ = 3.4e-6 kg/m³；除以正十二烷密度 749.5 kg/m³（PubChem CID 8182，同一份資料檔的另一個出處）＝ 4.5364e-9 體積分率。LSW 公式裡的 c∞ 必須是無因次的，所以要除以油的密度換成體積分率。",
+          "source": "langmuir2024pick",
+          "where": {
+            "zh": "全文 Ostwald 熟成那一段（討論圖 5）。原文在該處引用它自己的文獻 27，我沒有讀到文獻 27 本身，所以這一筆是「該文轉述的數字」。",
+            "en": "Full text, the Ostwald ripening paragraph discussing Figure 5. The paper cites its own reference 27 at that point and that reference was not read here, so this value is as quoted by this paper."
+          },
+          "readLevel": "fulltext",
+          "usable": false,
+          "whyNotUsable": "正十二烷是膠體物理的模型油，不是藥品乳劑的油相。藥品乳劑用大豆油、中鏈三酸甘油酯這類三酸甘油酯，在水裡的溶解度比正十二烷低好幾個數量級，拿這一筆當這一類的預設值會把油滴長大的速度高估好幾個數量級。留著是為了驗算 LSW 公式的形狀與單位。"
+        },
+        {
+          "compound": {
+            "zh": "正十二烷的莫耳體積（從分子量與密度算）",
+            "en": "Molar volume of n-dodecane, worked out from its molecular weight and density"
+          },
+          "conditions": {
+            "zh": "純物質，20 °C 的密度；不是在乳劑裡量的。",
+            "en": "The pure substance at its 20 °C density, not measured inside an emulsion."
+          },
+          "tempC": 20,
+          "values": { "molarVolumeM3PerMol": 2.27258e-4 },
+          "reported": "Molecular Weight 170.33 g/mol；Density 0.7495 g/cu cm at 20 °C",
+          "conversion": "170.33 g/mol ÷ 0.7495 g/cm³ = 227.258 cm³/mol = 2.27258e-4 m³/mol。",
+          "source": "pubchem8182",
+          "where": {
+            "zh": "化合物頁的 Computed Properties（分子量）與 Experimental Properties 的 Density 那一格（原始來源 HSDB）。",
+            "en": "The Computed Properties block for the molecular weight and the Density cell of the Experimental Properties block, whose original source is the Hazardous Substances Data Bank."
+          },
+          "readLevel": "document",
+          "usable": false,
+          "whyNotUsable": "同上：正十二烷不是藥品乳劑的油相。植物油是三酸甘油酯的混合物，沒有單一分子量，這一筆不能當這一類的預設值。留著是為了驗算 LSW 公式。"
+        }
+      ],
+      "gaps": [
+        {
+          "zh": "藥品乳劑（大豆油、中鏈三酸甘油酯加卵磷脂）的四個熟成參數——界面張力、油分子在水裡的擴散係數與溶解度、莫耳體積——沒有查到可以一起用的一手數值。所以不填參數的時候，油滴直徑這個終點是空的，不是 0。",
+          "en": "For a pharmaceutical emulsion of soybean oil or medium-chain triglyceride with lecithin, no first-hand set of the four ripening parameters was found: interfacial tension, the diffusion coefficient and the solubility of the oil molecule in water, and the molar volume. With no parameters entered the droplet-diameter endpoint is therefore blank rather than zero."
+        },
+        {
+          "zh": "聚結速率常數（油滴數目每天掉幾成）沒有查到一手數字。文獻報的是 d(R³)/dt 這種固定值，形式不一樣，換算不過來。",
+          "en": "No first-hand coalescence rate constant, the daily fractional loss of droplet count, was found. What the literature reports is a constant d(R^3)/dt, a different functional form that does not convert."
+        },
+        {
+          "zh": "懸液結塊搖不搖得散沒有可用的模型：那取決於結塊的強度與搖的力道，公開文獻裡找不到可以從物性算出來的式子。這個模型算不了這一項。",
+          "en": "Whether a caked suspension will redisperse has no usable model: it depends on the strength of the cake and on how hard it is shaken, and no expression that predicts it from physical properties was found in the public literature. This model does not cover it."
+        },
+        {
+          "zh": "美國藥典〈729〉的第二項（大於 5 微米的脂肪佔的體積比例，PFAT5，上限 0.05%）要的是粒徑分布的尾巴，這個模型只算平均油滴直徑，算不出那一項，所以沒有設這個終點。",
+          "en": "The second criterion of United States Pharmacopeia chapter 729, the volume-weighted percentage of fat in globules larger than 5 micrometres with its 0.05% limit, needs the tail of the size distribution. This model computes only the mean droplet diameter and cannot produce it, so that endpoint is not registered."
+        },
+        {
+          "zh": "發射段的加速度曲線（貨艙裡幾個 g、持續多久）沒有查到公開資料，所以上行那一段的乳析只能當成跟在軌一樣（自由落體）。動力飛行那幾分鐘的位移沒有算進去。",
+          "en": "No public acceleration trace for the cargo bay during ascent, in g and for how long, was found, so creaming on the uplink leg is treated as it is in orbit, in free fall. The displacement during the minutes of powered flight is left out."
+        }
+      ]
+    }
+  }
+}

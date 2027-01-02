@@ -1,0 +1,985 @@
+{
+ "schema": "kin/1",
+ "kind": "weibull",
+ "what": {
+  "zh": "疫苗與活性生物製劑的 Weibull 參數：效價掉第一個 log10 要幾天（δ）、曲線形狀（p）、δ 變十倍要幾度（z）。數字全部由公開文獻報的 log10 效價斜率換算，算式寫在每一筆的 conversion。",
+  "en": "Weibull parameters for vaccines and live biologics: how many days the first log10 of potency takes to go (delta), the shape of the curve (p), and how many degrees change delta tenfold (z). Every number is converted from a log10 potency slope reported in the open literature, and the arithmetic is written out in each record."
+ },
+ "generatedBy": "A2（AI 產出，沒有人核對過）：dev/補數/B3-findings.json 第一層的速率換算成 Weibull 參數；彙總值由 src/kinetics.js 的 loadKin 從 members 重算",
+ "sources": {
+  "hvi2021rv3": {
+   "text": "Hum Vaccin Immunother 2021;17(7):2298-2310，doi 10.1080/21645515.2021.1885279（PMID 33861183）",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8189091/"
+  },
+  "who_ivb0610": {
+   "text": "WHO/IVB/06.10, Temperature sensitivity of vaccines, World Health Organization, 2006",
+   "url": "https://iris.who.int/items/565e3c0b-df09-42f6-ade2-694fb7c01640"
+  }
+ },
+ "classes": {
+  "bio-vaccine": {
+   "refTempC": 25,
+   "params": {
+    "deltaDays": {
+     "value": 97.90263326051101,
+     "unit": "天",
+     "sourceIds": [
+      "hvi2021rv3"
+     ],
+     "n": 9,
+     "note": {
+      "zh": "9 個 RV3-BB 液態配方在 25 °C 的斜率換成 δ，取幾何平均 97.9 天（單一配方的全距是 30.7 到 253.6 天，配方之間差 8 倍）。整個疫苗類別只有輪狀病毒與小兒麻痺兩支活性減毒、液態、以病毒量為效價的疫苗撐著：不活化疫苗、次單元疫苗、mRNA、凍乾劑型在 2–8 °C 一筆速率都沒有，拿這兩支代表整類會低估不活化與次單元疫苗的穩定度，也完全蓋不到 mRNA。",
+      "en": "The 25 degC slopes of 9 liquid RV3-BB formulations converted to delta, geometric mean 97.9 days; single formulations span 30.7 to 253.6 days, a factor of eight between formulations. The whole vaccine class rests on two vaccines only - rotavirus and polio - both live attenuated, both liquid, both scored by virus titre. For inactivated vaccines, subunit vaccines, mRNA and lyophilised presentations there is not one rate at 2-8 degC, so taking these two as the class underestimates the stability of inactivated and subunit vaccines and does not cover mRNA at all."
+     }
+    },
+    "shapeP": {
+     "value": 1,
+     "unit": "無單位",
+     "sourceIds": [
+      "hvi2021rv3"
+     ],
+     "n": 9,
+     "note": {
+      "zh": "沒有人報過儲存溫度下的形狀參數。p ＝ 1 是原文那條 log10 直線本身的意思（Weibull 在 p ＝ 1 就是一級反應），不是配出來的。prior.json 說五個食品基質研究裡有三個明講 Weibull 配得比一級好，但那是 50–72 °C 的熱失活，這裡一筆都沒有引用。所以這一類目前算出來的曲線跟一級反應同形，差別只在它報的是效價、不是含量。",
+      "en": "Nobody was found reporting a shape parameter at storage temperature. The value 1 is what the log10 straight line in the source already means - a Weibull with p = 1 is first order - rather than a fitted figure. The firstOrderNote in prior.json says three of five food-matrix studies state that a Weibull fits better than first order, but those are thermal inactivations at 50-72 degC and none of them is cited here. So the curve this class produces today has the same shape as a first-order one; what differs is that it reports potency rather than content."
+     }
+    },
+    "zC": {
+     "value": 15.480568672197107,
+     "unit": "°C",
+     "sourceIds": [
+      "hvi2021rv3",
+      "who_ivb0610"
+     ],
+     "n": 8,
+     "note": {
+      "zh": "8 個配方各自用 5 與 25 °C 的斜率配出 z，取幾何平均 15.48 °C（全距 11.80 到 20.96）。選這一對是因為引擎要外推的就是 25 °C 到 5 °C 這一段。同一張表改用 15↔25 得 17.53 °C、改用 5↔15 得 13.36 °C，三種配對差 15% 以內；單看 F1 一個配方，15↔25 得 30.21、5↔15 得 11.83，差 2.6 倍（那兩筆留在 members 裡，usable 是 false）。低溫那一點的斜率只有 0.01–0.02 log10／月，跟量測雜訊同一個量級，所以 z 的不確定度主要來自它：5 °C 的斜率差一個最小位數，z 就動 25%。獨立對照：口服小兒麻痺疫苗用 4 與 22.5 °C 配出 20.13（蔗糖）與 15.65 °C（氯化鎂），落在同一個範圍。",
+      "en": "Each of 8 formulations gives a z from its own 5 and 25 degC slopes; the geometric mean is 15.48 degC and the range 11.80 to 20.96. That pair was chosen because 25 down to 5 degC is exactly the span the engine extrapolates over. The same table gives 17.53 degC from the 15 and 25 pair and 13.36 degC from the 5 and 15 pair, so the three pairings agree to within 15 per cent; for F1 alone the two 10-degree pairings give 30.21 and 11.83 degC, a factor of 2.6 apart, and both of those records are kept in members with usable set to false. The low-temperature slope is only 0.01 to 0.02 log10 per month, the same order as the assay noise, and that is where most of the uncertainty in z comes from: one least significant digit on the 5 degC slope moves z by a quarter. As an independent check, oral poliovirus vaccine gives 20.13 degC with sucrose and 15.65 degC with magnesium chloride from its 4 and 22.5 degC pair, inside the same range."
+     }
+    },
+    "eaKJ": {
+     "value": null,
+     "unit": "kJ/mol",
+     "gapKind": "notFound",
+     "sourceIds": [],
+     "n": 0,
+     "note": {
+      "zh": "沒查到任何疫苗製劑在儲存溫度附近的活化能。prior.json 那一類的 145–196 kJ/mol 是 50–72 °C 在食品基質裡量的巴氏殺菌數字，A2 的指令明令不用、不引用、不換算，這個檔一筆都沒有引用那四個出處。溫度換算走 z，不走活化能。",
+      "en": "No activation energy was found for any vaccine formulation near storage temperature. The 145 to 196 kJ/mol in that class of prior.json are pasteurisation figures measured at 50-72 degC in food matrices; the A2 brief forbids using, citing or converting them, and none of those four sources is cited in this file. Temperature conversion here goes through z rather than through an activation energy."
+     }
+    }
+   },
+   "members": [
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F1",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F1"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、無額外緩衝鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, no additional buffering salt; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 202.9167,
+      "shapeP": 1,
+      "zC": 17.0055
+     },
+     "reported": "F1: 0.15 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F1 四個數字依序 0.00、0.01、0.07、0.15，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.15 log10／月 ＝ 202.9167 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.15 ÷ 0.01) ＝ 20 ／ 1.1761 ＝ 17.0055 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F2",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F2"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、100 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 100 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 169.0972,
+      "shapeP": 1,
+      "zC": 20.959
+     },
+     "reported": "F2: 0.18 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F2 四個數字依序 0.00、0.02、0.05、0.18，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.18 log10／月 ＝ 169.0972 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.18 ÷ 0.02) ＝ 20 ／ 0.9542 ＝ 20.959 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F3",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F3"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 89.5221,
+      "shapeP": 1,
+      "zC": 13.0593
+     },
+     "reported": "F3: 0.34 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F3 四個數字依序 0.00、0.01、0.12、0.34，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.34 log10／月 ＝ 89.5221 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.34 ÷ 0.01) ＝ 20 ／ 1.5315 ＝ 13.0593 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F4",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F4"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、300 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 300 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 30.7449,
+      "shapeP": 1,
+      "zC": 11.8022
+     },
+     "reported": "F4: 0.99 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F4 四個數字依序 0.01、0.02、0.21、0.99，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.99 log10／月 ＝ 30.7449 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.99 ÷ 0.02) ＝ 20 ／ 1.6946 ＝ 11.8022 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F5",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F5"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、400 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 400 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 33.4478,
+      "shapeP": 1,
+      "zC": 12.0626
+     },
+     "reported": "F5: 0.91 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F5 四個數字依序 0.01、0.02、0.25、0.91，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.91 log10／月 ＝ 33.4478 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.91 ÷ 0.02) ＝ 20 ／ 1.658 ＝ 12.0626 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F6",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F6"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 醋酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM acetate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 253.6458,
+      "shapeP": 1
+     },
+     "reported": "F6: 0.12 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F6 四個數字依序 0.00、-0.02、0.05、0.12，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.12 log10／月 ＝ 253.6458 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；F6 在 2–8 °C 的斜率是負的，配不出 z，這一格沒有 zC",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F7",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F7"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、400 mM 醋酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 400 mM acetate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 98.1855,
+      "shapeP": 1,
+      "zC": 16.802
+     },
+     "reported": "F7: 0.31 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F7 四個數字依序 0.00、0.02、0.05、0.31，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.31 log10／月 ＝ 98.1855 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.31 ÷ 0.02) ＝ 20 ／ 1.1903 ＝ 16.802 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F8",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F8"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 己二酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM adipate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 144.9405,
+      "shapeP": 1,
+      "zC": 19.585
+     },
+     "reported": "F8: 0.21 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F8 四個數字依序 0.00、0.02、0.01、0.21，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.21 log10／月 ＝ 144.9405 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.21 ÷ 0.02) ＝ 20 ／ 1.0212 ＝ 19.585 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F9",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F9"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、不加聚乙二醇 3350、200 mM 琥珀酸鹽、不加聚乙二醇 3350；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, no PEG-3350, 200 mM succinate and no PEG-3350; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 25,
+     "values": {
+      "deltaDays": 72.4702,
+      "shapeP": 1,
+      "zC": 15.1261
+     },
+     "reported": "F9: 0.42 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F9 四個數字依序 0.00、0.02、0.13、0.42，對應 −20、2–8、15、25 °C）",
+     "conversion": "δ ＝ 30.4375 天／月 ÷ 0.42 log10／月 ＝ 72.4702 天（四捨五入到小數第四位）；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (25 − 5) ／ log10(0.42 ÷ 0.02) ＝ 20 ／ 1.3222 ＝ 15.1261 °C，取的是跨 5 到 25 °C 的那一對，因為引擎要外推的就是這一段",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F1",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F1"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、無額外緩衝鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, no additional buffering salt; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 434.8214,
+      "shapeP": 1
+     },
+     "reported": "F1: 0.07 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.07 ＝ 434.8214 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F2",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F2"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、100 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 100 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 608.75,
+      "shapeP": 1
+     },
+     "reported": "F2: 0.05 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.05 ＝ 608.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F3",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F3"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 253.6458,
+      "shapeP": 1
+     },
+     "reported": "F3: 0.12 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.12 ＝ 253.6458 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F4",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F4"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、300 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 300 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 144.9405,
+      "shapeP": 1
+     },
+     "reported": "F4: 0.21 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.21 ＝ 144.9405 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F5",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F5"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、400 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 400 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 121.75,
+      "shapeP": 1
+     },
+     "reported": "F5: 0.25 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.25 ＝ 121.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F6",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F6"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 醋酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM acetate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 608.75,
+      "shapeP": 1
+     },
+     "reported": "F6: 0.05 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.05 ＝ 608.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F7",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F7"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、400 mM 醋酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 400 mM acetate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 608.75,
+      "shapeP": 1
+     },
+     "reported": "F7: 0.05 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.05 ＝ 608.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F8",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F8"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 己二酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM adipate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 3043.75,
+      "shapeP": 1
+     },
+     "reported": "F8: 0.01 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.01 ＝ 3043.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "F8 在 15 °C 的斜率（0.01）比它自己在 2–8 °C 的（0.02）還小，溫度升高反而變慢，不合物理：這一格在量測解析度邊緣。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F9",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F9"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、不加聚乙二醇 3350、200 mM 琥珀酸鹽、不加聚乙二醇 3350；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, no PEG-3350, 200 mM succinate and no PEG-3350; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 15,
+     "values": {
+      "deltaDays": 234.1346,
+      "shapeP": 1
+     },
+     "reported": "F9: 0.13 log loss/month at 15 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.13 ＝ 234.1346 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F1",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F1"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、無額外緩衝鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, no additional buffering salt; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 3043.75,
+      "shapeP": 1
+     },
+     "reported": "F1: 0.01 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.01 ＝ 3043.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F2",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F2"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、100 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 100 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "F2: 0.02 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F3",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F3"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 3043.75,
+      "shapeP": 1
+     },
+     "reported": "F3: 0.01 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.01 ＝ 3043.75 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F4",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F4"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、300 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 300 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "F4: 0.02 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F5",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F5"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、400 mM 琥珀酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 400 mM succinate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "F5: 0.02 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F7",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F7"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、400 mM 醋酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 400 mM acetate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "F7: 0.02 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F8",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F8"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、0.01%（w/v）聚乙二醇 3350、200 mM 己二酸鹽；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, 0.01% (w/v) PEG-3350, 200 mM adipate; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "F8: 0.02 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F9",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F9"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態（非凍乾）；60%（w/v）蔗糖、不加聚乙二醇 3350、200 mM 琥珀酸鹽、不加聚乙二醇 3350；效價用感染性 RT-qPCR 測病毒力價，以 −80 °C 對照組為基準；3 個月實時／加速安定性的平均斜率。",
+      "en": "Live attenuated, liquid (not lyophilised); 60% (w/v) sucrose, no PEG-3350, 200 mM succinate and no PEG-3350; potency measured as viral titre by an infectivity RT-qPCR assay against a -80 degC control; average slope over three months of real-time or accelerated stability."
+     },
+     "tempC": 5,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "F9: 0.02 log loss/month at 2–8 °C（Table 1 的 RV3-BB Average Stability Slope 欄）",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "九個配方在 2–8 °C 的斜率全距是 −0.02 到 0.02 log10／月（F6 是負的，力價看起來上升），跨過零：12 個月的研究在這個溫度量不到衰減。由它換出來的 δ 是「至少這麼穩」的下限，不是量到的速率，所以不當參數用。"
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以蔗糖安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with sucrose"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝蔗糖。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser sucrose. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 4,
+     "values": {
+      "deltaDays": 276.7045,
+      "shapeP": 1
+     },
+     "reported": "Storage temperature 4 °C, time unit Month, titre loss 0.11 (per time unit shown, in log10 CCID50)",
+     "conversion": "δ ＝ 30.4375 ÷ 0.11 ＝ 276.7045 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以蔗糖安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with sucrose"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝蔗糖。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser sucrose. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 22.5,
+     "values": {
+      "deltaDays": 33.3342,
+      "shapeP": 1,
+      "zC": 20.1278
+     },
+     "reported": "Storage temperature 20-25 °C, time unit Day, titre loss 0.03 (per time unit shown, in log10 CCID50)",
+     "conversion": "原文是每日 0.03 log10 CCID50，乘 30.4375 天／月 ＝ 0.9131 log10／月；δ ＝ 30.4375 ÷ 0.9131 ＝ 33.3342 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (22.5 − 4) ／ log10(0.9131 ÷ 0.11) ＝ 20.1278 °C，這一支跟輪狀病毒是兩篇不相干的文獻，拿來對 z 的量級",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以蔗糖安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with sucrose"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝蔗糖。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser sucrose. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 37,
+     "values": {
+      "deltaDays": 6.6667,
+      "shapeP": 1
+     },
+     "reported": "Storage temperature 37 °C, time unit Day, titre loss 0.15 (per time unit shown, in log10 CCID50)",
+     "conversion": "原文是每日 0.15 log10 CCID50，乘 30.4375 天／月 ＝ 4.5656 log10／月；δ ＝ 30.4375 ÷ 4.5656 ＝ 6.6667 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以氯化鎂安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with magnesium chloride"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝氯化鎂。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser magnesium chloride. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 4,
+     "values": {
+      "deltaDays": 1521.875,
+      "shapeP": 1
+     },
+     "reported": "Storage temperature 4 °C, time unit Month, titre loss 0.02 (per time unit shown, in log10 CCID50)",
+     "conversion": "δ ＝ 30.4375 ÷ 0.02 ＝ 1521.875 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以氯化鎂安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with magnesium chloride"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝氯化鎂。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser magnesium chloride. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 22.5,
+     "values": {
+      "deltaDays": 99.9918,
+      "shapeP": 1,
+      "zC": 15.6459
+     },
+     "reported": "Storage temperature 20-25 °C, time unit Day, titre loss 0.01 (per time unit shown, in log10 CCID50)",
+     "conversion": "原文是每日 0.01 log10 CCID50，乘 30.4375 天／月 ＝ 0.3044 log10／月；δ ＝ 30.4375 ÷ 0.3044 ＝ 99.9918 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線；z ＝ (22.5 − 4) ／ log10(0.3044 ÷ 0.02) ＝ 15.6459 °C，這一支跟輪狀病毒是兩篇不相干的文獻，拿來對 z 的量級",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以氯化鎂安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with magnesium chloride"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝氯化鎂。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser magnesium chloride. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 37,
+     "values": {
+      "deltaDays": 6.25,
+      "shapeP": 1
+     },
+     "reported": "Storage temperature 37 °C, time unit Day, titre loss 0.16 (per time unit shown, in log10 CCID50)",
+     "conversion": "原文是每日 0.16 log10 CCID50，乘 30.4375 天／月 ＝ 4.87 log10／月；δ ＝ 30.4375 ÷ 4.87 ＝ 6.25 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "口服小兒麻痺疫苗（OPV），以氯化鎂安定",
+      "en": "Oral poliovirus vaccine (OPV) stabilised with magnesium chloride"
+     },
+     "conditions": {
+      "zh": "活性減毒、液態；效價為總病毒含量（log10 CCID50）；安定劑＝氯化鎂。世界衛生組織把這張表歸給 Peetermans 與 Colinet 1980 年馬尼拉研討會的論文集，該論文集沒有 DOI 也沒有 PMID，所以引的是世衛文件本身。同一列的半衰期欄跟斜率欄對不起來，只取斜率欄。",
+      "en": "Live attenuated, liquid; potency is total virus content in log10 CCID50; stabiliser magnesium chloride. WHO attributes this table to Peetermans and Colinet, proceedings of a 1980 symposium in Manila, a volume with neither a DOI nor a PMID, so the citation here is to the WHO document itself. The half-life column on the same row does not reconcile with the slope column, so only the slope column is taken."
+     },
+     "tempC": 45,
+     "values": {
+      "deltaDays": 1.6393,
+      "shapeP": 1
+     },
+     "reported": "Storage temperature 45 °C, time unit Day, titre loss 0.61 (per time unit shown, in log10 CCID50)",
+     "conversion": "原文是每日 0.61 log10 CCID50，乘 30.4375 天／月 ＝ 18.5669 log10／月；δ ＝ 30.4375 ÷ 18.5669 ＝ 1.6393 天；shapeP ＝ 1，因為原文報的是 log10 效價對時間的直線斜率，Weibull 式 L ＝ (t/δ)^p 在 p ＝ 1 時就是這條直線",
+     "source": "who_ivb0610",
+     "where": {
+      "zh": "WHO/IVB/06.10 印刷頁碼第 36 頁（PDF 第 46 頁）的 Table 9「Average losses of total virus content and half lives of oral poliomyelitis vaccines…」。這份文件有兩張 Table 9，另一張（各疫苗耐放多久）在第 45 頁",
+      "en": "WHO/IVB/06.10, Table 9 \"Average losses of total virus content and half lives of oral poliomyelitis vaccines...\", printed page 36 (PDF page 46). The document carries two tables numbered 9; the other one, on how long each vaccine keeps, is on page 45"
+     },
+     "readLevel": "document",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F1",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F1"
+     },
+     "conditions": {
+      "zh": "同一個 F1 的斜率換一種配對算出來的 Bigelow z：15 與 25 °C 這一對得 30.2121 °C。F1 三種配對分別是 5↔25 ＝ 17.0055、15↔25 ＝ 30.2121、5↔15 ＝ 11.8329 °C——單看一個配方，只跨 10 °C 的兩種配對差 2.6 倍。九個配方各自取幾何平均之後分別是 15.48、17.53、13.36 °C，差距收到 15% 以內。",
+      "en": "A Bigelow z from the same F1 slopes under a different pairing: the 15 and 25 degC pair gives 30.2121 degC. For F1 the three pairings are 17.0055 (5 to 25), 30.2121 (15 to 25) and 11.8329 degC (5 to 15): across a single formulation the two 10-degree pairings differ by a factor of 2.6. Taking the geometric mean over all nine formulations the three pairings give 15.48, 17.53 and 13.36 degC, which agree to within 15 per cent."
+     },
+     "tempC": 25,
+     "values": {
+      "zC": 30.2121
+     },
+     "reported": "F1: 0.15 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F1 四個數字依序 0.00、0.01、0.07、0.15，對應 −20、2–8、15、25 °C）",
+     "conversion": "z ＝ (25 − 15) ／ log10(0.15 ÷ 0.07) ＝ 10 ／ 0.331 ＝ 30.2121 °C",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "同一組斜率的另一種配對：算進彙總等於把 F1 的同一筆量測重複計入。列在這裡是為了讓看的人自己看見配對之間的落差。"
+    },
+    {
+     "compound": {
+      "zh": "人類輪狀病毒減毒活疫苗候選 RV3-BB，液態配方 F1",
+      "en": "Live attenuated human rotavirus vaccine candidate RV3-BB, liquid formulation F1"
+     },
+     "conditions": {
+      "zh": "同一個 F1 的斜率換一種配對算出來的 Bigelow z：5 與 15 °C 這一對得 11.8329 °C。F1 三種配對分別是 5↔25 ＝ 17.0055、15↔25 ＝ 30.2121、5↔15 ＝ 11.8329 °C——單看一個配方，只跨 10 °C 的兩種配對差 2.6 倍。九個配方各自取幾何平均之後分別是 15.48、17.53、13.36 °C，差距收到 15% 以內。",
+      "en": "A Bigelow z from the same F1 slopes under a different pairing: the 5 and 15 degC pair gives 11.8329 degC. For F1 the three pairings are 17.0055 (5 to 25), 30.2121 (15 to 25) and 11.8329 degC (5 to 15): across a single formulation the two 10-degree pairings differ by a factor of 2.6. Taking the geometric mean over all nine formulations the three pairings give 15.48, 17.53 and 13.36 degC, which agree to within 15 per cent."
+     },
+     "tempC": 15,
+     "values": {
+      "zC": 11.8329
+     },
+     "reported": "F1: 0.15 log loss/month at 25 °C（Table 1 的 RV3-BB Average Stability Slope 欄；F1 四個數字依序 0.00、0.01、0.07、0.15，對應 −20、2–8、15、25 °C）",
+     "conversion": "z ＝ (15 − 5) ／ log10(0.07 ÷ 0.01) ＝ 10 ／ 0.8451 ＝ 11.8329 °C",
+     "source": "hvi2021rv3",
+     "where": {
+      "zh": "全文 Table 1，RV3-BB Average Stability Slope 欄",
+      "en": "Full text, Table 1, the RV3-BB Average Stability Slope column"
+     },
+     "readLevel": "fulltext",
+     "usable": false,
+     "whyNotUsable": "同一組斜率的另一種配對：算進彙總等於把 F1 的同一筆量測重複計入。列在這裡是為了讓看的人自己看見配對之間的落差。"
+    }
+   ],
+   "gaps": [
+    {
+     "zh": "疫苗在儲存溫度下的 Weibull 形狀參數：一筆都沒有查到。現在填的 p ＝ 1 等於說「就照一級算」，一旦有人報了 2–8 °C 的真形狀參數，這一格要換掉。",
+     "en": "A Weibull shape parameter for a vaccine at storage temperature: not one record was found. The p of 1 in use now amounts to saying that first order will do, and this cell has to be replaced as soon as anyone reports a real shape parameter at 2-8 degC."
+    },
+    {
+     "zh": "疫苗製劑在 2–8 °C 的活化能：一筆都沒有查到（B3 查了 19 組字串）。",
+     "en": "An activation energy for a vaccine formulation at 2-8 degC: not one record was found, across the nineteen query strings B3 ran."
+    },
+    {
+     "zh": "mRNA 疫苗的效價衰減速率：查不到。查得到的 mRNA 安定性論文報的是 mRNA 完整性、加合物或粒徑，不是效價，換不成這裡的 δ。所以 mRNA 疫苗用這一類的參數算出來的數字沒有根據。",
+     "en": "A potency decay rate for an mRNA vaccine: not found. The mRNA stability papers that do exist report mRNA integrity, adducts or particle size rather than potency, none of which converts into a delta here. A number produced for an mRNA vaccine from this class therefore has nothing behind it."
+    },
+    {
+     "zh": "不活化疫苗、次單元疫苗、結合型疫苗、凍乾劑型在 2–8 °C 的效價速率：一筆都沒有。這幾種多半比活性減毒的耐放，所以拿這個檔的 δ 去算它們會低估穩定度（方向是偏保守，但仍然是錯的）。",
+     "en": "Potency rates at 2-8 degC for inactivated, subunit and conjugate vaccines and for lyophilised presentations: none at all. These are generally more robust than live attenuated products, so applying the delta in this file to them underestimates their stability - the error is on the conservative side but it is still an error."
+    },
+    {
+     "zh": "F6 在 2–8 °C 的斜率是 −0.02 log10／月（效價看起來上升），換不出 δ 也配不出 z，所以 F6 在 members 裡沒有 2–8 °C 那一列、25 °C 那一列也沒有 zC。",
+     "en": "The 2-8 degC slope of F6 is -0.02 log10 per month, an apparent rise in potency, which converts to neither a delta nor a z; F6 therefore has no 2-8 degC row in members and no zC on its 25 degC row."
+    },
+    {
+     "zh": "世界衛生組織的疫苗瓶溫度監測標籤分級表（VVM30／14／7／2 在 5 °C 分別是四年以上、三年以上、兩年以上、225 天）是「這支疫苗至少跟它的標籤一樣耐熱」的界線，不是量到的速率，所以沒有寫進這個檔的參數，也沒有寫進 members。要當界線用的是 vvmUsedPct 那個終點，設在哪一條線是 D3 的事。",
+     "en": "The WHO vaccine vial monitor grading table - at 5 degC, over four years for VVM30, over three for VVM14, over two for VVM7 and 225 days for VVM2 - is a bound saying a vaccine is at least as heat-stable as its own monitor, not a measured rate. It is therefore not among this file’s parameters and not in members. The endpoint for using it as a bound is vvmUsedPct, and where that line sits is for D3 to set."
+    }
+   ]
+  }
+ }
+}

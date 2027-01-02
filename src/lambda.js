@@ -136,6 +136,7 @@ export function spectrum(lambda) {
 /**
  * 安定性（溫度那一軸）的 λ。這一層的答案很乾淨：
  *   使用者填了這個藥自己的兩個溫度點 → λ = 1（就是量出來的）
+ *   只填了一個溫度的速率、活化能是借的 → λ = 0.5（速率錨住了、溫度外推沒有；0.5 是估的，見下）
  *   退到同類的文獻先驗　　　　　　 → λ = 0（後驗就是先驗本身，這個藥自己的資訊一筆都沒有）
  *   連先驗都用不上　　　　　　　　 → λ = null（沒有這個數字，不是 0 分）
  * 走先驗又是從別類借過來的（例如聚集退到化學降解），λ 一樣是 0，但 why 要多講一句那是上限。
@@ -145,15 +146,30 @@ export function lambdaOfStability(built) {
   const from = built.stabilityFrom ?? (built.hasStability ? 'own' : 'none');
   if (from === 'own') return freeze({ lambda: 1, basis: 'own',
     why: freeze({ zh: '溫度那一軸用的是這個藥自己的兩個溫度點。', en: 'The temperature axis uses this drug\u2019s own two temperature points.' }) });
+  if (from === 'ownRate') return freeze({ lambda: 0.5, basis: 'ownRate',
+    why: freeze({
+      zh: '溫度那一軸的速率是這個分子自己的（使用者填的單點），但活化能是借同類的：在那個溫度附近像量過的，離開那個溫度就越來越像推的。0.5 是估的，不是量的——要量得先有一批「單點速率＋借活化能」對「兩點實測」的比對，目前沒有。',
+      en: 'The rate on the temperature axis is this molecule\u2019s own (a single point entered by hand), but the activation energy is borrowed from its class: near that temperature it behaves like a measurement, and the farther away it moves the more it behaves like an inference. The 0.5 is an estimate, not a measurement \u2014 measuring it would need a set of single-point-plus-borrowed-Ea versus two-point comparisons that does not exist yet.',
+    }) });
   if (from === 'prior') {
     const p = built.prior;
     return freeze({ lambda: 0, basis: 'prior',
       why: freeze({
-        zh: `溫度那一軸沒有這個藥自己的數據，用的是「${p?.name?.zh ?? '同類'}」這一類的文獻先驗`
-          + `（${p?.eaKJ?.n ?? '?'} 個化合物）。這個藥自己的資訊一筆都沒有，所以在光譜上落在最推估的那一端。`
+        zh: `溫度那一軸沒有這個配方自己的安定性數據，用的是「${p?.name?.zh ?? '同類'}」這一類的文獻先驗`
+          + `（速率 ${p?.refRate?.n ?? '?'} 筆、活化能 ${p?.eaKJ?.n ?? '?'} 個化合物）。`
+          + (!p?.self ? '這個藥自己的資訊一筆都沒有'
+            : !p.self.rateUsed ? '這一類的成員裡有這個藥本身，但它自己的速率沒有用上，只有活化能的中位數裡有它一筆'
+            : p.self.only ? '決定數字的速率就是這個分子自己的文獻值，但量的是文獻裡的條件、不是這個配方，活化能也是全類的中位數；這種「同一個分子、別的配方」的借法該給多少沒有量過，照借同類算'
+            : `這一類的成員裡有這個藥本身：類別速率 ${p.self.n} 筆裡有它一筆，活化能的中位數裡也有它一筆`)
+          + '，所以在光譜上落在最推估的那一端。'
           + (p?.viaAlso ? '而且真正的機轉（聚集）沒算進去，這個數字是上限，真值會更差。' : ''),
-        en: `The temperature axis has no data of this drug's own and uses the published prior for "${p?.name?.en ?? 'its class'}" `
-          + `(${p?.eaKJ?.n ?? '?'} compounds). None of the estimate comes from this drug, so it sits at the inferred end of the scale.`
+        en: `The temperature axis has no stability data of this formulation's own and uses the published prior for "${p?.name?.en ?? 'its class'}" `
+          + `(${p?.refRate?.n ?? '?'} rate(s), activation energy from ${p?.eaKJ?.n ?? '?'} compounds). `
+          + (!p?.self ? 'None of the estimate comes from this drug'
+            : !p.self.rateUsed ? 'This drug itself is a member of the class, but its own rate was not used, and only the activation-energy median contains one value of its own'
+            : p.self.only ? 'The rate that sets the number is this very molecule\u2019s published value, but measured under the paper\u2019s conditions rather than this formulation, and the activation energy is the class median; how much such same-molecule, other-formulation borrowing should count has never been measured, and it is counted as borrowed from the class'
+            : `This drug itself is a member of the class: one of the ${p.self.n} class rates is its own, and one value in the activation-energy median is too`)
+          + ', so it sits at the inferred end of the scale.'
           + (p?.viaAlso ? ' The real mechanism (aggregation) is also not included, so the number is an upper bound and the truth is worse.' : ''),
       }) });
   }

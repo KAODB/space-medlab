@@ -11,12 +11,29 @@ import { drilldown } from './report.js';
 import { buildCandidate, EXCIPIENT_IDS, stockSpec } from './cands.js';
 import { buildMix, validateMix } from './mix.js';
 import { parseIntake, toIntakeJson, INTAKE_TEMPLATE } from './intake.js';
+import { parseStability, STABILITY_TEMPLATE } from './stabin.js';
+import { fitStability, toExtrapStability } from './fit.js';
 import { parseTempLog, outsideRange, TLOG_TEMPLATE } from './tlog.js';
 import { mcScript, readMc, sdFromLambda, toJaspCsv } from './jasp.js';
-import { loadKoh, measured } from './koh.js';
+import { DESCRIPTOR_KEYS, loadKoh, measured } from './koh.js';
+import { formulaOf, looksLikeSmiles, parseSmiles } from './smiles.js';
 import { explainMix } from './akin.js';
 import { lambdaOfIngredient, lambdaOfResult, spectrum } from './lambda.js';
 import { loadPriors } from './prior.js';
+import { BORROWED_WHY, borrowedGrade, honestGrade } from './grade.js';
+import { CORE, pointVerdict, rangeFor, thinPrior, verdictFor } from './range.js';
+import { byWindow } from './interval.js';
+import { endsOfRun } from './ends-run.js';
+import { batchesFromPoints, shelfLife } from './shelflife.js';
+import { createPool } from './pool.js';
+import { isoconversionalEa } from './isoconv.js';
+import { identify as solidkinIdentify, MODELS as SOLIDKIN_MODELS, NOTE_AMBIGUITY as SK_AMBIGUITY } from './solidkin.js';
+import { loadPack } from './pack.js';
+import { DATA_FILES, MODEL_SPECS } from './endpoints.js';
+import { SOLID_FORMS, SOLID_FORM_NAME } from './solid.js';
+import { loadKin } from './kinetics.js';
+import { ENDPOINT_COLS, endpointRows, toCsv } from './lab.js';
+import { loadPotency } from './potency.js';
 import { createWorld } from './world.js';
 import { UI, SHORT, AXS, GRADE, EN, ZH } from './text.js';
 
@@ -31,8 +48,8 @@ const ALTS = [{ where: 'cabin' }, { where: 'cold' }, { where: 'outside', finish:
 const SUPERSEDED = new Set(['自由基全部算在胰島素頭上，沒有扣掉被間甲酚和甘油搶走的，所以是上限。']); // 現在看選了哪些成分，寫在輻射那一軸
 
 const PLACES = ALTS.slice(0, 3); // 篩選表的三個地方：艙內、冷藏、艙外不包白色塑膠
-const BLANK_MIX = () => ({ name: '', active: null, others: [], limitPct: 95, stability: null, seeking: null, msg: null, picks: null, priorClass: '' }); // 使用者正在配的那一份
-const S = { tlog: null, range: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
+const BLANK_MIX = () => ({ name: '', active: null, others: [], limitPct: 95, stability: null, ownRate: null, formulation: null, solid: null, stabFit: null, seeking: null, msg: null, picks: null, priorClass: '' }); // 使用者正在配的那一份。formulation＝製劑條件、solid＝粉劑與凍乾，兩格沒填都是 null
+const S = { specsBy: {}, calib: null, tlog: null, range: null, step: 0, pulls: null, drill: 0, cands: [], pick: 0, mix: BLANK_MIX(), koh: null, pack: null, kin: null, ends: null, pid: null, screen: new Map(), lang: 'zh', tab: 'left', speed: 600, cursor: 0, playing: false, plan: null, base: null, result: null, alts: [], cell: ['solution', 'temperature'], token: 0, busy: false, msg: null, t0: 0, now: true, long: null };
 let findMod = null; const getFind = async () => (findMod ??= await import('./find.js'));
 let product, env, finishes, raw, tiers, stage = null, board = null, vec = null, chart = null, world = null, T = UI.zh;
 
@@ -104,30 +121,36 @@ const viewT = () => (S.now ? Date.now() / 1000 : S.t0 + S.cursor); // 畫面上�
 const runs = flags => { const out = []; let from = -1; flags.forEach((f, i) => { if (f && from < 0) from = i; if ((!f || i === flags.length - 1) && from >= 0) { out.push([from, f ? i : i - 1]); from = -1; } }); return out; };
 
 // ── 計算：丟給背景執行緒，一次算一份；現在這份設計排最前面 ──
-const cache = new Map(), queue = [], jobs = new Map(); let worker = null, seq = 0, flying = false, cur = null;
+const cache = new Map(), queue = []; let flyN = 0; const flyKeys = new Set();
 const others = new Map(); // 候選配方：代號 → load 過的 product（原廠那一份不放這裡，它就是 product）
 const productOf = pid => (pid ? others.get(pid)?.product ?? product : product);
-function addProduct(id, json, loaded) { others.set(id, { json, product: loaded }); worker?.postMessage({ addProduct: { id, json } }); } // 背景執行緒重開時會再送一次（startWorker）
+let pool = null; // 主設計這一條的背景執行緒池（跟實驗室批跑同一個 createPool）：核心數－1、上限 8，由訪客的裝置決定
+function addProduct(id, json, loaded) { others.set(id, { json, product: loaded }); if (pool && !pool.dead) pool.tell({ addProduct: { id, json } }); }
 const local = (plan, pid) => new Promise(r => setTimeout(r, 40)).then(() => simulate({ product: productOf(pid), env, finishes, plan }));
-function toLocal() { const left = [...jobs.values()]; jobs.clear(); worker?.terminate(); worker = null; for (const j of left) local(j.plan).then(j.resolve, j.reject); } // 背景執行緒開不了：改在主執行緒算
 function startWorker() {
   try {
-    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => { if (data.fatal) return toLocal(); const j = jobs.get(data.id); if (!j) return; jobs.delete(data.id); if (data.error) j.reject(new Error(data.error)); else j.resolve(data.result); };
-    worker.onerror = e => { e.preventDefault?.(); toLocal(); };
-    worker.postMessage({ init: raw });
-    for (const [id, p] of others) worker.postMessage({ addProduct: { id, json: p.json } }); // 換過背景執行緒：候選配方要再送一次
-  } catch { worker = null; }
+    pool = createPool(() => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }),
+      [{ init: raw }, ...[...others].map(([id, p]) => ({ addProduct: { id, json: p.json } }))]); // 重開時候選配方要再送一次
+  } catch { pool = null; } // 背景執行緒開不了（老瀏覽器、file://）：改在主執行緒算，一次一個
 }
-const exec = (plan, pid) => (worker ? new Promise((resolve, reject) => { const id = ++seq; jobs.set(id, { resolve, reject, plan }); worker.postMessage({ id, plan, productId: pid ?? null }); }) : local(plan, pid));
-function pump() { if (flying || !queue.length) return; const j = queue.shift(); flying = true; cur = j; exec(j.plan, j.pid).then(j.resolve, j.reject).finally(() => { flying = false; cur = null; pump(); }); }
+const alive = () => pool !== null && !pool.dead;
+function pump() {
+  const cap = alive() ? pool.size : 1; // 沒有池就回主執行緒：同時只算一個，畫面才不會整個凍住
+  while (queue.length && flyN < cap) {
+    const j = queue.shift(); flyN++; flyKeys.add(j.key);
+    const p = alive()
+      ? pool.run({ plan: j.plan, productId: j.pid ?? null }).catch(err => { if (pool?.dead) { pool = null; return local(j.plan, j.pid); } throw err; })
+      : local(j.plan, j.pid);
+    p.then(j.resolve, j.reject).finally(() => { flyN--; flyKeys.delete(j.key); pump(); });
+  }
+}
 function run(plan, first = false, pid = null) {
   const key = `${pid ?? ''}|${keyOf(plan)}`; let p = cache.get(key); // 同一份設計、不同配方是不同的計算
   if (!p) { p = new Promise((resolve, reject) => queue[first ? 'unshift' : 'push']({ key, plan: canon(plan), pid, resolve, reject, first })); cache.set(key, p); p.catch(() => cache.delete(key)); pump(); }
   else if (first) { const i = queue.findIndex(j => j.key === key); if (i > 0) queue.unshift(...queue.splice(i, 1)); }
   return p;
 }
-function restart() { const dead = [...jobs.values()]; jobs.clear(); worker.terminate(); startWorker(); for (const j of dead) j.reject(new Error('cancelled')); } // 背景執行緒不能中途喊停：整個換掉。正在算的那一個當成失敗（cache 跟著清掉），排隊的照常往下算
+function restart() { if (!alive()) return; const left = pool.handover(); startWorker(); for (const j of left) j.reject(new Error('cancelled')); } // 背景執行緒不能中途喊停：整池換掉。正在算的當成失敗（cache 跟著清掉），外層排隊的照常往下算
 function dropWaiting() { for (let i = queue.length - 1; i >= 0; i--) if (!queue[i].first) cache.delete(queue.splice(i, 1)[0].key); } // 設計改了：還沒開始算的「其他放法」不用算了
 
 // 畫面更新時，正在看的地方不能跳走（例如在第 5 節按「套用」，上面幾節變高變矮，那張表會跟著跳一截）。
@@ -156,7 +179,7 @@ function still(fn) {
 }
 async function recompute() {
   const my = ++S.token, plan = { ...S.plan }; dropWaiting(); S.busy = true; $('sum').style.opacity = .45; $('sum').setAttribute('aria-busy', 'true');
-  if (cur && worker && ![`${S.pid ?? ''}|${keyOf(plan)}`, S.base && `${S.pid ?? ''}|${keyOf({ ...S.base.plan, days: plan.days })}`].includes(cur.key)) restart(); // 設計改了，正在算的是用不到的舊計畫（三年的計畫要算幾秒到十幾秒）：不等它
+  { const keep = [`${S.pid ?? ''}|${keyOf(plan)}`, S.base && `${S.pid ?? ''}|${keyOf({ ...S.base.plan, days: plan.days })}`]; if (alive() && [...flyKeys].some(k => !keep.includes(k))) restart(); } // 設計改了，正在算的有用不到的舊計畫（三年的計畫要算幾秒到十幾秒）：不等它
   try {
     const r = await run(plan, true, S.pid); if (my !== S.token) return;
     S.base ??= { plan, result: null };
@@ -165,6 +188,7 @@ async function recompute() {
       if (my !== S.token) return; if (S.base !== base) continue; if (b) base.result = b; else S.base = { plan, result: r };
     }
     S.result = r; S.long = plan.days >= 1095 ? r : null; // 兩個都算好才換上去：中間不會出現新結果配舊天數的基準
+    computeEndpoints(r); // 含量以外的終點：吃算好的溫度歷程事後再算一遍，便宜，不用進 worker
     S.cursor = Math.min(S.cursor, plan.days * DAY); steady(() => { renderResults(); moved(true); });
     if (!S.long && r.daysToLimit === null) run({ ...plan, days: 1095 }, false, S.pid).then(x => { if (my !== S.token) return; S.long = x; steady(() => { renderSummary(); renderVector(); }); }, () => {});
     S.alts = ALTS.map(a => ({ plan: canon({ ...plan, ...a }), result: null })); steady(renderAlts);
@@ -297,7 +321,7 @@ function adoptEnv(next) {
   env = next; raw = { ...raw, env: JSON.parse(JSON.stringify(next)) }; board?.reset(raw); ahead = { from: 0, until: 0 }; stage?.setEnv(env); world?.setEnv(env); steady(() => { renderWx(); moved(true); if (!orbit && S.result) renderEnv(); });
   if (!orbit) return null;
   cache.clear(); queue.length = 0;
-  if (worker) { worker.postMessage({ init: raw }); for (const [id, p] of others) worker.postMessage({ addProduct: { id, json: p.json } }); } // init 會把候選配方清掉：一起重送，不然之後算出來的其實是原廠的
+  if (alive()) { pool.tell({ init: raw }); for (const [id, p] of others) pool.tell({ addProduct: { id, json: p.json } }); } // init 會把候選配方清掉：一起重送，不然之後算出來的其實是原廠的
   if (S.base) S.base.result = null; return recompute();
 }
 const msgText = () => (S.msg ? { wait: () => T.refreshing, ok: n => T.refreshOk(n), some: (n, m) => T.refreshSome(n, m), no: () => T.refreshNo, same: () => T.refreshSame }[S.msg[0]](...S.msg.slice(1)) : ''); // 存的是代號，換語言時跟著換
@@ -352,9 +376,9 @@ async function bootStage() {
 async function bootBoard(modules, iss) {
   const [{ createBoard }, { loadField }, { loadTrip, loadRide }, fj, budget, tripJson, opsJson, rideJson, powerJson, safetyJson, priorartJson] = await Promise.all([import('./board.js'), import('./field.js'), import('./plan.js'), getJson('field'), getJson('budget'), getJson('trip'), getJson('ops'), getJson('ride'), getJson('power'), getJson('safety'), getJson('priorart')]);
   raw = { ...raw, trip: tripJson, ride: rideJson }; // 背景執行緒要有回程的資料，才算得出落地到交付那一段
-  worker?.postMessage({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, priorart: priorartJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
+  if (alive()) pool.tell({ init: raw }); board = createBoard({ stage, raw, field: loadField(fj), iss, modules, budget, trip: loadTrip(tripJson), ride: loadRide(rideJson), ops: opsJson, power: powerJson, safety: safetyJson, priorart: priorartJson, ctx: { T: () => T, L, esc, badge: mark, gapTag, gapKey, leftGap,
           tint: (c, r) => { const b = c?.cand ?? c, prov = b?.provenance; if (!prov) return null; const sp = spectrum(lambdaOfResult({ limitingAxis: r?.limitingAxis ?? null, provenance: prov, built: b }).lambda); return sp.pct === null ? null : sp; }, // 每一列的顏色：越靠實際量測越紅
-    seen, verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
+    seen, judge: e => judge(e.result, e.cand?.cand ?? null), verdictText, cands: () => S.cands, pick: () => S.pick, plan: () => S.plan, canon, keyOf,
     setWhere: w => { if ((w === 'outside') !== (S.plan.where === 'outside')) setPlan({ where: w }); } } });
   if (new URLSearchParams(location.search).has('debug')) window.__lab = { stage, board }; // 測試用：網址加 ?debug 才掛出來
 }
@@ -440,7 +464,7 @@ function renderSteps() {
 function setStep(n, focus = true) {
   S.step = Math.min(3, Math.max(0, n));
   document.body.dataset.step = S.step;
-  for (const el of stepBlocks()) el.hidden = el.dataset.step !== String(S.step);
+  for (const el of stepBlocks()) el.hidden = el.dataset.step !== String(S.step) || el.dataset.empty === '1'; // 沒有內容的區塊（data-empty）到了它那一步也不開
   $('time').hidden = S.step !== 3; $('more').hidden = true;
   renderSteps();
   if (S.step === 3) { renderChart(); reframe(); }
@@ -470,7 +494,7 @@ function renderVerdictLine() { // 現在這一格（選中的配方 × 地方）
   const r = S.result, f = r.final, left = f.remainingPct;
   const say = iced(r) ? T.screenIce(dur(iceAt(r) * DAY))
     : left === null ? T.screenNone(haveOf(f), T.gapName[leftGap(f)])
-    : T.screenLeft(r.plan.days, left.toFixed(2), verdictText(f));
+    : T.screenLeft(r.plan.days, left.toFixed(2), { low: T.verdictLow, thin: T.verdictThin, endOver: T.verdictEndOver }[judge(r)] ?? verdictText(f));
   $('verdictLine').textContent = T.pScreen(say);
 }
 
@@ -514,8 +538,14 @@ function useCand(i, recalc = true) { // 換配方：主執行緒與背景執行�
   const c = S.cands[i]; if (!c) return;
   S.pick = i; S.pid = c.id; product = c.cand.product;
   const before = S.token; if (recalc) { setParts(c.cand.parts); if (S.token === before) recompute(); }
-  steady(() => { $('sub').textContent = T.sub(L(product.name)); renderPartsBoxes(); syncForm(); renderCands(); renderLimitNote(); renderMixForm(); renderAkin(); renderSpectrum(); }); // 抬頭、下限與成分數都是跟著配方的，換配方就要重畫
+  steady(() => { $('sub').textContent = T.sub(L(product.name)); renderPartsBoxes(); syncForm(); renderCands(); renderLimitNote(); renderMixForm(); renderAkin(); renderSpectrum(); syncSpecs(); S.specBad = []; renderSpecMsg(); }); // 抬頭、下限與成分數都是跟著配方的，換配方就要重畫
 }
+// 自配配方：buildMix 講的每一句（哪幾味是類推的、退到哪一類、試驗表擬合的問題）摺起來放在卡片上；
+// 填了半衰期卻沒有用上的那一句放在摺疊區外面——使用者以為自己的數字有算進去，摺起來等於沒講
+const mixIssues = cand => (!cand.provenance ? '' : `${cand.ownRateDropped ? `<p class="note">${esc(L(cand.ownRateDropped))}</p>` : ''}${
+  cand.issues?.length ? `<details class="why"><summary>${esc(T.mixHowBuilt(cand.issues.length))}</summary><div>${cand.issues.map(i => `<p class="why">${esc(L(i))}</p>`).join('')}</div></details>` : ''}`);
+// 「還沒填」只給真的什麼都沒填的；填了半衰期卻沒用上的另外講（卡片上那一句 note 講原因）
+const fromLabel = cand => (cand.dataSource === 'none' && cand.ownRateDropped ? T.candDropped : T.candFrom[cand.dataSource]);
 function renderCands() {
   stage?.setSamples(vialTags()); board?.draw(true);
   $('cands').innerHTML = S.cands.map((c, i) => {
@@ -523,9 +553,9 @@ function renderCands() {
     const chips = c.cand.provenance
       ? [T.cMixAct(s.activeName), T.cMixConc(sig(s.mgPerMl, 3)), T.cMixN(c.cand.provenance.length), kohChip(c.cand.provenance), T.cLimitChip(sig(s.limitPct, 3))]
       : [T.cUnits(sig(s.unitsPerMl, 3)), ...(ex.length ? ex.map(([id, mg]) => `${short(id)} ${sig(mg, 3)}`) : [T.cNoExcip]), T.cLimitChip(sig(s.limitPct, 3))];
-    return `<div class="cand${i === S.pick ? ' on' : ''}"><div><h3>${esc(L(c.label))}</h3><span class="kind ${from === 'none' ? 'n' : 'm'}">${esc(T.cData)}${T.colon}${esc(T.candFrom[from])}</span></div>
+    return `<div class="cand${i === S.pick ? ' on' : ''}"><div><h3>${esc(L(c.label))}</h3><span class="kind ${from === 'none' || from === 'prior' ? 'n' : 'm'}">${esc(T.cData)}${T.colon}${esc(fromLabel(c.cand))}</span></div>
       <div class="act">${i === S.pick ? `<span class="kind m">${esc(T.candNow)}</span>` : `<button type="button" class="btn" data-pick="${i}">${esc(T.candUse)}</button>`}</div>
-      <p class="why">${esc(L(c.note))}</p><div class="chips">${chips.map(x => `<i>${esc(x)}</i>`).join('')}</div></div>`;
+      <p class="why">${esc(L(c.note))}</p><div class="chips">${chips.map(x => `<i>${esc(x)}</i>`).join('')}</div>${mixIssues(c.cand)}</div>`;
   }).join('');
 }
 // ── 自由配方：任何藥 ──
@@ -534,25 +564,35 @@ function renderCands() {
 const kohChip = prov => { const k = prov.map(x => x.kind); return `${T.cData}${T.colon}${k.includes('readAcross') ? T.mixKoh.readAcross : k.every(x => x === 'measured') ? T.mixKoh.measured : T.gapName.notFound}`; };
 
 function makeMixCand(mix) {
-  const built = buildMix(mix, S.koh, raw.product, { priors: S.priors });
+  // pack 要傳進去，validateMix 才查得到容器代號、擋得住「填進去的量裝不下」：
+  // 不傳的話那兩個檢查從畫面這條路永遠不會觸發（只有測試走得到）
+  const built = buildMix(mix, S.koh, raw.product, { priors: S.priors, pack: S.pack });
   const id = built.product.id;
   if (!others.has(id)) addProduct(id, built.product, built.product);
   const spec = { name: mix.name, unitsPerMl: null, mgPerMl: mix.active.mgPerMl, activeName: mix.active.name,
     excipients: {}, container: mix.container ?? 'vial', limitPct: mix.limitPct, stability: mix.stability };
   const can = { radiation: true, temperature: built.hasStability, freezing: built.hasStability };
-  const cand = { ...built, dataSource: built.hasStability ? 'user' : 'none', isStock: false, can, spec };
-  const n = built.provenance.length;
+  // 借同類文獻不是「自己填的」（驗收 D4）：溫度那一軸算得出來，但數字不是這個藥的
+  const from = built.stabilityFrom, dataSource = from === 'own' || from === 'ownRate' ? 'user' : from === 'prior' ? 'prior' : 'none';
+  const cand = { ...built, dataSource, isStock: false, can, spec };
+  const n = built.provenance.length, how = from === 'own' ? (built.stabilityShape === 'table' ? 'table' : 'two') : from;
   return { spec, cand, id, label: { zh: mix.name, en: mix.name },
-    note: { zh: `${n} 味成分；${mix.stability ? '安定性數據自己填的' : '沒有安定性數據'}`, en: `${n} ingredients; ${mix.stability ? 'stability data entered here' : 'no stability data'}` } };
+    note: { zh: `${n} 味成分；${UI.zh.candHow[how]}`, en: `${n} ingredients; ${UI.en.candHow[how]}` } };
 }
 
 const mixNum = id => { const v = $(`m-${id}`)?.value.trim(); return v === '' || v === undefined ? null : Number(v); };
-const MIX_FIELDS = ['seek', 'conc', 'limitPct', 'oseek', 'oconc', 'orole', 'lowC', 'lowLossPct', 'highC', 'highLossPct', 'name', 'priorClass'];
+const FORM_FIELDS = ['ph', 'buffer', 'bufferMM', 'headMl', 'headO2', 'fillMl', 'material'];
+// 粉劑與凍乾那幾格（C4）。stability 與 reconstitution 是多列的資料，一張表一列填不下：只從匯入進來
+const SOLID_CELLS = ['scForm', 'scMoisture', 'scTg', 'scTgDry', 'scGT', 'scCake'];
+const MIX_FIELDS = ['seek', 'conc', 'limitPct', 'oseek', 'oconc', 'orole', 'lowC', 'lowLossPct', 'highC', 'highLossPct', 'ownHalf', 'ownSrc', 'name', 'priorClass', ...FORM_FIELDS, ...SOLID_CELLS];
 function renderMixForm() {
   const m = S.mix, keep = Object.fromEntries(MIX_FIELDS.map(id => [id, $(`m-${id}`)?.value]));
+  const f = m.formulation ?? {}; // 匯入帶進來的製劑條件：表單那幾格照它填，沒有就留白
+  const sd = m.solid ?? {}; // 匯入帶進來的粉劑與凍乾那幾格，同上
+  const formOpen = $('advForm')?.open ?? false; const solidOpen = $('advSolid')?.open ?? false; // 驗證失敗要重畫表單：剛展開的那一塊不要被收回去
   const keepSeek = keep.seek ?? '', keepOther = keep.oseek ?? '';
   const inp = (id, label, type, val = '') => `<div><label for="m-${id}">${esc(label)}</label><input id="m-${id}" type="${type}" value="${esc(String(val ?? ''))}"${type === 'number' ? ' step="any" inputmode="decimal"' : ''}></div>`;
-  const got = a => `<div class="got"><b>${esc(a.matchedName ?? a.name)}</b> · ${esc(a.formula ?? '—')} · ${esc(sig(a.mw, 5))} g/mol${a.cid ? ` · ${esc(T.mixCid(a.cid))}` : ''}${a.matchedName && a.matchedName !== a.name ? `<br><span class="why">${esc(T.mixSwapped(a.name, a.matchedName))}</span>` : ''}${a.d ? '' : `<br><span class="why">${esc(T.mixNoDesc((a.missing ?? []).join(T.sep) || '—', T.gapName.notFound))}</span>`}</div>`;
+  const got = a => `<div class="got"><b>${esc(a.matchedName ?? a.name)}</b> · ${esc(a.formula ?? '—')} · ${esc(sig(a.mw, 5))} g/mol${a.cid ? ` · ${esc(T.mixCid(a.cid))}` : ''}${a.matchedName && a.matchedName !== a.name ? `<br><span class="why">${esc(T.mixSwapped(a.name, a.matchedName))}</span>` : ''}${a.fromStructure ? `<br><span class="why">${esc(T.mixFromStructure)}</span>` : ''}${a.d ? '' : `<br><span class="why">${esc(T.mixNoDesc((a.missing ?? []).join(T.sep) || '—', T.gapName.notFound))}</span>`}</div>`;
   const picks = w => (S.mix.picks?.which === w && S.mix.picks.list.length
     ? `<div class="got"><span class="why">${esc(T.mixPickOne)}</span><div class="row2" style="margin-top:5px;gap:4px">${S.mix.picks.list.map(n => `<button class="btn" type="button" data-pick="${esc(n)}" data-which="${w}">${esc(n)}</button>`).join('')}</div></div>`
     : '');
@@ -565,6 +605,7 @@ function renderMixForm() {
       <input id="m-file" type="file" accept=".csv,.tsv,.json,.txt,text/csv,application/json" hidden>
     </div>
     <h4>${esc(T.mixActive)}</h4>
+    <p class="why" style="margin:0 0 6px">${esc(T.mixPrivacy)}</p>
     <div class="seek"><input id="m-seek" type="text" placeholder="${esc(T.mixFind)}" value="${esc(keepSeek)}" autocomplete="off"><button type="button" class="btn" id="mixSeek">${esc(T.mixGo)}</button></div>
     ${m.active ? got(m.active) : ''}${picks('active')}
     ${m.active ? `<div class="pair">${inp('conc', T.mixConc, 'number', m.active.mgPerMl ?? '')}${inp('limitPct', T.fLimit, 'number', m.limitPct)}</div>` : ''}
@@ -575,8 +616,34 @@ function renderMixForm() {
     <button type="button" class="btn" id="mixAddOther"${m.pending ? '' : ' disabled'}>${esc(T.mixAddOther)}</button>
     ${m.pending ? got(m.pending) : ''}${picks('other')}
     <h4>${esc(T.fStab)}</h4><p class="why" style="margin:0">${esc(T.fStabHint)}</p>
+    <div class="row2" style="gap:6px;flex-wrap:wrap;margin:7px 0 4px">
+      <button type="button" class="btn" id="stabOpen">${esc(T.stabFile)}</button>
+      <button type="button" class="btn" id="stabTpl">${esc(T.stabTpl)}</button>
+      <input id="m-stab" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+    </div>
+    ${stabSays(m.stabFit, m.limitPct ?? 95)}
     <div class="pair">${inp('lowC', T.fLowC, 'number', m.stability?.lowC ?? '')}${inp('lowLossPct', T.fLowLoss, 'number', m.stability?.lowLossPct ?? '')}</div>
     <div class="pair">${inp('highC', T.fHighC, 'number', m.stability?.highC ?? '')}${inp('highLossPct', T.fHighLoss, 'number', m.stability?.highLossPct ?? '')}</div>
+    <p class="why" style="margin:6px 0 0">${esc(T.ownRateLead)}</p>
+    <div class="pair">${inp('ownHalf', T.ownRateHalf, 'number', m.ownRate?.halfLifeDays ?? '')}${inp('ownSrc', T.ownRateSrc, 'text', m.ownRate?.source ?? '')}</div>
+    <p class="why" style="margin:0 0 4px">${esc(T.ownRateEpi1)}<a href="https://episuite.dev" target="_blank" rel="noopener">episuite.dev</a>${esc(T.ownRateEpi2)}</p>
+    <details class="adv" id="advForm"${formOpen ? ' open' : ''}><summary><b>${esc(T.fcLabel)}</b><span>${esc(T.fcN)}</span></summary>
+      <div style="padding:2px 11px 12px">
+        <p class="why" style="margin:0 0 8px">${esc(T.fcLead)}</p>
+        <div class="pair">${inp('ph', T.fcPH, 'number', f.pH ?? '')}${inp('buffer', T.fcBuffer, 'text', f.buffer?.name ?? '')}</div>
+        <div class="pair">${inp('bufferMM', T.fcBufferMM, 'number', f.buffer?.mM ?? '')}${inp('fillMl', T.fcFillMl, 'number', f.fillMl ?? '')}</div>
+        <div class="pair">${inp('headMl', T.fcHeadMl, 'number', f.headspace?.ml ?? '')}${inp('headO2', T.fcHeadO2, 'number', f.headspace?.o2Pct ?? '')}</div>
+        <div><label for="m-material">${esc(T.fcMaterial)}</label><select id="m-material"><option value="">${esc(T.fcMaterialNone)}</option>${(S.pack?.containers ?? []).map(c => `<option value="${esc(c.id)}"${f.container?.materialId === c.id ? ' selected' : ''}>${esc(L(c.name))}</option>`).join('')}</select></div>
+      </div></details>
+    <details class="adv" id="advSolid"${solidOpen ? ' open' : ''}><summary><b>${esc(T.scLabel)}</b><span>${esc(T.scN)}</span></summary>
+      <div style="padding:2px 11px 12px">
+        <p class="why" style="margin:0 0 8px">${esc(T.scLead)}</p>
+        <div><label for="m-scForm">${esc(T.scForm)}</label><select id="m-scForm"><option value="">${esc(T.scFormNone)}</option>${SOLID_FORMS.map(k => `<option value="${k}"${sd.form === k ? ' selected' : ''}>${esc(L(SOLID_FORM_NAME[k]))}</option>`).join('')}</select></div>
+        <div class="pair">${inp('scMoisture', T.scMoisture, 'number', sd.residualMoisturePct ?? '')}${inp('scCake', T.scCake, 'number', sd.cakeMg ?? '')}</div>
+        <div class="pair">${inp('scTg', T.scTg, 'number', sd.tgC ?? '')}${inp('scTgDry', T.scTgDry, 'number', sd.tgDryC ?? '')}</div>
+        ${inp('scGT', T.scGT, 'number', sd.gordonTaylorK ?? '')}
+        <p class="why" style="margin:8px 0 0">${esc(T.scTgPair)}</p>
+      </div></details>
     ${inp('name', T.fName, 'text', m.name)}
     <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button type="button" class="btn solid" id="mixMake">${esc(T.mixMake)}</button><span id="mixErr" class="why" role="status">${esc(m.msg ? L(m.msg) : '')}</span></div>
     <p class="why" style="margin:7px 0 4px">${esc(T.mixClassLead)}</p>
@@ -590,12 +657,51 @@ function seekLocal(q) {
   const r = measured(S.koh, { name: q });
   return r ? { cid: r.cid, name: r.name, matchedName: r.name, mw: r.mw, formula: r.f, smiles: r.smiles, d: r.d, missing: [], local: true } : null;
 }
+// 使用者直接貼結構（SMILES）：從讀結構到分類到算速率，整條路都在這台機器上，一個位元都不送出去。
+//
+// 這一條存在的理由只有一個：名稱查不到時會送到 PubChem，也就是送出這台機器。還沒公開的
+// 新分子不能這樣送，而這正是「預測還不存在的藥」要用的路。所以結構要在連外之前就攔下來。
+//
+// 代價寫在回傳值裡、畫面上看得到：PubChem 的八個描述符一個都算不出來（XLogP、極性表面積、
+// 複雜度這三個沒有公開的標準實作），所以 d 是 null、missing 是全部八個。引擎因此走不了
+// 「找描述符相近的化合物來類推」那條路，只走得了「看官能基分到哪一類、用那一類的先驗」。
+// 這不是偷工：koh.js 的留一驗證量過，類推的 λ＝0.00，本來就跟猜類別平均一樣好而已。
+function seekStructure(q) {
+  if (!looksLikeSmiles(q)) return null;
+  const mol = parseSmiles(q);
+  if (!mol.ok) return null;
+  return { cid: null, name: q, matchedName: null, mw: mol.mwAll, formula: formulaOf(mol),
+    smiles: q, d: null, missing: [...DESCRIPTOR_KEYS], local: true, fromStructure: true };
+}
+
+// 換有效成分：上一個藥自己的數據不可以掛到新的藥上（驗收 D2：換藥後半衰期與出處還留著，
+// 做出一份用利多卡因的半衰期算的乙醯胺酚報告——數據完整性的問題，稽核直接出局）。
+// 清掉的是屬於「那一個藥」的：濃度、兩點安定性、整張試驗表、單點速率與它的出處、名稱。
+// 屬於配方的（其他成分、製劑條件、固體那幾格）留著：它們都還看得到，不會被當成新藥自己的數據。
+const sameDrug = (a, b) => (Number.isInteger(a?.cid) && Number.isInteger(b?.cid) ? a.cid === b.cid
+  : String(a?.name ?? '').trim().toLowerCase() === String(b?.name ?? '').trim().toLowerCase());
+const DRUG_FIELDS = ['conc', 'lowC', 'lowLossPct', 'highC', 'highLossPct', 'ownHalf', 'ownSrc', 'name'];
+// renderMixForm 會把畫面上的值抄回去（MIX_FIELDS 的 keep）：清狀態一定要連畫面一起清，不然下一次重畫又回來
+const clearMixDom = ids => { for (const id of ids) { const el = $(`m-${id}`); if (el) el.value = ''; } };
+function setActive(hit) {
+  const m = S.mix, prev = m.active, switched = prev !== null && !sameDrug(prev, hit);
+  m.active = { ...hit, mgPerMl: switched ? null : prev?.mgPerMl ?? null };
+  if (switched) {
+    m.stability = null; m.ownRate = null; m.stabFit = null; m.name = '';
+    clearMixDom(DRUG_FIELDS);
+    m.msg = { zh: UI.zh.mixSwitched(prev.name, hit.name), en: UI.en.mixSwitched(prev.name, hit.name) };
+  }
+  if (!m.name) m.name = hit.name;
+}
+
 async function seekDrug(which) {
   const box = $(which === 'active' ? 'm-seek' : 'm-oseek'), q = box.value.trim();
   if (!q) return;
   S.mix.picks = null;
-  const near = seekLocal(q);
-  if (near) { S.mix.msg = null; if (which === 'active') { S.mix.active = { ...near, mgPerMl: S.mix.active?.mgPerMl ?? null }; if (!S.mix.name) S.mix.name = near.name; } else S.mix.pending = near; return steady(renderMixForm); }
+  // 順序是有意的：先本機那 903 筆，再看是不是結構，最後才連外。
+  // 任何一步命中就不會連外，所以貼結構的人永遠不會把結構送出去。
+  const near = seekLocal(q) ?? seekStructure(q);
+  if (near) { S.mix.msg = null; if (which === 'active') setActive(near); else S.mix.pending = near; return steady(renderMixForm); }
   S.mix.msg = { zh: T.mixFinding, en: UI.en.mixFinding }; steady(renderMixForm);
   try {
     const { findCompound, suggest } = await getFind();
@@ -609,7 +715,7 @@ async function seekDrug(which) {
     }
     else {
       S.mix.msg = null;
-      if (which === 'active') { S.mix.active = { ...hit, mgPerMl: S.mix.active?.mgPerMl ?? null }; if (!S.mix.name) S.mix.name = hit.name; }
+      if (which === 'active') setActive(hit);
       else S.mix.pending = hit;
     }
   } catch (err) { S.mix.msg = { zh: `${UI.zh.mixOffline}${err.message}`, en: `${UI.en.mixOffline}${err.message}` }; }
@@ -631,6 +737,71 @@ function saveFile(name, text, type) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
+// ── 安定性試驗表（C2 的 stabin.js）──
+// 客戶手上最值錢的那張表就是 ICH 安定性試驗的原始表（幾個溫度 × 幾個時間點）。
+// 要他們先壓成四個數字才填得進來，等於叫他們把自己的資料丟掉：這裡讓整張表直接進來，
+// parseStability 解析 → fitStability 擬合 → toExtrapStability 換成引擎吃的那四個數字，
+// 擬合出來的東西（活化能、殘差、哪幾列讀不懂、比較像零級）一併寫在表單上，不摺起來。
+function stabSays(f, limitPct = 95) {
+  if (!f) return '';
+  const lines = [];
+  lines.push(`<p class="says">${esc(T.stabGot(f.n, f.temps.map(c => sig(c, 4)).join(T.sep)))}</p>`);
+  if (f.skipped) lines.push(`<p class="why">${esc(T.stabSkip(f.skipped))}</p>`);
+  // 擬合不出活化能就不要偷填那四格：寧可空著叫人補量一個溫度，也不要掛一個算不出來的數字上去
+  if (f.eaKJ === null) lines.push(`<p class="note">${esc(T.stabNoEa)}</p>`);
+  else lines.push(`<p class="why">${esc(T.stabFit(sig(f.eaKJ, 4), sig(f.rmsePct, 3)))}</p>`);
+  if (f.prefersZero) lines.push(`<p class="note">${esc(T.stabOrder)}</p>`);
+  if (f.lackOfFit) lines.push(`<p class="note">${esc(T.stabLof)}</p>`);
+  for (const i of f.issues) lines.push(`<p class="why">${esc(L(i))}</p>`);
+  // ── 同一張表的兩個額外判讀：都只是匯入表的診斷，不改任何一格引擎輸入 ──
+  // ICH Q1E：長期條件（表裡最低的那個溫度）的點，回歸後算「批平均的 95% 單側信賴界限」
+  // 哪個月碰到規格下限。管的是平均值，不是每一瓶——這句話一定要跟著數字出現。
+  if (Array.isArray(f.points) && f.points.length) {
+    try {
+      const minT = Math.min(...f.points.filter(p => Number.isFinite(p?.tempC)).map(p => p.tempC));
+      const batches = batchesFromPoints(f.points, { tempC: minT });
+      const q = batches ? shelfLife({ batches, limits: { lower: limitPct }, direction: 'down', attributeKind: 'quantitativeChemical' }) : null;
+      if (q?.applicable) {
+        lines.push(`<p class="says">${esc(q.crossMonths === null ? T.q1eNone(sig(minT, 4), limitPct, sig(q.dataMonths, 3)) : T.q1eCross(sig(minT, 4), sig(q.crossMonths, 3), limitPct))}</p>`);
+        lines.push(`<details class="why"><summary>${esc(T.q1eWhy)}</summary><div>${[T.q1eMean, ...q.warnings.map(L), ...q.notes.map(L)].map(x => `<p class="why">${esc(x)}</p>`).join('')}</div></details>`);
+      }
+    } catch (err) { console.error('q1e', err); }
+    // 等轉化率（model-free）：每個轉化程度各自配 Ea，看活化能有沒有隨轉化度在變（機轉有沒有換檔）。
+    // 橫軸是轉化度不是天數，所以這只是診斷，不是終點，也不改溫度那一軸用的 Ea。
+    try {
+      const iso = isoconversionalEa(f.points);
+      lines.push(`<p class="says">${esc(T.isoGot(iso.nPoints, iso.nTemps))}</p>`);
+      lines.push(`<details class="why"><summary>${esc(T.isoWhy)}</summary><div>${[L(iso.why), ...iso.issues.map(L), T.isoCaveat].map(x => `<p class="why">${esc(x)}</p>`).join('')}</div></details>`);
+    } catch { /* 溫度或點不夠：這一塊就不出現，上面的擬合訊息已經把表講完了 */ }
+  }
+  return lines.join('');
+}
+
+async function runStability(file) {
+  const m = S.mix;
+  let got, fit;
+  try {
+    got = parseStability(await file.text());
+    fit = fitStability(got.points);
+  } catch (err) {
+    const list = err.issues ?? [{ zh: err.message, en: err.message }];
+    S.mix = { ...m, stabFit: null, msg: { zh: `${UI.zh.intakeBad}${list.map(x => x.zh).join(T.semi)}`, en: `${UI.en.intakeBad}${list.map(x => x.en).join('; ')}` } };
+    return steady(renderMixForm);
+  }
+  const st = toExtrapStability(fit, got.points); // 擬合不出活化能時是 null：四格就不動
+  S.mix = { ...m, msg: null,
+    // 擬合出來的損失百分比收到 6 位有效數字再放進格子裡：安定性試驗本身量不到第 16 位，
+    // 把 0.2965568889859882 原樣擺在使用者看得到、改得到的格子裡是假裝有那個精度（差 1e-7 個百分點）
+    stability: st ? { lowC: st.lowC, lowLossPct: +st.lowLossPct.toPrecision(6), highC: st.highC, highLossPct: +st.highLossPct.toPrecision(6) } : m.stability,
+    stabFit: {
+      n: got.n, skipped: got.skipped, temps: got.temps, points: got.points,
+      eaKJ: fit.eaJPerMol === null ? null : fit.eaJPerMol / 1000,
+      rmsePct: fit.rmsePct, prefersZero: fit.orderCheck.prefers === 'zero', lackOfFit: !!fit.lackOfFit?.significant,
+      issues: [...got.issues, ...fit.issues],
+    } };
+  steady(renderMixForm);
+}
+
 async function runIntake(file) {
   let got;
   try { got = parseIntake(await file.text()); }
@@ -641,6 +812,8 @@ async function runIntake(file) {
   }
   const m = BLANK_MIX(), missed = [];
   m.name = got.name; m.container = got.container ?? 'vial'; m.stability = got.stability;
+  // 條件列（製劑條件與固體欄位）也要搬過來：parseIntake 讀得出來，不搬的話使用者填了卻一格都沒進表單狀態，匯出時又整塊不見
+  m.formulation = got.formulation; m.solid = got.solid;
   if (got.limitPct !== null) m.limitPct = got.limitPct;
   for (const [i, row] of got.rows.entries()) {
     S.mix = { ...m, msg: { zh: UI.zh.intakeLooking(i + 1, got.rows.length, row.name), en: UI.en.intakeLooking(i + 1, got.rows.length, row.name) } };
@@ -790,6 +963,28 @@ async function runTempLog(file) {
   steady(() => { syncForm(); renderTlogNote(); });
 }
 
+// 表單那幾格 → mix.formulation。沒填的一律不放進去，放進去的才會被算到
+function mixForm(base) {
+  const txt = id => { const v = $(`m-${id}`)?.value.trim(); return v === '' || v === undefined ? null : v; };
+  const out = { ...(base ?? {}) };
+  const put = (path, v) => { if (v === null) return; let o = out; for (const k of path.slice(0, -1)) o = (o[k] = { ...(o[k] ?? {}) }); o[path.at(-1)] = v; };
+  put(['pH'], mixNum('ph')); put(['buffer', 'name'], txt('buffer')); put(['buffer', 'mM'], mixNum('bufferMM'));
+  put(['fillMl'], mixNum('fillMl')); put(['headspace', 'ml'], mixNum('headMl')); put(['headspace', 'o2Pct'], mixNum('headO2'));
+  put(['container', 'materialId'], txt('material'));
+  return Object.keys(out).length ? out : null;
+}
+
+// 粉劑與凍乾那幾格：表單蓋在匯入帶進來的那一份上面，一格都沒填就整塊是 null（不是空物件）
+function mixSolid(base) {
+  const txt = id => { const v = $(`m-${id}`)?.value.trim(); return v === '' || v === undefined ? null : v; };
+  const out = { ...(base ?? {}) };
+  const put = (k, v) => { if (v !== null) out[k] = v; };
+  put('form', txt('scForm')); put('residualMoisturePct', mixNum('scMoisture'));
+  put('tgC', mixNum('scTg')); put('tgDryC', mixNum('scTgDry'));
+  put('gordonTaylorK', mixNum('scGT')); put('cakeMg', mixNum('scCake'));
+  return Object.keys(out).length ? out : null;
+}
+
 function addMixCand() {
   const m = S.mix;
   if (!m.active) { m.msg = { zh: UI.zh.mixNeedActive, en: UI.en.mixNeedActive }; return steady(renderMixForm); }
@@ -797,13 +992,22 @@ function addMixCand() {
   const some = Object.values(st).some(x => x !== null);
   const mix = { name: $('m-name').value.trim() || m.active.name, limitPct: mixNum('limitPct') ?? 95, container: 'vial',
     priorClass: $('m-priorClass')?.value || null,
-    active: { ...m.active, mgPerMl: mixNum('conc') }, others: m.others, stability: some ? st : null };
-  const bad = validateMix(mix);
+    active: { ...m.active, mgPerMl: mixNum('conc') }, others: m.others, stability: some ? st : null,
+    // 分子自己的 25 °C 速率（選填）：半衰期沒填就整塊是 null。出處只是跟著顯示的文字，引擎不讀它
+    ownRate: mixNum('ownHalf') !== null ? { halfLifeDays: mixNum('ownHalf'), tempC: 25, source: $('m-ownSrc')?.value.trim() || null } : null,
+    // 製劑條件：表單那幾格蓋在匯入帶進來的那一份上面。一格都沒填就整塊是 null（不是空物件）——
+    // 空物件會讓 normaliseFormulation 以為「填了但每一格都沒填」，跟「整塊沒填」是兩件事
+    formulation: mixForm(m.formulation),
+    // 固體那一塊：表單那幾格蓋在匯入帶進來的那一份上面。重構之後那一段與多點安定性是多列的資料，
+    // 一張表一列填不下（見 src/intake.js 的 CONDITION），那兩塊仍然只從匯入進來，這裡原樣留著
+    solid: mixSolid(m.solid) };
+  const bad = validateMix(mix, { pack: S.pack });
   if (bad.length) { m.msg = { zh: bad.map(x => x.zh).join(T.semi), en: bad.map(x => x.en).join('; ') }; return steady(renderMixForm); }
   try {
     const c = makeMixCand(mix);
     if (S.cands.some(x => x.cand.product.id === c.cand.product.id)) { m.msg = { zh: UI.zh.fDup, en: UI.en.fDup }; return steady(renderMixForm); }
-    S.cands.push(c); S.mix = BLANK_MIX(); $('advMix').open = false;
+    // 加進候選之後表單是一份新的空白配方：畫面也要清，不然上一份的名稱被抄回來，下一份的代號就撞在一起（「已經在候選裡了」）
+    S.cands.push(c); S.mix = BLANK_MIX(); clearMixDom(MIX_FIELDS); $('advMix').open = false;
     useCand(S.cands.length - 1);
   } catch (err) { m.msg = { zh: err.issues ? err.issues.map(x => x.zh).join(T.semi) : err.message, en: err.issues ? err.issues.map(x => x.en).join('; ') : err.message }; steady(renderMixForm); }
 }
@@ -812,7 +1016,8 @@ function renderSpectrum() {
   const prov = S.cands[S.pick]?.cand?.provenance, box = $('spec');
   if (!box) return;
   if (!prov) { box.innerHTML = ''; return; }
-  const c = S.cands[S.pick]?.cand, run = S.runs?.[S.pick] ?? S.run ?? null;
+  // 綁住結果的是哪一軸要看算好的結果。以前讀的 S.runs／S.run 從來沒有人設，永遠退成「兩軸取低」，跟看板、測試報告、CLI 用的不是同一軸
+  const c = S.cands[S.pick]?.cand, run = S.result ?? null;
   const m = lambdaOfResult({ limitingAxis: run?.limitingAxis ?? null, provenance: prov, built: c });
   const sp = spectrum(m.lambda);
   box.innerHTML = sp.pct === null
@@ -826,8 +1031,8 @@ function renderSpectrum() {
 
 function renderAkin() {
   const prov = S.cands[S.pick]?.cand?.provenance, blk = $('akinBlk');
-  if (!prov) { blk.hidden = true; $('akin').innerHTML = ''; return; }
-  blk.hidden = false;
+  if (!prov) { blk.dataset.empty = '1'; blk.hidden = true; $('akin').innerHTML = ''; return; }
+  blk.dataset.empty = ''; blk.hidden = S.step !== 3; // 有內容也只在第 3 步開（以前寫死 false：第 0 步的最下面會冒出這一塊）
   const ex = explainMix(prov);
   const chk = c => T.aChk[c] ?? c;
   $('akin').innerHTML = `<p class="note" style="margin:0">${esc(L(ex.headline))}${T.gap}${esc(L(ex.confidence.text))}</p>` + ex.items.map((it, i) => { const sp = spectrum(lambdaOfIngredient(prov[i]).lambda); return `
@@ -875,20 +1080,20 @@ function screenCells() {
 function renderScreen() {
   if (!S.cands.length) return;
   const now = keyOf(canon({ ...S.plan, parts: S.cands[S.pick]?.cand.parts ?? S.plan.parts }));
-  const n = { ok: 0, out: 0, no: 0 }; let all = 0, gap = false; // 三類分開數：算不出來的不能混進「沒撐過」（九格裡有幾格是候選配方缺安定性數據，根本沒有數字）
+  const n = { ok: 0, out: 0, no: 0, low: 0 }; let all = 0, gap = false; // 三類分開數：算不出來的不能混進「沒撐過」（九格裡有幾格是候選配方缺安定性數據，根本沒有數字）
   const cell = (i, j, plan) => {
     const x = S.screen.get(cellKey(i, j)), here = i === S.pick && keyOf(plan) === now;
     if (!x) return `<td class="cell num"><span class="why" style="padding:7px 9px;display:block">${esc(T.calc)}</span></td>`;
-    all++; const left = x.final.remainingPct, ice = iced(x); // 結冰是環境的事，沒有安定性數據照樣看得出來
-    n[ice || seen(x.final) === 'out' ? 'out' : left === null || seen(x.final) !== 'within' ? 'no' : 'ok']++; // 跟這一格顯示的一致：結冰或判定超出＝超出；沒有剩餘含量、或核心軸缺數字（partial）＝算不出來
+    all++; const left = x.final.remainingPct, ice = iced(x), v = judge(x, S.cands[i]?.cand ?? null); // 結冰是環境的事，沒有安定性數據照樣看得出來
+    n[ice || v === 'out' ? 'out' : GRAY.has(v) ? 'low' : left === null || v !== 'within' ? 'no' : 'ok']++; // 跟這一格顯示的一致：結冰或判定超出＝超出；沒有剩餘含量、或核心軸缺數字（partial）＝算不出來
     gap ||= !ice && left === null;
-    const body = ice ? `<span class="ice">${esc(T.frozen)}</span>` : left === null ? gapTag(leftGap(x.final)) : `${glued(mark(x.final), `${left.toFixed(2)}%`)}`;
+    const body = ice ? `<span class="ice">${esc(T.frozen)}</span>` : left === null ? gapTag(leftGap(x.final)) : `${glued(mark(x.final, false, v), `${left.toFixed(2)}%`)}`;
     return `<td class="cell num${here ? ' now' : ''}"><button type="button" data-cell="${cellKey(i, j)}"${here ? ` aria-current="true" title="${esc(T.screenNowCell)}"` : ''}>${body}</button></td>`;
   };
-  const cells = screenCells(), body = S.cands.map((c, i) => `<tr><td>${esc(L(c.label))}<div class="why">${esc(T.cData)}${T.colon}${esc(T.candFrom[c.cand.dataSource])}</div></td>${
+  const cells = screenCells(), body = S.cands.map((c, i) => `<tr><td>${esc(L(c.label))}<div class="why">${esc(T.cData)}${T.colon}${esc(fromLabel(c.cand))}</div></td>${
     PLACES.map((pl, j) => cell(i, j, cells.find(q => q.i === i && q.j === j).plan)).join('')}</tr>`).join('');
   $('screen').innerHTML = `<table><thead><tr><th>${esc(T.cCand)}</th>${PLACES.map(pl => `<th class="num">${esc(planName(canon({ ...S.plan, ...pl })))}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>${gap ? gapKey() : ''}`;
-  const sum = [n.ok && T.screenOk(n.ok), n.out && T.screenOut(n.out), n.no && T.screenNo(n.no)].filter(Boolean).join(T.sep); // 0 格的那一類不寫出來
+  const sum = [n.ok && T.screenOk(n.ok), n.low && T.screenLow(n.low), n.out && T.screenOut(n.out), n.no && T.screenNo(n.no)].filter(Boolean).join(T.sep); // 0 格的那一類不寫出來
   $('pScreen').textContent = `${all ? `${T.screenSum(all, sum)}${T.period}` : ''}${T.screenPick}`;
 }
 function runScreen(my) { // 每一格都是一次計算，算完一格補一格
@@ -941,26 +1146,91 @@ function drillBody() {
 
 // ── 右邊：分析欄 ──
 // 會算的三個軸（輻射、溫度、結冰）缺了哪一個，就不能說「在範圍內」：改成「只有某某有數字」，不給綠燈
-const CORE = ['radiation', 'temperature', 'freezing'], seen = f => (f.verdict === 'within' && CORE.some(a => f.unknownAxes.includes(a)) ? 'partial' : f.verdict);
+const seen = pointVerdict;
 const haveOf = f => product.axes.map(a => a.id).filter(a => f.axes[a].used !== null && f.axes[a].grade !== '—').map(axisShort).join(T.sep), verdictText = f => (seen(f) === 'partial' ? T.verdictOnly(haveOf(f)) : T.verdict[f.verdict]);
+// 點估計旁邊的「含模型誤差的區間」：interval.js 拿 E1 地面回驗的逐筆誤差（data/calib.json）
+// 加在參數不確定度外面。誤差表只拿來加寬區間，一個數字都不回頭改。
+// 結冰、沒有點估計、或 calib 沒載起來，就整塊不出現——不畫空殼，也不拿參數層冒充整個區間。
+// 區間給不給、給哪一種：規則在 src/range.js（CLI 同一份）
+const rangeNow = (r, cand = S.cands[S.pick]?.cand ?? null) => { try { return rangeFor({ result: r, built: cand, calib: S.calib, product, limitPct: product.limitPct }); } catch (err) { console.error('interval', err); return null; } };
+// 判定：seen 之外多一種 low＝點估計在下限以上、含模型誤差的區間下緣在下限以下。摘要、報告、篩選表、其他放法、看板都用這一個，不然同一份配方這裡灰、那裡綠
+// thin＝溫度那一軸借同類文獻、而那一類的速率不到 3 筆（同類彼此差多少算不出來）：1 筆借來的速率撐不起「會過關」，也撐不起「三年都不會碰到下限」（驗收）。
+// 判定「超出」照給：那是保守的方向
+// endOver 的那一個終點：名字、第幾天、規格（含單位）、是不是最壞情況估的（降解產物那兩列）
+function endOverOf(e) {
+  const f = e?.first; if (!f) return null;
+  const row = e.table.find(r => r.endpointId === f.endpointId);
+  return { name: L(row?.name) || f.endpointId, day: f.day, limit: row && row.limit !== null ? `${sig(row.limit, 3)}${row.unit === '%' ? '%' : ` ${row.unit ?? ''}`.trimEnd()}` : '', worst: f.endpointId.startsWith('degradant') };
+}
+const judge = (x, cand = S.cands[S.pick]?.cand ?? null) => verdictFor(x, cand, () => rangeNow(x, cand), () => endsNow(x, cand)); // 規則在 src/range.js（CLI 同一套）
+const GRAY = new Set(['low', 'thin', 'endOver']); // 點估計過關、但還不能說會過關的三種
+// 每一個結果各自的終點表：畫面上那一份就是 S.ends；其他放法、其他配方的格子照那個配方自己填的規格算（一次不到 1 毫秒），
+// 規格改了就重算。不然同一個配方、同一個規格，主結果說「還不能說會過關」、旁邊的格子說「會過關」
+const endsMemo = new WeakMap();
+function endsNow(x, cand) {
+  if (x === S.result) return S.ends;
+  if (!S.kin || !S.pack || !cand?.product) return null;
+  const id = S.cands.find(c => c.cand === cand)?.id, sp = (id === undefined ? null : S.specsBy[id]) ?? {}, key = JSON.stringify(sp), m = endsMemo.get(x);
+  if (m?.key === key) return m.e;
+  let e = null;
+  try { e = endsOfRun({ cand, sim: x, product: cand.product, env, priors: S.priors, pack: S.pack, kin: S.kin, plan: x.plan, priorClass: cand === S.cands[S.pick]?.cand ? S.mix.priorClass || null : null, specs: sp }); } catch { e = null; }
+  endsMemo.set(x, { key, e });
+  return e;
+}
+function renderRange(r, got = rangeNow(r)) {
+  const el = $('sumRange'); if (!el) return;
+  if (!got) { el.innerHTML = ''; return; }
+  if (got.skip) { el.innerHTML = `<details class="why"><summary>${esc(T.rangeUnvalidated)}</summary><div><p class="why">${esc(L(got.skip))}</p></div></details>`; return; }
+  const iv = got.iv;
+  const gaps = (iv.gaps ?? []).map(g => `<p class="why">${gapTag(g.gapKind)} ${esc(L(g.what))}</p>`).join('');
+  el.innerHTML = iv.lo === null
+    ? `<details class="why"><summary>${esc(T.rangeNone)}</summary><div><p class="why">${esc(L(iv.why))}</p>${gaps}</div></details>`
+    : `<b>${esc(T.rangeIs(fix(Math.max(0, iv.lo), 1), fix(Math.min(110, iv.hi), 1), Math.round(iv.level * 100)))}</b>
+       <details class="why"><summary>${esc(T.rangeWhy)}</summary><div><p class="why">${esc(L(iv.why))}</p>${gaps}</div></details>`;
+}
 function renderSummary() {
   const r = S.result, f = r.final, left = f.remainingPct, b = baseDiffers() ? S.base.result : null, notes = [], ice = iced(r);
   // 最先出事的是結冰：結冰就是主結論。化學流失的百分比還照液態在算，退到下面當參考
   $('big').innerHTML = ice ? `<span class="word">${esc(T.frozen)}</span>` : left === null ? gapTag(leftGap(f), ' word') : `${left.toFixed(2)}<small>%</small>`;
   $('sumlab').textContent = ice ? T.freezeIn(dur(iceAt(r) * DAY)) : T.sumlab(r.plan.days, product.limitPct);
-  $('verdict').innerHTML = mark(f, true);
+  // 含量在範圍內不等於這一份藥沒事：別的終點算得出數字、卻沒有規格線可比的時候，
+  // 那一項是好是壞沒有人知道，所以整頁不給綠燈。胰島素就是這一種——含量 97.69%
+  // 在範圍內，可是聚集體算得出 0.36% 而聚集體沒有一體適用的上限。蛋白質藥的保存
+  // 期限實際上就是被聚集體決定的，只看含量亮綠燈，等於把最關鍵的那一項擋在視線外。
+  const unjudged = (S.ends?.table ?? []).filter(e => e.endpointId !== 'assay' && e.final !== null && e.limit === null);
+  // 點估計在下限以上、含模型誤差的區間下緣在下限以下：這不是「在範圍內」，是「還不能說會過關」（驗收：下緣破規格判定卻不變）
+  const range = ice ? null : rangeNow(r);
+  const jv = judge(r), cand = S.cands[S.pick]?.cand ?? null;
+  const eo = jv === 'endOver' ? endOverOf(S.ends) : null;
+  $('verdict').innerHTML = eo
+    ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictEndOverLong(eo.name, sig(eo.day, 4), eo.limit))}</span>`
+    : jv === 'thin'
+    ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictThinLong(cand.prior.refRate.n))}</span>`
+    : jv === 'low'
+    ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictRangeLow(fix(Math.max(0, range.iv.lo), 1), sig(product.limitPct, 3), Math.round(range.iv.level * 100)))}</span>`
+    : unjudged.length && seen(f) === 'within'
+    ? `<span class="verdict partial" style="--s:var(--mute)">${esc(T.verdictUnjudged(unjudged.map(e => e.name?.zh ?? e.name?.en ?? e.endpointId).join(T.sep)))}</span>`
+    : mark(f, true);
   if (ice) notes.push(left === null ? noLeftWhy() : T.iceNote(r.plan.days, left.toFixed(2))); // 結冰又算不出剩餘含量（缺安定性數據）：那一句也要寫，不然取樣表整欄的「我沒查到」沒有交代
   else {
     if (left === null) notes.push(noLeftWhy());
     if (r.daysToLimit !== null) notes.push(T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY))));
+    if (r.daysToLimit !== null && r.limitingAxis === 'temperature' && thinPrior(cand)) notes.push(T.outThin(cand.prior.refRate.n)); // 超出也一樣：天數是借來的 1 筆速率算的，要講
+    else if (S.long && S.long !== r && thinPrior(cand)) notes.push(T.noLongThin(cand.prior.refRate.n)); // 1 筆借來的速率不往三年後推
     else if (S.long && S.long !== r) notes.push(S.long.daysToLimit !== null ? T.keepGoing(Math.round(S.long.daysToLimit), axisShort(S.long.limitingAxis)) : seen(f) === 'partial' ? T.keepGoing3Only(haveOf(f)) : T.keepGoing3);
   }
   if (!ice && b && left !== null && b.final.remainingPct !== null && Math.abs(left - b.final.remainingPct) >= .005) notes.push(T.vsBase(left > b.final.remainingPct ? T.more : T.less, Math.abs(left - b.final.remainingPct).toFixed(2)));
   const gaps = axesGap(f, f.unknownAxes); if (gaps) notes.push(T.unknownAx(gaps));
+  // 判定那一行被區間佔走時，「別的終點沒有規格可比」那一條不可以跟著消失（胰島素兩條都中）
+  if (GRAY.has(jv) && unjudged.length) notes.push(T.unjudgedAlso(unjudged.map(e => e.name?.zh ?? e.name?.en ?? e.endpointId).join(T.sep)));
+  if (eo?.worst) notes.push(T.endOverWorst);
+  if (eo && thinPrior(cand)) notes.push(`${T.verdictThinLong(cand.prior.refRate.n)}${T.period}`.trimEnd()); // 判定那一行被終點佔走時，速率借來的那一條也要講
   $('sumnote').textContent = notes.join(T.gap);
+  renderRange(r, range ?? rangeNow(r));
 }
-const gradeOf = (r, id) => { const a = r.final.axes[id]; return id === 'freezing' && a.grade !== '—' && a.used !== null && r.thermal.model !== 'ambient' ? '算' : a.grade; }; // 艙外會不會結冰是熱模型算的；「不能結冰」這條界線才是文獻寫的
-const mark = (f, text = false) => { const v = seen(f), label = verdictText(f); return `<span class="verdict ${v}" style="--s:var(--${{ within: 'good', out: 'crit', unknown: 'mute', partial: 'mute' }[v]})"${text ? '' : ` title="${esc(label)}"`}>${text ? esc(label) : ''}</span>`; };
+const gradeOf = (r, id) => { const a = r.final.axes[id]; return honestGrade(S.cands[S.pick]?.cand, id, id === 'freezing' && a.grade !== '—' && a.used !== null && r.thermal.model !== 'ambient' ? '算' : a.grade); }; // 艙外會不會結冰是熱模型算的；「不能結冰」這條界線才是文獻寫的。借同類速率的溫度軸降成「理」（src/grade.js）
+const borrowedWhy = (r, id) => (gradeOf(r, id) !== r.final.axes[id].grade && borrowedGrade(S.cands[S.pick]?.cand, id) ? L(BORROWED_WHY) : ''); // 等級被降了才講為什麼
+const mark = (f, text = false, v = seen(f)) => { const label = v === 'low' ? T.verdictLow : v === 'thin' ? T.verdictThin : v === 'endOver' ? T.verdictEndOver : verdictText(f); return `<span class="verdict ${GRAY.has(v) ? 'partial' : v}" style="--s:var(--${{ within: 'good', out: 'crit', unknown: 'mute', partial: 'mute', low: 'mute', thin: 'mute' }[v]})"${text ? '' : ` title="${esc(label)}"`}>${text ? esc(label) : ''}</span>`; };
 function renderBase() {
   const d = baseDiffers(), bp = S.base.plan, same = bp.parts.join() === S.plan.parts.join();
   $('baseNote').textContent = d ? `${T.baseIs}${planName(bp)}${T.comma}${S.plan.days} ${T.dayU}${same ? '' : `${T.comma}${partsName(bp.parts)}`}` : T.sameBase;
@@ -976,7 +1246,7 @@ function renderAxes() {
     const tick = bu === null || na ? '' : `<b style="left:calc(${Math.min(100, bu * 100).toFixed(2)}% - 1px)" title="${esc(T.base)}"></b>`;
     const meter = a.used === null || na ? '<div class="meter none"></div>' : `<div class="meter${a.used >= 1 ? ' full' : ''}">${a.used > 0 ? `<i style="width:${Math.min(100, a.used * 100).toFixed(2)}%"></i>` : ''}${tick}</div>`;
     const cite = list => (list?.length ? `<br>${esc(T.src)}${list.map(srcLink).join(esc(T.sep))}` : '');
-    const said = g === '空' ? '' : `${esc(L(a.why))}${cite(a.sources)}`; // 「空」那幾格的原文就是「沒查到」，會跟「沒人量過」打架：沒有數字的列改由 gap 說是哪一種空、附出處
+    const said = g === '空' ? '' : `${borrowedWhy(r, ax.id) ? `${esc(borrowedWhy(r, ax.id))}<br>` : ''}${esc(L(a.why))}${cite(a.sources)}`; // 「空」那幾格的原文就是「沒查到」，會跟「沒人量過」打架：沒有數字的列改由 gap 說是哪一種空、附出處
     const why = a.used === null && !na ? `${esc(L(a.gap.why))}${cite(a.gap.sources)}${said && `<br>${said}`}` : said;
     const body = a.used === null ? `<details><summary>${esc(T.whyNone)}</summary><div class="why">${why}</div></details>` : `<div class="why">${why}</div>`;
     const per = slope === null || na || ax.id === 'freezing' ? '' : `${slope < 0 ? '−' : '+'}${sig(Math.abs(slope) * 100, 2)}%`;
@@ -984,6 +1254,92 @@ function renderAxes() {
   });
   $('axes').innerHTML = `<table><thead><tr><th>${esc(T.cAxis)}</th><th class="num">${esc(T.cUsed)}</th><th class="num">${esc(T.cDay)}</th><th>${esc(T.cGrade)}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${r.final.unknownAxes.length ? gapKey() : ''}${b ? `<p class="why">${esc(T.baseTick)}</p>` : ''}`;
 }
+// ── 含量以外的終點 ──
+// 報告多一塊表：每一列一個終點，最上面一句「最先出事的是哪一個終點、第幾天」。
+// 三件事畫面這一層非做不可（摺起來就等於沒講），判斷在 src/endpoints.js，這裡只負責排版：
+//   1. row.notes（規格線只能當參考、數字是換算出來的不是量到的）排在摺疊區「外面」。
+//   2. 兩種缺口分開標：沿用既有的 gapTag（◆ 沒人量過／◇ 我沒查到），而且不寫「缺數據」。
+//      標成「沒人量過」的列把證據（出處）也列出來——那一格是商機，沒有證據就不該這樣標。
+//   3. 三態的格子（這一趟有沒有發射振動）：false 是「確定沒有」、null 是「不知道」，兩者分開寫。
+const tri = v => (v === null || v === undefined ? T.endsTri.unknown : v ? T.endsTri.yes : T.endsTri.no);
+function endEvents(ev) { // 微粒那一列真正有內容的部分
+  if (!ev) return '';
+  const bits = [T.endsFreeze(ev.freezeThawCycles), T.endsFrozen(sig(ev.daysFrozen, 3)),
+    `${T.endsLaunch}${T.colon}${tri(ev.launchVibration)}`, `${T.endsLanding}${T.colon}${tri(ev.returnLanding)}`];
+  return `<div class="chips" style="margin-top:5px">${bits.map(x => `<i>${esc(x)}</i>`).join('')}</div>`;
+}
+function renderEndpoints() {
+  const box = $('ends'), head = $('endsFirst'), blk = $('endsBlk');
+  if (!box || !blk) return;
+  const e = S.ends;
+  if (!e || !e.table.length) { blk.dataset.empty = '1'; blk.hidden = true; box.innerHTML = ''; head.textContent = ''; return; }
+  blk.dataset.empty = ''; blk.hidden = S.step !== 3; // 同 renderAkin：只在第 3 步開
+  const nameOf = id => { const r = e.table.find(x => x.endpointId === id); return r ? L(r.name) : id; };
+  head.textContent = e.first ? T.endsFirst(nameOf(e.first.endpointId), sig(e.first.day, 4)) : T.endsNoFirst;
+  const cite = list => (list?.length ? `<br>${esc(T.src)}${list.map(srcLink).join(esc(T.sep))}` : '');
+  const rows = e.table.map(r => {
+    const u = unit(r.unit) ? ` ${unit(r.unit)}` : '';
+    const val = r.final === null
+      ? (r.grade === '—' ? esc(L(product.grades['—'].name)) : gapTag(r.gap.gapKind))
+      : esc(`${big(r.final, 4)}${u}`);
+    const lim = r.limit === null ? `<span class="why">${esc(T.endsNoLimit)}</span>` : esc(`${r.direction === 'down' ? '≥' : '≤'} ${big(r.limit, 4)}${u}`);
+    const day = r.daysToLimit === null ? '' : esc(sig(r.daysToLimit, 4));
+    const g = `<span class="g ${GRADE[r.grade].cls}" title="${esc(L(product.grades[r.grade].text))}">${esc(L(product.grades[r.grade].name))}</span>`;
+    // 非摺不可的那幾句：每一句自己一塊 .note，排在摺疊區外面
+    const pinned = r.notes.map(n => `<p class="note">${esc(L(n.text))}</p>`).join('');
+    const evidence = r.gap?.opportunity && r.gap.evidence.length ? `<p class="why">${esc(T.endsEvidence)}${r.gap.evidence.map(srcLink).join(esc(T.sep))}</p>` : '';
+    const also = r.extra?.limits?.pharmacopoeiaSplit && r.extra.limits.alsoApplies
+      ? `<p class="why">${esc(T.endsAlso)}${esc(`${L(r.extra.limits.alsoApplies.whose)}${T.colon}${r.extra.limits.alsoApplies.testId}`)}${cite([r.extra.limits.alsoApplies.note ? L(r.extra.limits.alsoApplies.note) : null].filter(Boolean))}</p>`
+      : '';
+    const why = `<div class="why">${esc(L(r.why))}${r.limitSource ? `<br>${esc(T.cSpec)}${T.colon}${esc(L(r.limitSource))}` : ''}${cite(r.sources)}</div>`;
+    const folded = `<details><summary>${esc(T.whyNone)}</summary>${why}</details>`;
+    const body = `${pinned}${evidence}${also}${endEvents(r.extra?.events)}${folded}`;
+    return `<tr class="top"><td><b>${esc(L(r.name))}</b></td><td class="num">${val}</td><td class="num">${lim}</td><td class="num">${day}</td><td>${g}</td></tr><tr class="sub"><td colspan="5">${body}</td></tr>`;
+  });
+  const bad = e.problems.length ? `<p class="why">${esc(T.endsProblem)}${esc(e.problems.map(x => `${x.where}${T.colon}${x.message}`).join(T.semi))}</p>` : '';
+  box.innerHTML = `<table><thead><tr><th>${esc(T.cEnd)}</th><th class="num">${esc(T.cNow)}</th><th class="num">${esc(T.cSpec)}</th><th class="num">${esc(T.cWhen)}</th><th>${esc(T.cGrade)}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${e.table.some(r => r.grade === '空') ? gapKey() : ''}${bad}${solidKinHtml()}`;
+}
+
+// 固態機轉判定（19 條 f(α)）：只有使用者聲明了固體（粉劑或凍乾）才出現。
+// 有固體自己的多點資料就跑 identify；沒有就照實說要什麼才能判。只是診斷，不回頭改任何終點。
+function solidKinHtml() {
+  const solid = S.cands[S.pick]?.cand?.solid ?? null;
+  if (!solid) return '';
+  const pts = solid.stability?.points ?? null;
+  if (!Array.isArray(pts) || !pts.length) return `<p class="why">${esc(T.skNeed)}</p>`;
+  try {
+    const diag = solidkinIdentify(pts);
+    if (!diag.best) return `<p class="why">${esc(T.skH)}${esc(T.colon)}${esc(L(diag.why))}</p>`;
+    const name = SOLIDKIN_MODELS[diag.best.id]?.name;
+    const tied = (diag.tied ?? []).map(t => (typeof t === 'string' ? t : t.id)).filter(id => id !== diag.best.id);
+    return `<p class="says">${esc(T.skBest(diag.best.id, name ? L(name) : '', tied.length))}</p>
+      <details class="why"><summary>${esc(T.skWhy)}</summary><div>${[L(diag.why), L(SK_AMBIGUITY), T.skCaveat].map(x => `<p class="why">${esc(x)}</p>`).join('')}</div></details>`;
+  } catch (err) { console.error('solidkin', err); return ''; }
+}
+
+// 算「含量以外的終點」。便宜（只是照算好的溫度歷程再跑一遍），所以在主執行緒算，不進 worker。
+// 算不出來不擋報告：整塊留空，其餘照舊
+// 終點表上面那兩格（每日最大劑量、降解產物總量規格）：跟著配方走，換配方不可以把上一個藥的劑量帶過去（驗收 B2 同一類的錯）
+const specsNow = () => S.specsBy[S.pid ?? ''] ?? {};
+function syncSpecs() { const sp = specsNow(); for (const [id, k] of [['e-dose', 'maxDailyDoseMg'], ['e-tot', 'totalDegradantPct']]) { const el = $(id); if (el && document.activeElement !== el) el.value = sp[k] ?? ''; } }
+function readSpecs() {
+  const bad = [], num = id => { const v = $(id)?.value.trim() ?? ''; return v === '' ? null : Number(v); };
+  const dose = num('e-dose'), tot = num('e-tot'), sp = {};
+  if (dose !== null) { if (Number.isFinite(dose) && dose > 0) sp.maxDailyDoseMg = dose; else bad.push('dose'); }
+  if (tot !== null) { if (Number.isFinite(tot) && tot > 0 && tot <= 100) sp.totalDegradantPct = tot; else bad.push('tot'); }
+  S.specsBy[S.pid ?? ''] = sp; S.specBad = bad; renderSpecMsg();
+  if (S.result) { computeEndpoints(S.result); steady(() => { renderResults(); renderAlts(); board?.draw(); }); } // 其他放法與看板的判定也看規格
+}
+// 不合法的值不默默丟掉：講出來（驗收 B3 同一類的錯）。換語言時照現在的狀態重寫
+function renderSpecMsg() {
+  const el = $('e-msg'); if (!el) return; const bad = S.specBad ?? [];
+  el.textContent = bad.length ? bad.map(k => T.eBad(k === 'dose' ? T.eDoseLbl : T.eTotLbl, k === 'dose' ? T.eBadDose : T.eBadTot)).join(' ') : T.eSpecNote; el.classList.toggle('bad', bad.length > 0);
+}
+function computeEndpoints(r) { // 規則在 src/ends-run.js（CLI 同一份）
+  try { S.ends = endsOfRun({ cand: S.cands[S.pick]?.cand ?? null, sim: r, product, env, priors: S.priors, pack: S.pack, kin: S.kin, plan: S.plan, priorClass: S.mix.priorClass || null, specs: specsNow() }); }
+  catch (err) { console.error('endpointsFor', err); S.ends = null; }
+}
+
 let vecPid = null; // 界線面是拿哪一個候選的 product 算的
 function ensureVector() { // 換了候選配方，安定性常數與下限都跟著換，界線面要用新的 product 重算；沒有自己的安定性數據就整張不畫——那張圖的高度就是等效溫度，畫出來等於拿原廠的數據講這個配方
   const host = $('vec'), none = S.cands[S.pick]?.cand?.dataSource === 'none';
@@ -1023,10 +1379,11 @@ const glued = (icon, text) => { const i = text.search(/[ ,，]/); return `<span 
 function renderAlts() {
   const now = keyOf(S.plan), rows = S.alts.map((a, i) => {
     const x = a.result, name = planName(a.plan), me = keyOf(a.plan) === now, tr = me ? '<tr class="now" data-here tabindex="-1">' : '<tr>'; if (!x) return `${tr}<td>${esc(name)}</td><td colspan="4" class="why">${esc(T.calc)}</td></tr>`; // data-here：按了「套用」之後鍵盤焦點停在這一列（見 holdFocus）
-    const left = x.final.remainingPct, v = seen(x.final), ice = iced(x), iceD = ice ? iceAt(x) : Infinity, lim = x.daysToLimit ?? Infinity, when = Math.min(lim, iceD); // 結冰可能早於算得出來的那幾軸（lim），也可能是唯一看得出來的一件事
-    const first = when < Infinity ? `${axisShort(iceD < lim ? 'freezing' : x.limitingAxis)}${T.comma}${T.after(dur(when * DAY))}` : v === 'within' ? T.never : v === 'partial' ? T.onlyNum(haveOf(x.final)) : T.verdict[x.final.verdict]; // 沒有數字的軸不能當成沒事
+    const left = x.final.remainingPct, v = judge(x), ice = iced(x), iceD = ice ? iceAt(x) : Infinity, lim = x.daysToLimit ?? Infinity, when = Math.min(lim, iceD); // 結冰可能早於算得出來的那幾軸（lim），也可能是唯一看得出來的一件事
+    const eo = v === 'endOver' ? endOverOf(endsNow(x, S.cands[S.pick]?.cand ?? null)) : null;
+    const first = when < Infinity ? `${axisShort(iceD < lim ? 'freezing' : x.limitingAxis)}${T.comma}${T.after(dur(when * DAY))}` : eo ? `${eo.name}${T.comma}${T.after(dur(eo.day * DAY))}` : v === 'within' ? T.never : v === 'low' ? T.verdictLow : v === 'thin' ? T.verdictThin : v === 'partial' ? T.onlyNum(haveOf(x.final)) : T.verdict[x.final.verdict]; // 沒有數字的軸不能當成沒事
     const range = `${fix(x.thermal.minC, 0)}${T.to}${fix(x.thermal.maxC, 0)}\u00a0°C`; // 欄位夠寬就自己一欄，不夠寬就寫在放法底下（index.html 的 .wo、.wn）
-    return `${tr}<td>${esc(name)}<div class="wn">${range}</div></td><td class="num">${ice ? esc(T.frozen) : left === null ? gapTag(leftGap(x.final)) : `${left.toFixed(2)}%`}</td><td class="num wo">${range}</td><td>${glued(mark(x.final), first)}</td><td>${me ? `<span class="kind m">${esc(T.nowUsing)}</span>` : `<button type="button" class="btn" data-apply="${i}">${esc(T.apply)}</button>`}</td></tr>`;
+    return `${tr}<td>${esc(name)}<div class="wn">${range}</div></td><td class="num">${ice ? esc(T.frozen) : left === null ? gapTag(leftGap(x.final)) : `${left.toFixed(2)}%`}</td><td class="num wo">${range}</td><td>${glued(mark(x.final, false, v), first)}</td><td>${me ? `<span class="kind m">${esc(T.nowUsing)}</span>` : `<button type="button" class="btn" data-apply="${i}">${esc(T.apply)}</button>`}</td></tr>`;
   });
   $('alts').innerHTML = `<table><thead><tr><th>${esc(T.cDesign)}<div class="wn">${esc(T.cTemp)}</div></th><th class="num">${esc(T.cLeft)}</th><th class="num wo">${esc(T.cTemp)}</th><th>${esc(T.cFirst)}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
@@ -1082,23 +1439,53 @@ function renderEnv() {
     <p class="why">${esc(T.snap(utc(utcMs(env.fetchedAt) / 1000)))}${OPEN ? '' : esc(T.gap + T.snapOnly)}</p>${OPEN ? `<div class="row2"><button type="button" class="btn" id="refresh"${S.msg?.[0] === 'wait' ? ' disabled' : ''}>${esc(T.refresh)}</button><span class="why" id="live" role="status" data-here tabindex="-1" style="align-self:center">${esc(msgText())}</span></div>` : ''}
     <details><summary>${esc(T.sources)}</summary><ul class="plain">${list.map(s => `<li>${esc(s.org)}${T.colon}<a href="${href(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul></details>`;
 }
-const assumptions = r => [...r.assumptions.map(L), ...product.model.assumptions.filter(a => !SUPERSEDED.has(a)).map(L), ...(env.saa?.boundary?.note ? [`${T.wx.saa}${T.colon}${L(env.saa.boundary.note)}`] : []), ...T.visual];
+const assumptions = r => [...r.assumptions.map(L), ...product.model.assumptions.filter(a => !SUPERSEDED.has(a)).map(L), ...(env.saa?.boundary?.note ? [`${T.wx.saa}${T.colon}${L(env.saa.boundary.note)}`] : []), ...(Number.isFinite(env.cabin?.humidityPct?.value) ? [T.rhAssume(env.cabin.humidityPct.value)] : []), ...T.visual];
 function renderAssume() { $('assume').innerHTML = `<ul class="plain">${assumptions(S.result).map(a => `<li>${esc(a)}</li>`).join('')}</ul>`; }
 function reportText() {
   const r = S.result, f = r.final, b = baseDiffers() ? S.base.result : null, o = [], E = r.environment, line = (k, v) => o.push(`  ${k}${T.colon}${v}`);
-  o.push(T.rTitle, `${T.rAt}${T.colon}${utc(Date.now() / 1000)}`, '', `[${T.rProduct}]`, `  ${L(product.name)}`, '', `[${T.rParts}]`, `  ${partsName(r.plan.parts)}${T.colon}${r.plan.parts.map(id => L(part(id).name)).join(T.semi)}`, '', `[${T.rDesign}]`);
+  const cand = S.cands[S.pick]?.cand ?? null;
+  o.push(T.rTitle, `${T.rAt}${T.colon}${utc(Date.now() / 1000)}`, `${T.rVer}${T.colon}${S.version ? T.rVerIs(S.version.build, S.version.date) : T.rVerDev}`, '', `[${T.rProduct}]`, `  ${L(product.name)}`, '');
+  // 安定性數據從哪來、組配方時借了什麼、哪個輸入沒用上：畫面上在候選卡與「這一份怎麼組的」，報告拿出去給別人看時也要帶著（驗收：報告少了關鍵警語）
+  if (cand) o.push(`[${T.rData}]`, `  ${T.cData}${T.colon}${fromLabel(cand)}`, ...(cand.ownRateDropped ? [`  ${L(cand.ownRateDropped)}`] : []), ...(cand.issues ?? []).filter(i => i.zh !== cand.ownRateDropped?.zh).map(i => `  - ${L(i)}`), ''); // 沒用上那一句已經寫在上面，不重複
+  o.push(`[${T.rParts}]`, `  ${partsName(r.plan.parts)}${T.colon}${r.plan.parts.map(id => L(part(id).name)).join(T.semi)}`, '', `[${T.rDesign}]`);
   line(T.where, planName(r.plan)); line(T.days, r.plan.days); line(T.sealed, r.plan.sealed ? T.sealedYes : T.sealedNo); line(T.start, utc(r.plan.startUnixS));
   const froze = iced(r); o.push('', `[${T.rResult}]`); // 最先出事的是結冰：跟畫面上的摘要一樣先寫結冰，化學流失的百分比退到後面當參考
   if (froze) { o.push(`  ${T.frozen}${T.colon}${T.freezeIn(dur(iceAt(r) * DAY))}`); if (f.remainingPct !== null) o.push(`  ${T.iceNote(r.plan.days, f.remainingPct.toFixed(2))}`); }
   else line(T.sumlab(r.plan.days, product.limitPct), f.remainingPct === null ? `${T.gapName[leftGap(f)]}${T.paren(noLeftWhy())}` : `${f.remainingPct.toFixed(2)}%`);
-  line(T.rVerdict, verdictText(f)); if (!froze && r.daysToLimit !== null) o.push(`  ${T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY)))}`);
+  const rg = froze ? null : rangeNow(r);
+  const jv = judge(r);
+  const eo = jv === 'endOver' ? endOverOf(S.ends) : null;
+  line(T.rVerdict, eo ? `${T.verdictEndOverLong(eo.name, sig(eo.day, 4), eo.limit)}${eo.worst ? `${T.period}${T.endOverWorst}` : ''}` : jv === 'thin' ? T.verdictThinLong(cand.prior.refRate.n) : jv === 'low' ? T.verdictRangeLow(fix(Math.max(0, rg.iv.lo), 1), sig(product.limitPct, 3), Math.round(rg.iv.level * 100)) : verdictText(f));
+  if (rg) { // 含模型誤差的區間：畫面給什麼，報告就寫什麼，連同為什麼
+    const iv = rg.iv;
+    o.push(`  ${rg.skip ? `${T.rRange}${T.colon}${T.rangeUnvalidated}` : iv.lo === null ? `${T.rRange}${T.colon}${T.rangeNone}` : T.rangeIs(fix(Math.max(0, iv.lo), 1), fix(Math.min(110, iv.hi), 1), Math.round(iv.level * 100))}`); // rangeIs 自己就帶「含模型誤差的區間」
+    o.push(`      ${L(rg.skip ?? iv.why)}`, ...(iv?.gaps ?? []).map(g => `      ${T.gapName[g.gapKind]}${T.colon}${L(g.what)}`));
+  }
+  if (!froze && r.daysToLimit !== null) o.push(`  ${T.first(axisShort(r.limitingAxis), T.after(dur(r.daysToLimit * DAY)))}`);
+  if (!froze && r.daysToLimit !== null && r.limitingAxis === 'temperature' && thinPrior(cand)) o.push(`  ${T.outThin(cand.prior.refRate.n)}`); // 畫面摘要有這一句，報告也要有
   line(T.eDoseTotal, `${sig(f.doseGy, 3)} Gy`); if (r.plan.where === 'outside') line(T.eThermal, `${fix(r.thermal.minC, 1)}${T.to}${fix(r.thermal.maxC, 1)} °C`);
   o.push('', `[${T.rAxes}]`);
   for (const ax of product.axes) { // 沒有數字的軸寫是哪一種空與理由；「空」那一格的原文就是「沒查到」，不再並列
     const a = f.axes[ax.id], g = gradeOf(r, ax.id), none = a.used === null && a.grade !== '—', v = a.grade === '—' ? L(product.grades['—'].name) : none ? T.gapName[a.gap.gapKind] : ax.id === 'freezing' ? (a.used ? T.frozen : T.notFrozen) : pct(a.used);
-    o.push(`  ${L(ax.name)}${T.colon}${v}${g === '空' ? '' : T.paren(L(product.grades[g].name))}`, ...(none ? [`      ${L(a.gap.why)}`] : []), ...(g === '空' ? [] : [`      ${L(a.why)}`]));
+    o.push(`  ${L(ax.name)}${T.colon}${v}${g === '空' ? '' : T.paren(L(product.grades[g].name))}`, ...(none ? [`      ${L(a.gap.why)}`] : []), ...(borrowedWhy(r, ax.id) ? [`      ${borrowedWhy(r, ax.id)}`] : []), ...(g === '空' ? [] : [`      ${L(a.why)}`]));
   }
   if (axesGap(f, f.unknownAxes)) o.push(`  ${GAP_KINDS.map(k => `${T.gapName[k]}${T.colon}${T.gapKey[k]}`).join(T.semi)}`);
+  // 含量以外的終點與證據強度：畫面上有、報告以前沒有（驗收 B10：拿報告出去的人看不到聚集體、降解產物，也看不到這份有幾成是推的）
+  const e = S.ends;
+  if (e?.table?.length) {
+    const nameOf = id => L(e.table.find(x => x.endpointId === id)?.name ?? { zh: id, en: id });
+    const sp = specsNow();
+    o.push('', `[${T.hEnds}]`, ...(sp.maxDailyDoseMg || sp.totalDegradantPct ? [`  ${T.rSpecs(sp.maxDailyDoseMg ?? null, sp.totalDegradantPct ?? null)}`] : []), `  ${e.first ? T.endsFirst(nameOf(e.first.endpointId), sig(e.first.day, 4)) : T.endsNoFirst}`);
+    for (const x of e.table) {
+      const u = unit(x.unit) ? ` ${unit(x.unit)}` : '';
+      const v = x.final === null ? (x.grade === '—' ? L(product.grades['—'].name) : T.gapName[x.gap.gapKind]) : `${big(x.final, 4)}${u}`;
+      line(L(x.name), `${v}${T.paren(x.limit === null ? T.endsNoLimit : `${x.direction === 'down' ? '≥' : '≤'} ${big(x.limit, 4)}${u}`)}${x.grade === '空' || x.grade === '—' ? '' : ` ${L(product.grades[x.grade].name)}`}`);
+    }
+  }
+  if (cand?.provenance) {
+    const m = lambdaOfResult({ limitingAxis: r.limitingAxis ?? null, provenance: cand.provenance, built: cand }), sp = spectrum(m.lambda);
+    o.push('', `[${T.rEvid}]`, `  ${sp.pct === null ? T.specNone : T.rEvidIs(sp.pct, m.from === 'worst' ? null : axisShort(m.from))}`, ...(sp.worseThanGuessing ? [`  ${T.specWorse}`] : []), ...(m.stabilityWhy ? [`  ${L(m.stabilityWhy)}`] : []));
+  }
   if (b) { o.push('', `[${T.rBase}]`); line(T.base, `${planName(b.plan)}${T.comma}${b.plan.days} ${T.dayU}${T.comma}${partsName(b.plan.parts)}`); line(T.cLeft, `${b.final.remainingPct === null ? T.gapName[leftGap(b.final)] : `${b.final.remainingPct.toFixed(2)}%`} → ${froze ? T.frozen : f.remainingPct === null ? T.gapName[leftGap(f)] : `${f.remainingPct.toFixed(2)}%`}`); }
   o.push('', `[${T.rEnv}]`); for (const [k, q] of [[T.eDose, E.doseRatePerDay], [T.eTemp, E.tempC], [T.ePress, E.pressurePa], [T.eG, E.g], [T.eUv, E.uvWm2]]) line(k, `${qv(q)}${T.paren(T.kind[q.kind])}`);
   o.push(`  ${T.snap(utc(utcMs(env.fetchedAt) / 1000))}`);
@@ -1107,7 +1494,7 @@ function reportText() {
   return o.join('\n');
 }
 function renderReport() { $('reportText').textContent = reportText(); $('copied').textContent = ''; }
-function renderResults() { renderSummary(); renderScreen(); renderVerdictLine(); renderPullTable(); renderBase(); renderAxes(); renderVector(); renderMatrix(); renderDrill(); renderEnv(); renderAssume(); renderReport(); renderChart(); renderFx(); }
+function renderResults() { renderSummary(); renderScreen(); renderVerdictLine(); renderPullTable(); renderBase(); renderAxes(); renderEndpoints(); renderVector(); renderMatrix(); renderDrill(); renderEnv(); renderAssume(); renderReport(); renderChart(); renderFx(); renderSpectrum(); }
 
 // ── 固定的字、表單 ──
 function renderPartsBoxes() {
@@ -1124,7 +1511,7 @@ function renderStatic() {
   T = UI[S.lang]; document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : 'en'; document.title = T.title;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t];
   $('lang').textContent = T.other; $('sub').textContent = T.sub(L(product.name)); renderLimitNote(); $('gl').setAttribute('aria-label', T.gl); $('daysN').setAttribute('aria-label', T.days);
-  renderPartsBoxes(); renderMixForm(); renderAkin(); renderSpectrum();
+  renderPartsBoxes(); renderMixForm(); renderAkin(); renderSpectrum(); renderSpecMsg();
   $('presets').innerHTML = `${Object.keys(PRESETS).map(k => `<button type="button" class="btn" data-preset="${k}">${esc(T.presets[k])}</button>`).join('')}<span id="partsNote" class="why" role="status" style="align-self:center"></span>`;
   $('where').innerHTML = ['cabin', 'cold', 'outside'].map(w => `<label><input type="radio" name="where" id="w-${w}" value="${w}"><span>${esc(T.wh[w])}</span></label>`).join('');
   $('finish').innerHTML = Object.entries(finishes.finishes).map(([id, f]) => `<option value="${id}">${esc(L(f.name))} · α ${f.alpha.value} · ε ${f.eps.value}</option>`).join('');
@@ -1135,9 +1522,50 @@ function renderStatic() {
   $('openNote').textContent = T.openNote(L(product.name));
   $('adv2').querySelector('summary').innerHTML = `<b>${esc(T.advLabel)}</b>${esc(T.advN(T.adv2.length))}<span>${esc(T.adv2.join(T.sep))}</span>`;
   $('whereNote').textContent = T.whereNote;
-  syncClock(); syncForm(); renderPulls();
+  syncClock(); syncForm(); renderPulls(); renderValid();
 }
-const noLeftWhy = () => (S.cands[S.pick]?.cand?.dataSource === 'none' ? T.noLeftCand : T.noLeft); // 沒有自己的安定性數據時，叫人去選「整瓶藥水」是錯的提示：那一層的溫度與結冰已經算不出來
+// 開場那張「它準不準」：拿 data/calib.json 的地面回驗（每個藥只餵第 353 天以前的實測，
+// 預測窗外每一個實測時間點），畫成預測對實測的散點。沒有資料就整塊不出現，不畫空殼。
+// 窗取 353 天：那一格藥最多（38 個藥、70 點），而且「拿一年內的數據推一年之後」正是使用者會做的事。
+const VALID_WINDOW = 353;
+function renderValid() {
+  const box = $('valid'); if (!box) return;
+  const c = S.calib;
+  const pts = c?.rows?.filter?.(r => r.method === 'engine' && r.basis === 'initial' && r.windowDays === VALID_WINDOW && r.predictedPct !== null && r.observedPct !== null) ?? [];
+  if (!pts.length) { box.innerHTML = ''; return; }
+  const flat = new Map((c.rows ?? []).filter(r => r.method === 'flat' && r.basis === 'initial' && r.windowDays === VALID_WINDOW && r.predictedPct !== null).map(r => [`${r.seriesId}|${r.tDays}`, r]));
+  let win = 0, lose = 0, tie = 0;
+  for (const q of pts) { const f = flat.get(`${q.seriesId}|${q.tDays}`); if (!f) continue; const a = Math.abs(q.errorPp), b = Math.abs(f.errorPp); if (Math.abs(a - b) <= 1e-9) tie++; else if (a < b) win++; else lose++; }
+  const mae = pts.reduce((t2, q) => t2 + Math.abs(q.errorPp), 0) / pts.length;
+  const series = new Set(pts.map(q => q.seriesId)).size;
+  // 三種用法分開講驗到哪裡（驗收：首頁只公布有長期數據的那一種，讀起來像三種都驗過）
+  const priorRows = (c.rows ?? []).filter(r => r.method === 'prior' && r.basis === 'initial');
+  const priorAll = new Set(priorRows.map(r => r.nameEn)).size, priorGot = new Set(priorRows.filter(r => r.predictedPct !== null && r.observedPct !== null).map(r => r.nameEn)).size;
+  const nLo = c.noiseFloorPp?.low ?? 5.6, nHi = c.noiseFloorPp?.high ?? 19.9;
+  // 座標：兩軸同刻度（0 到 110），對角線就是 45 度，±雜訊帶才不會歪
+  const W = 430, H = 300, M = { l: 43, r: 10, t: 8, b: 34 }, lo = 0, hi = 110;
+  const X = v => M.l + (v - lo) / (hi - lo) * (W - M.l - M.r), Y = v => H - M.b - (v - lo) / (hi - lo) * (H - M.t - M.b);
+  const band = `${X(lo)},${Y(lo + nLo)} ${X(hi - nLo)},${Y(hi)} ${X(hi)},${Y(hi)} ${X(hi)},${Y(hi - nLo)} ${X(lo + nLo)},${Y(lo)} ${X(lo)},${Y(lo)}`;
+  const ticks = [0, 25, 50, 75, 100];
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T.validAria(pts.length))}" style="width:100%;height:auto;display:block">
+    <polygon points="${band}" fill="var(--mute)" opacity=".16"/>
+    <line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="var(--mute)" stroke-dasharray="4 3" stroke-width="1"/>
+    ${ticks.map(v => `<line x1="${X(v)}" y1="${Y(lo)}" x2="${X(v)}" y2="${Y(lo) + 4}" stroke="var(--mute)"/><text x="${X(v)}" y="${Y(lo) + 16}" text-anchor="middle" font-size="10.5" fill="var(--mute)">${v}</text>`).join('')}
+    ${ticks.map(v => `<line x1="${X(lo) - 4}" y1="${Y(v)}" x2="${X(lo)}" y2="${Y(v)}" stroke="var(--mute)"/><text x="${X(lo) - 7}" y="${Y(v) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--mute)">${v}</text>`).join('')}
+    <text x="${(X(lo) + X(hi)) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--ink)">${esc(T.validX)}</text>
+    <text x="12" y="${(Y(lo) + Y(hi)) / 2}" text-anchor="middle" font-size="11" fill="var(--ink)" transform="rotate(-90 12 ${(Y(lo) + Y(hi)) / 2})">${esc(T.validY)}</text>
+    ${pts.map(q => `<circle cx="${X(Math.min(hi, q.observedPct))}" cy="${Y(Math.min(hi, q.predictedPct))}" r="3" fill="var(--ink)" opacity=".5"><title>${esc(`${q.nameEn} · ${T.dayN(q.tDays)}`)}</title></circle>`).join('')}
+  </svg>`;
+  box.innerHTML = `<h3 class="sub">${esc(T.validH)}</h3><p class="lead" style="margin:2px 0 6px">${esc(T.validLead)}</p>${svg}
+    <p class="note" style="margin:6px 0 0"><b>${esc(T.validSays(pts.length, series, sig(mae, 2)))}</b>${T.gap}${esc(T.validVsFlat(win, lose, tie))}</p>
+    <p class="why" style="margin:5px 0 0">${esc(T.validNoise(nLo, nHi))}</p>
+    <p class="why" style="margin:5px 0 0">${esc(T.validTier)}</p>
+    <p class="why" style="margin:5px 0 0">${esc(T.validByWindow(byWindow(c)))}</p>
+    <p class="why" style="margin:5px 0 0">${esc(T.validUses(series, priorGot, priorAll))}</p>
+    <details style="margin-top:5px"><summary>${esc(T.validHow)}</summary><p class="why">${esc(T.validHowBody)}</p></details>`;
+}
+// 填了半衰期卻沒用上（D3）：不能說「沒有自己的安定性數據」，使用者明明填了；理由在候選卡上那一句
+const noLeftWhy = () => { const c = S.cands[S.pick]?.cand; return c?.dataSource === 'none' ? (c.ownRateDropped ? T.noLeftDropped : T.noLeftCand) : T.noLeft; }; // 沒有自己的安定性數據時，叫人去選「整瓶藥水」是錯的提示：那一層的溫度與結冰已經算不出來
 function syncForm() {
   const p = S.plan, out = p.where === 'outside';
   for (const q of product.parts) { const box = $(`p-${q.id}`); if (box) box.checked = p.parts.includes(q.id); } // 剛換候選配方時勾選框還是上一份的（renderPartsBoxes 還沒重畫）：少掉的那一層沒有框，不能當成一定在
@@ -1151,7 +1579,8 @@ function syncForm() {
 }
 function wire() {
   $('steps').addEventListener('click', e => { const n = e.target.closest('[data-go]')?.dataset.go; if (n) setStep(+n); });
-  $('goRun').addEventListener('click', () => setStep(3)); $('goOwn').addEventListener('click', () => setStep(1));
+  $('goRun').addEventListener('click', () => setStep(3)); $('goOwn').addEventListener('click', () => { // 「放我自己的配方」直接打開自己配的那一區、游標放在藥名格（驗收：以前只跳到第一步，自己配的那一區還是收著的）
+    setStep(1, false); $('advMix').open = true; const box = $('m-seek'); if (box) { box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); } });
   $('go2').addEventListener('click', () => setStep(2)); $('go3').addEventListener('click', () => setStep(3));
   $('back2').addEventListener('click', () => setStep(1)); $('back3').addEventListener('click', () => setStep(2));
   $('pulls').addEventListener('change', e => { if (e.target.id === 'pullDays') setPulls(e.target.value); });
@@ -1197,6 +1626,8 @@ function wire() {
   if ('IntersectionObserver' in window) { const seen = new Map(), io = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.intersectionRatio); $('more').hidden = S.step !== 3 || Math.max(...seen.values()) >= .5; }, { root: $('view'), threshold: [0, .25, .5, .75, 1] }); io.observe($('chart')); io.observe($('wx')); } // 太空天氣那一頁的圖在 #wx，其他分頁在 #chart，沒顯示的那一個算 0
   $('lang').addEventListener('click', () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lab-lang', S.lang); } catch { /* 存不了就算了 */ } steady(() => { renderStatic(); renderWx(); board?.draw(true); if (S.result) { renderResults(); renderAlts(); tele = ''; moved(true); } }); });
   $('tabs').addEventListener('click', e => { const k = e.target.dataset.tab; if (!k) return; S.tab = k; for (const el of $('tabs').children) el.setAttribute('aria-selected', el.dataset.tab === k); e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); renderChart(); });
+  for (const id of ['e-dose', 'e-tot']) $(id).addEventListener('change', readSpecs);
+  $('endsCsv').addEventListener('click', () => { if (S.ends) saveFile(`space-lab-endpoints-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(endpointRows(S.ends), ENDPOINT_COLS), 'text/csv'); });
   $('play').addEventListener('click', () => setPlaying(!S.playing)); $('now').addEventListener('click', goNow);
   $('mapBtn').addEventListener('click', () => { const big = $('side').classList.toggle('big'); $('mapBtn').setAttribute('aria-expanded', big); $('mapKey').hidden = !big; }); $('speed').addEventListener('change', e => { S.speed = +e.target.value; });
   $('alts').addEventListener('click', e => { const i = e.target.dataset.apply; if (i !== undefined) { const a = S.alts[+i].plan; setPlan({ where: a.where, ...(a.where === 'outside' ? { finish: a.finish, insulationMm: a.insulationMm } : {}) }); } });
@@ -1206,6 +1637,8 @@ function wire() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pick) { const box = $(b.dataset.which === 'active' ? 'm-seek' : 'm-oseek'); box.value = b.dataset.pick; S.mix.picks = null; return void seekDrug(b.dataset.which); }
     if (b.id === 'intakeOpen') return $('m-file').click();
+    if (b.id === 'stabOpen') return $('m-stab').click();
+    if (b.id === 'stabTpl') return saveFile('space-lab-stability-template.csv', STABILITY_TEMPLATE, 'text/csv');
     if (b.id === 'intakeTpl') return saveFile('space-lab-formulation-template.csv', INTAKE_TEMPLATE, 'text/csv');
     if (b.id === 'intakeSave') return saveFile(`space-lab-formulation-${new Date().toISOString().slice(0, 10)}.json`, toIntakeJson(S.mix), 'application/json');
     if (b.id === 'mixSeek') return void seekDrug('active');
@@ -1215,8 +1648,9 @@ function wire() {
     const d = b.dataset.drop; if (d !== undefined) { S.mix.others.splice(+d, 1); steady(renderMixForm); }
   });
   $('mixForm').addEventListener('change', e => { // 選了檔案：讀完就把 input 清掉，同一個檔案才選得了第二次
-    if (e.target.id !== 'm-file') return;
-    const f = e.target.files?.[0]; e.target.value = ''; if (f) void runIntake(f);
+    if (e.target.id !== 'm-file' && e.target.id !== 'm-stab') return;
+    const which = e.target.id, f = e.target.files?.[0]; e.target.value = '';
+    if (f) void (which === 'm-stab' ? runStability(f) : runIntake(f));
   });
   $('mixForm').addEventListener('keydown', e => { if (e.key === 'Enter' && String(e.target.id).startsWith('m-')) { e.preventDefault(); if (e.target.id === 'm-seek') seekDrug('active'); else if (e.target.id === 'm-oseek') seekDrug('other'); } });
   $('newCand').addEventListener('click', e => { if (e.target.id === 'addCand') addCand(); });
@@ -1241,9 +1675,27 @@ function wire() {
 // ── 開始 ──
 async function start(saved = {}) {
   try {
-    const [pj, ej, fj, kj, rj] = await Promise.all(['insulin', 'env', 'finishes', 'koh', 'prior'].map(async n => { const res = await fetch(new URL(`../data/${n}.json`, import.meta.url)); if (!res.ok) throw new Error(`${n}.json ${res.status}`); return res.json(); }));
-    raw = { product: pj, env: ej, finishes: fj }; product = loadProduct(pj); env = loadEnv(ej); finishes = loadFinishes(fj); S.koh = loadKoh(kj); S.priors = loadPriors(rj);
+    const [pj, ej, fj, kj, rj, ckj] = await Promise.all(['insulin', 'env', 'finishes', 'koh', 'prior', 'pack'].map(async n => { const res = await fetch(new URL(`../data/${n}.json`, import.meta.url)); if (!res.ok) throw new Error(`${n}.json ${res.status}`); return res.json(); }));
+    raw = { product: pj, env: ej, finishes: fj }; product = loadProduct(pj); env = loadEnv(ej); finishes = loadFinishes(fj); S.koh = loadKoh(kj); S.priors = loadPriors(rj); S.pack = loadPack(ckj);
   } catch (err) { $('sumnote').textContent = `資料載入失敗 / Data failed to load: ${err.message}`; return; }
+  // 非一級模型與分級表的資料檔。載不起來不擋整頁：只是「含量以外的終點」那一塊不出現
+  // （endpointsFor 收到空的 data 時，project() 會回「空」並講明是哪個模型沒有載入）
+  try {
+    const got = await Promise.all(Object.entries(DATA_FILES).map(async ([kind, file]) => {
+      const res = await fetch(new URL(`../data/${file}.json`, import.meta.url));
+      if (!res.ok) throw new Error(`${file}.json ${res.status}`);
+      const json = await res.json();
+      return [kind, kind === 'potency' ? loadPotency(json) : loadKin(json, MODEL_SPECS[kind])];
+    }));
+    S.kin = Object.fromEntries(got);
+  } catch (err) { console.error('kin', err); S.kin = null; }
+  // 地面回驗的誤差表（data/calib.json）：開場那張「它準不準」的散點圖、與預測區間都吃它。載不起來就兩塊都不出現
+  try {
+    const res = await fetch(new URL('../data/calib.json', import.meta.url));
+    if (!res.ok) throw new Error(`calib.json ${res.status}`);
+    S.calib = await res.json();
+  } catch (err) { console.error('calib', err); S.calib = null; }
+  S.version = await getJson('version').catch(() => null); // dev/pages.sh 發佈時寫的（是哪一個版本、哪一天）；本機開發沒有這個檔，報告寫「開發版」
   tiers = [...new Set(product.parts.map(p => p.layer.zh))];
   const all = product.parts.map(p => p.id);
   const safe = p => { try { const n = normalizePlan({ parts: p.parts, where: p.where, finish: p.finish, insulationMm: p.insulationMm, days: p.days, sealed: p.sealed }, { product, env, finishes }); return { parts: all.filter(id => n.parts.includes(id)), where: n.where, container: 'vial', finish: n.finish, insulationMm: Math.round(n.insulationMm), days: Math.round(n.days), sealed: n.sealed }; } catch { return null; } };

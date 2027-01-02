@@ -166,6 +166,10 @@ const PAT = {
     '胰島素', '生長激素', '抗體', '升糖素', '胜肽', '蛋白'),
   betalactam: re('penicillin', 'cillin\\b', '\\bcef', '\\bceph', 'penem\\b', 'aztreonam', 'beta-lactam', 'β-lactam', '青黴素', '盤尼西林', '頭孢', '培南', '內醯胺'),
   nucleoside: re('citabine\\b', 'cytarabine', 'vudine\\b', 'ciclovir\\b', 'cyclovir\\b', 'arabinoside', 'nucleoside', 'nucleotide', 'ribavirin', 'mrna\\b', '核苷', '核酸'),
+  // 寡核苷酸：用世界衛生組織國際非專利藥名的字尾（反義寡核苷酸是 -rsen，小干擾 RNA 是 -siran），不是憑藥名猜機轉。
+  // 注意 nucleoside 那一條本來就會命中 oligonucleotide 裡的 nucleotide、也會命中「寡核苷酸」裡的「核苷」，
+  // 所以下面那條規則的 rank 必須比名稱規則小，否則同級打架會變成「分不出來」
+  oligo: re('rsen\\b', 'siran\\b', 'antisense', 'oligonucleotide', 'oligodeoxynucleotide', '反義', '寡核苷酸', '小干擾'),
   oxidizable: re('epinephrine', 'adrenaline', 'noradrenaline', 'norepinephrine', 'dopamine', 'dobutamine', 'isoprenaline', 'isoproterenol', 'morphine', 'ascorb', 'catechol', 'phenol', 'captopril', 'lipoic', 'cannabidiol',
     '腎上腺素', '多巴胺', '嗎啡', '抗壞血酸', '維生素 ?c', '兒茶酚', '酚'),
   ester: re('aspirin', 'acetylsalicyl', 'procaine\\b', 'tetracaine', 'benzocaine', 'chloroprocaine', 'cocaine', 'atropine', 'pilocarpine', 'esmolol', 'remifentanil', 'succinate\\b', 'acetate\\b', 'ester',
@@ -174,6 +178,20 @@ const PAT = {
     '利多卡因', '布比卡因', '乙醯胺酚', '普拿疼', '氯黴素', '醯胺'),
 };
 const GROUP_TO_CLASS = { ester: 'sm-ester', amide: 'sm-amide', peptide: 'sm-amide', oxidizable: 'sm-oxidizable', phenol: 'sm-oxidizable', catechol: 'sm-oxidizable', thiol: 'sm-oxidizable', betalactam: 'sm-betalactam', 'beta-lactam': 'sm-betalactam', nucleoside: 'sm-nucleoside' };
+// groups.js 從 SMILES 認出來的官能基 → 類別。比 GROUP_TO_CLASS（使用者自己填的那一欄）多四個，
+// 因為結構比對認得出來、但使用者不會自己打的幾種。每一個為什麼這樣對，見 docs/結構歸類.md：
+//   enediol   抗壞血酸那一型，烯二醇就是被氧化的那一格      disulfide 硫辛酸那一型，雙硫鍵是氧化還原中心
+//   lactone   內酯水解就是酯水解                            carbamate 胺甲酸酯屬醯胺那一族（既有的名稱規則 PAT.amide 本來就收 carbamate）
+const STRUCTURE_TO_CLASS = { ...GROUP_TO_CLASS, enediol: 'sm-oxidizable', disulfide: 'sm-oxidizable', lactone: 'sm-ester', carbamate: 'sm-amide' };
+// 給 why 用的短名。這裡刻意不 import groups.js：分類這條路要站得住腳，不該為了一句說明把 SMILES 解析器也拖進來
+const GROUP_WORD = {
+  betalactam: bi('β-內醯胺（四員環上的醯胺）', 'a beta-lactam (an amide in a four-membered ring)'), 'beta-lactam': bi('β-內醯胺', 'a beta-lactam'),
+  nucleoside: bi('核苷的糖苷鍵', 'a nucleoside glycosidic bond'), catechol: bi('兒茶酚', 'a catechol'), enediol: bi('烯二醇', 'an ene-diol'),
+  thiol: bi('巰基', 'a thiol'), disulfide: bi('雙硫鍵', 'a disulfide'), ester: bi('酯鍵', 'an ester bond'), lactone: bi('內酯', 'a lactone'),
+  amide: bi('醯胺鍵', 'an amide bond'), carbamate: bi('胺甲酸酯', 'a carbamate'), peptide: bi('胜肽鍵', 'a peptide bond'),
+  phenol: bi('酚羥基', 'a phenolic hydroxyl'), oxidizable: bi('容易氧化的結構', 'a readily oxidised group'),
+};
+const groupWord = (g, lang) => GROUP_WORD[g]?.[lang] ?? g;
 
 /** 把各種形狀的 product 整理成分類看得懂的特徵。認得 data/insulin.json 那種、cands.js 的 spec，以及隨手寫的 { name, modality, dosageForm } */
 function features(product) {
@@ -184,12 +202,15 @@ function features(product) {
   const mw = [product.mw, product.molecularWeight, product.molecularWeightDa].find(isNum) ?? null;
   const groups = (Array.isArray(product.functionalGroups) ? product.functionalGroups : [])
     .filter(isText).map(s => s.trim().toLowerCase());
+  // groups.js 從 SMILES 認出來的官能基（[primary, ...also]）。沒有 SMILES 就是空陣列，走的路跟以前一模一樣
+  const structureGroups = (Array.isArray(product.structureGroups) ? product.structureGroups : [])
+    .filter(isText).map(s => s.trim().toLowerCase());
   const form = [product.dosageForm, product.form, product.container, product.spec?.container].filter(isText).join(' ').toLowerCase();
   const modality = isText(product.modality) ? product.modality.trim().toLowerCase() : null;
   // data/insulin.json 用 model.protein 記「有效成分是哪個蛋白」；cands.js 傳進來的 product 也有
   const proteinField = isText(product.model?.protein) ? product.model.protein : (isText(product.protein) ? product.protein : null);
   return freeze({
-    text: bits, lower: bits.toLowerCase(), mw, groups, form, modality, proteinField,
+    text: bits, lower: bits.toLowerCase(), mw, groups, structureGroups, form, modality, proteinField,
     declaredClass: isText(product.priorClass) ? product.priorClass : (isText(product.classId) ? product.classId : null),
     aggregationProne: typeof product.aggregationProne === 'boolean' ? product.aggregationProne : null,
     hasOwnStability: isObj(product.stability) || isObj(product.spec?.stability) || isNum(product.model?.kRefPerMonth?.value),
@@ -221,6 +242,19 @@ export const PRIOR_RULES = freeze([
         : ' For a protein in aqueous solution the limit reached first over long storage is usually aggregation and fibrillation rather than covalent chemical degradation, so the primary class is the aggregation one and the chemical class is listed under alsoApplies, which is where a number has to come from.')) },
   { id: 'group', rank: 3, classId: f => GROUP_TO_CLASS[f.groups.find(g => GROUP_TO_CLASS[g])], test: f => f.groups.some(g => GROUP_TO_CLASS[g]),
     why: f => bi(`配方自己填了官能基「${f.groups.filter(g => GROUP_TO_CLASS[g]).join('、')}」。`, `The formulation states the functional group(s) "${f.groups.filter(g => GROUP_TO_CLASS[g]).join(', ')}".`) },
+  // 從 SMILES 認出來的官能基。跟 group 同樣是 rank 3：兩邊指到不同類別時，classify 本來就會回「分不出來」並列候選，不替使用者挑。
+  // 名稱規則（rank 4–6）原樣留著當備援：沒有 SMILES、讀不懂、或分子量 1000 以上時，走的還是名稱那條路
+  { id: 'structure', rank: 3, classId: f => STRUCTURE_TO_CLASS[f.structureGroups.find(g => STRUCTURE_TO_CLASS[g])],
+    test: f => f.structureGroups.some(g => STRUCTURE_TO_CLASS[g]),
+    why: f => { const hit = f.structureGroups.filter(g => STRUCTURE_TO_CLASS[g]); return bi(
+      `結構裡有${hit.map(g => groupWord(g, 'zh')).join('、')}（從 SMILES 比對出來的，指得出是哪幾個原子），不是只有名稱看起來像。`,
+      `The structure contains ${hit.map(g => groupWord(g, 'en')).join(', ')}, matched against the SMILES so the atoms can be pointed at, rather than inferred from the name alone.`); } },
+  // 寡核苷酸放 rank 3（比名稱規則決定性、比劑型與蛋白質那兩條不決定性）：
+  // 比 name-nucleoside 的 rank 4 小，才不會被「小分子核苷」那一條接走；又不去碰 rank 0–2，
+  // 所以既有的藥（胰島素、疫苗、脂質體、懸液、各種小分子）分到哪一類一個都沒變。
+  // 脫醯胺那一類刻意沒有名稱規則：藥名看不出身上有沒有 Asn-Gly，只能由 priorClass 指定。
+  { id: 'name-oligo', rank: 3, classId: () => 'na-oligo', test: f => PAT.oligo.test(f.text),
+    why: () => bi('名稱看起來是寡核苷酸（反義寡核苷酸的 -rsen、小干擾 RNA 的 -siran 這類字尾）：壞的是序列上某一個位置——去嘌呤、骨架水解、硫代磷酸酯脫硫，不是整條分子一起掉。', 'The name looks like an oligonucleotide (stems such as -rsen for an antisense oligonucleotide or -siran for a small interfering RNA): what fails is one position along the sequence - depurination, backbone hydrolysis, phosphorothioate desulfurisation - rather than the whole molecule at once.') },
   { id: 'name-betalactam', rank: 4, classId: () => 'sm-betalactam', test: f => PAT.betalactam.test(f.text),
     why: () => bi('名稱看起來是 β-內醯胺（青黴素／頭孢／培南）：四員環一開藥效就沒了。', 'The name looks like a beta-lactam (a penicillin, cephalosporin or carbapenem): once the four-membered ring opens the activity is gone.') },
   { id: 'name-nucleoside', rank: 4, classId: () => 'sm-nucleoside', test: f => PAT.nucleoside.test(f.text),

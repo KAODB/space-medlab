@@ -1,0 +1,442 @@
+{
+ "schema": "kin/1",
+ "kind": "carrier",
+ "what": {
+  "zh": "脂質體與脂質奈米粒的載體參數：磷脂水解成溶血磷脂的速率、包封的藥漏出來的速率、粒徑漂移，以及文獻成員第 0 天的粒徑。數字全部抄自 dev/補數/B4-findings.json，一筆都沒有自己估。藥本身穩不穩不在這一份：那由呼叫端用藥自己的類別先驗算。",
+  "en": "Carrier parameters for liposomes and lipid nanoparticles: the rate at which phospholipid hydrolyses to lysophospholipid, the rate at which encapsulated drug leaks out, the drift in particle size, and the day-0 size of the literature members. Every number is transcribed from the B4 findings file (B4-findings.json) and none is estimated here. The chemical stability of the drug itself is not in this file; the caller projects that from the prior for the drug own class."
+ },
+ "generatedBy": "A5，2027-01-01，從 dev/補數/B4-findings.json 的 records 抄錄（彙總值由 loadKin 重算對帳）",
+ "sources": {
+  "langmuir2024hbv": {
+   "text": "Langmuir 2024;40:12264-75，doi 10.1021/acs.langmuir.4c01403（PMID 38804272，摘要）",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38804272/"
+  },
+  "foods2026lut": {
+   "text": "Foods 2026;15(3):539，doi 10.3390/foods15030539（PMID 41683126，PMC12896970）",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12896970/"
+  },
+  "foods2025pae": {
+   "text": "Foods 2025;14(12):2030，doi 10.3390/foods14122030（PMID 40565639，PMC12191921）",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12191921/"
+  }
+ },
+ "classes": {
+  "nano-carrier": {
+   "refTempC": 4,
+   "params": {
+    "lipidHydrolysisPerMonth": {
+     "value": 0.0006832494515475302,
+     "unit": "每月（一級速率常數 k）",
+     "sourceIds": [
+      "langmuir2024hbv"
+     ],
+     "note": {
+      "zh": "血紅素微脂粒（人工紅血球）在 4 °C 量到的兩個時間點各算一個 k，取幾何平均。兩個值差到三倍（4 年剩 98.1%、7.2 年剩 90.4%），原文自己說游離脂肪酸會把 pH 拉低、反過來加速水解，所以這不是乾淨的一級反應，這個數字只當量級看。而且那一批維持在 pH 6.5——磷脂水解最穩的谷底——換成別的 pH 只會更快，所以它是下界，不是代表值。唯一的組成是二棕櫚醯磷脂醯膽鹼＋膽固醇＋聚乙二醇脂質；沒有膽固醇、沒有聚乙二醇脂質的脂質體沒查到。",
+      "en": "Two time points measured at 4 C for haemoglobin vesicles (artificial red cells) each give a k, and the geometric mean is taken. The two differ by a factor of three (98.1% intact after 4 years, 90.4% after 7.2 years); the paper itself notes that free fatty acid lowers the pH and thereby accelerates the hydrolysis further, so this is not a clean first-order process and the figure should be read as an order of magnitude. That batch also held pH 6.5, the floor of the hydrolysis rate, so any other pH is faster: this is a lower bound rather than a representative value. The only composition available is dipalmitoylphosphatidylcholine with cholesterol and a PEG-lipid; liposomes without cholesterol and without a PEG-lipid were not found."
+     },
+     "n": 2
+    },
+    "leakPerMonth": {
+     "value": 0.15997610842632293,
+     "unit": "每月（一級速率常數 k）",
+     "sourceIds": [
+      "foods2026lut",
+      "foods2025pae"
+     ],
+     "note": {
+      "zh": "三筆 4 °C 的滲漏速率取幾何平均（葉黃素脂質體兩種固醇、丹皮酚脂質體一種）。這三筆包的全是插在雙層膜裡的親脂小分子，載體是不飽和大豆卵磷脂、沒有聚乙二醇脂質；上市的脂質體藥是飽和鏈＋膽固醇＋聚乙二醇脂質、藥主動載在內水相，「從膜裡跑掉」跟「從內水相穿出去」不是同一個機制。拿這個數字算上市產品會高估很多，能安全類推的只有相對順序。包在內水相的親水藥物每月漏幾 %，沒查到。",
+      "en": "The geometric mean of three leakage rates at 4 C (lutein liposomes with either of two sterols, and paeonol liposomes). All three carry a lipophilic small molecule embedded in the bilayer, in unsaturated soybean lecithin with no PEG-lipid; marketed liposomal drugs use saturated chains with cholesterol and a PEG-lipid and load the drug actively into the inner aqueous phase, and escaping from the bilayer is not the same mechanism as crossing out of the inner aqueous phase. Applied to a marketed product this figure overestimates the loss by a wide margin, and only the relative ordering transfers safely. For a hydrophilic drug in the inner aqueous phase, the percent leaking per month was not found."
+     },
+     "n": 3
+    },
+    "eaLeakKJ": {
+     "value": null,
+     "unit": "kJ/mol",
+     "gapKind": "notFound",
+     "sourceIds": [
+      "foods2026lut"
+     ],
+     "note": {
+      "zh": "沒查到。沒有一篇直接報滲漏的活化能；唯一能兩點推算的是葉黃素脂質體（4 °C 對 37 °C），推出 6.5 與 10.0 kJ/mol，低到不像熱活化過程（磷脂水解是 53–64 kJ/mol），意思是那兩篇量到的衰減主因多半不是滲漏，而是葉黃素自己氧化或量測方式。拿去當活化能會讓高溫的預測整個偏掉，所以留 null：包封率那一條只要跨出參考溫度 ±2 °C 就回「空」，不拿別的活化能頂替。",
+      "en": "Not found. No paper reports an activation energy for leakage. The only two-temperature estimate available comes from the lutein liposomes at 4 C against 37 C and gives 6.5 and 10.0 kJ/mol, far below any thermally activated process (phospholipid hydrolysis is 53-64 kJ/mol), which suggests the decline those papers measured was driven by something other than leakage, most likely oxidation of the lutein itself or the assay. Using it as an activation energy would skew every warm-temperature projection, so it is left null: the encapsulation row returns a blank as soon as the run leaves the reference temperature by more than 2 C, rather than borrowing an activation energy from elsewhere."
+     },
+     "n": 0
+    },
+    "sizeDriftNmPerMonth": {
+     "value": 7.648637567240324,
+     "unit": "奈米／月",
+     "sourceIds": [
+      "foods2025pae"
+     ],
+     "note": {
+      "zh": "兩筆 4 °C 放 30 天的粒徑漂移取幾何平均（丹皮酚脂質體兩種固醇），當成線性漂移。25 °C 的漂移沒查到寫成數字的：有做 25 °C 的幾篇都只把它畫在圖裡。粒徑漂移也沒有任何活化能，所以跨出參考溫度 ±2 °C 就回「空」。",
+      "en": "The geometric mean of two size-drift figures measured over 30 days at 4 C (paeonol liposomes with either of two sterols), treated as a linear drift. Drift at 25 C was not found as a number: the papers that measured it show it only in figures. There is also no activation energy for size drift, so the row returns a blank as soon as the run leaves the reference temperature by more than 2 C."
+     },
+     "n": 2
+    },
+    "r0Nm": {
+     "value": 84.92774811567772,
+     "unit": "奈米",
+     "sourceIds": [
+      "foods2025pae"
+     ],
+     "note": {
+      "zh": "兩筆丹皮酚脂質體第 0 天的粒徑取幾何平均，原文同一句就有、沒有換算。這是文獻那兩種脂質體的起始粒徑，不是使用者自己那一瓶的：呼叫端給了 ctx.r0Nm 就用使用者的，沒給才退到這一格，並在說明裡講明退過。",
+      "en": "The geometric mean of the day-0 diameters of the two paeonol liposomes, read from the same sentence of the paper with no conversion. This is the starting size of those two liposomes in the literature, not of the product in front of the user: when the caller supplies ctx.r0Nm that value is used, and this cell is the fallback, stated as such in the explanation."
+     },
+     "n": 2
+    }
+   },
+   "members": [
+    {
+     "compound": {
+      "zh": "血紅素微脂粒（人工紅血球）的膜脂",
+      "en": "Membrane lipid of haemoglobin vesicles (artificial red cells)"
+     },
+     "conditions": {
+      "zh": "脂質組成：二棕櫚醯磷脂醯膽鹼（DPPC，飽和雙醯基）／膽固醇／1,5-O-二十六烷基-N-琥珀醯-L-麩胺酸（DHSG）／聚乙二醇 5000-二硬脂醯磷脂醯乙醇胺（DSPE-PEG5000）——有膽固醇、有聚乙二醇脂質、鏈是飽和的。包封物：純化濃縮的血紅素水溶液（包在內水相，不是插在膜裡）。分散在生理食鹽水中、去氧狀態，原文量到整批分散液在 4 °C 放 6 年、25 °C 放 2 年、40 °C 放 3 個月期間都維持 pH 6.5（緩衝能力來自血紅素本身）。終點是液相層析質譜量到的「完整脂質剩餘百分比」，主要降解產物是溶血磷脂醯膽鹼與棕櫚酸，即 DPPC 酯鍵水解。 這一筆取的是4 °C 放 4 年那個時間點。",
+      "en": "Lipid composition: dipalmitoylphosphatidylcholine (DPPC, saturated diacyl) / cholesterol / 1,5-O-dihexadecyl-N-succinyl-L-glutamate (DHSG) / PEG5000-distearoylphosphatidylethanolamine (DSPE-PEG5000) - cholesterol present, PEG-lipid present, acyl chains saturated. Payload: a purified, concentrated haemoglobin solution in the inner aqueous phase, not embedded in the bilayer. Dispersed in saline and deoxygenated; the paper reports that the dispersion held pH 6.5 through 6 years at 4 C, 2 years at 25 C and 3 months at 40 C, buffered by the haemoglobin itself. The endpoint is the percent of intact lipid remaining by liquid chromatography-mass spectrometry; the main degradation products were lysophosphatidylcholine and palmitic acid, i.e. ester hydrolysis of DPPC. This record takes the 4 C for 4 years time point."
+     },
+     "tempC": 4,
+     "values": {
+      "lipidHydrolysisPerMonth": 0.000399642
+     },
+     "reported": "The calculated % remaining of intact lipids of Hb-V were 98.1% after 4 years and 90.4% after 7.2 years at 4 °C, 95.8% after 1 year and 86.7% after 2 years at 25 °C, and 85.6% after 6 months at 40 °C. The main degradation products were lyso-PC and palmitic acid which are hydrolyzed at the ester bond of DPPC.",
+     "conversion": "完整脂質剩餘 98.1%，放 1461.0 天＝48.000 個月（一年算 365.25 天、一個月算 30.4375 天）；當成一級反應 k = −ln(0.981)／48.000 = 0.000399642 每月，換算成每月新生成的溶血磷脂約 100×(1−e^(−k)) = 0.0400%。",
+     "source": "langmuir2024hbv",
+     "where": {
+      "zh": "摘要（全文在 ACS 付費牆後，Europe PMC 查無開放取用版本）",
+      "en": "Abstract only; the full text is behind the ACS paywall and Europe PMC lists no open-access copy"
+     },
+     "readLevel": "abstract",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "血紅素微脂粒（人工紅血球）的膜脂",
+      "en": "Membrane lipid of haemoglobin vesicles (artificial red cells)"
+     },
+     "conditions": {
+      "zh": "脂質組成：二棕櫚醯磷脂醯膽鹼（DPPC，飽和雙醯基）／膽固醇／1,5-O-二十六烷基-N-琥珀醯-L-麩胺酸（DHSG）／聚乙二醇 5000-二硬脂醯磷脂醯乙醇胺（DSPE-PEG5000）——有膽固醇、有聚乙二醇脂質、鏈是飽和的。包封物：純化濃縮的血紅素水溶液（包在內水相，不是插在膜裡）。分散在生理食鹽水中、去氧狀態，原文量到整批分散液在 4 °C 放 6 年、25 °C 放 2 年、40 °C 放 3 個月期間都維持 pH 6.5（緩衝能力來自血紅素本身）。終點是液相層析質譜量到的「完整脂質剩餘百分比」，主要降解產物是溶血磷脂醯膽鹼與棕櫚酸，即 DPPC 酯鍵水解。 這一筆取的是4 °C 放 7.2 年那個時間點。",
+      "en": "Lipid composition: dipalmitoylphosphatidylcholine (DPPC, saturated diacyl) / cholesterol / 1,5-O-dihexadecyl-N-succinyl-L-glutamate (DHSG) / PEG5000-distearoylphosphatidylethanolamine (DSPE-PEG5000) - cholesterol present, PEG-lipid present, acyl chains saturated. Payload: a purified, concentrated haemoglobin solution in the inner aqueous phase, not embedded in the bilayer. Dispersed in saline and deoxygenated; the paper reports that the dispersion held pH 6.5 through 6 years at 4 C, 2 years at 25 C and 3 months at 40 C, buffered by the haemoglobin itself. The endpoint is the percent of intact lipid remaining by liquid chromatography-mass spectrometry; the main degradation products were lysophosphatidylcholine and palmitic acid, i.e. ester hydrolysis of DPPC. This record takes the 4 C for 7.2 years time point."
+     },
+     "tempC": 4,
+     "values": {
+      "lipidHydrolysisPerMonth": 0.00116812
+     },
+     "reported": "The calculated % remaining of intact lipids of Hb-V were 98.1% after 4 years and 90.4% after 7.2 years at 4 °C, 95.8% after 1 year and 86.7% after 2 years at 25 °C, and 85.6% after 6 months at 40 °C. The main degradation products were lyso-PC and palmitic acid which are hydrolyzed at the ester bond of DPPC.",
+     "conversion": "完整脂質剩餘 90.4%，放 2629.8 天＝86.400 個月（一年算 365.25 天、一個月算 30.4375 天）；當成一級反應 k = −ln(0.904)／86.400 = 0.00116812 每月，換算成每月新生成的溶血磷脂約 100×(1−e^(−k)) = 0.1167%。",
+     "source": "langmuir2024hbv",
+     "where": {
+      "zh": "摘要（全文在 ACS 付費牆後，Europe PMC 查無開放取用版本）",
+      "en": "Abstract only; the full text is behind the ACS paywall and Europe PMC lists no open-access copy"
+     },
+     "readLevel": "abstract",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "血紅素微脂粒（人工紅血球）的膜脂",
+      "en": "Membrane lipid of haemoglobin vesicles (artificial red cells)"
+     },
+     "conditions": {
+      "zh": "脂質組成：二棕櫚醯磷脂醯膽鹼（DPPC，飽和雙醯基）／膽固醇／1,5-O-二十六烷基-N-琥珀醯-L-麩胺酸（DHSG）／聚乙二醇 5000-二硬脂醯磷脂醯乙醇胺（DSPE-PEG5000）——有膽固醇、有聚乙二醇脂質、鏈是飽和的。包封物：純化濃縮的血紅素水溶液（包在內水相，不是插在膜裡）。分散在生理食鹽水中、去氧狀態，原文量到整批分散液在 4 °C 放 6 年、25 °C 放 2 年、40 °C 放 3 個月期間都維持 pH 6.5（緩衝能力來自血紅素本身）。終點是液相層析質譜量到的「完整脂質剩餘百分比」，主要降解產物是溶血磷脂醯膽鹼與棕櫚酸，即 DPPC 酯鍵水解。 這一筆取的是25 °C 放 1 年那個時間點。",
+      "en": "Lipid composition: dipalmitoylphosphatidylcholine (DPPC, saturated diacyl) / cholesterol / 1,5-O-dihexadecyl-N-succinyl-L-glutamate (DHSG) / PEG5000-distearoylphosphatidylethanolamine (DSPE-PEG5000) - cholesterol present, PEG-lipid present, acyl chains saturated. Payload: a purified, concentrated haemoglobin solution in the inner aqueous phase, not embedded in the bilayer. Dispersed in saline and deoxygenated; the paper reports that the dispersion held pH 6.5 through 6 years at 4 C, 2 years at 25 C and 3 months at 40 C, buffered by the haemoglobin itself. The endpoint is the percent of intact lipid remaining by liquid chromatography-mass spectrometry; the main degradation products were lysophosphatidylcholine and palmitic acid, i.e. ester hydrolysis of DPPC. This record takes the 25 C for 1 year time point."
+     },
+     "tempC": 25,
+     "values": {
+      "lipidHydrolysisPerMonth": 0.00357563
+     },
+     "reported": "The calculated % remaining of intact lipids of Hb-V were 98.1% after 4 years and 90.4% after 7.2 years at 4 °C, 95.8% after 1 year and 86.7% after 2 years at 25 °C, and 85.6% after 6 months at 40 °C. The main degradation products were lyso-PC and palmitic acid which are hydrolyzed at the ester bond of DPPC.",
+     "conversion": "完整脂質剩餘 95.8%，放 365.2 天＝12.000 個月（一年算 365.25 天、一個月算 30.4375 天）；當成一級反應 k = −ln(0.958)／12.000 = 0.00357563 每月，換算成每月新生成的溶血磷脂約 100×(1−e^(−k)) = 0.3569%。",
+     "source": "langmuir2024hbv",
+     "where": {
+      "zh": "摘要（全文在 ACS 付費牆後，Europe PMC 查無開放取用版本）",
+      "en": "Abstract only; the full text is behind the ACS paywall and Europe PMC lists no open-access copy"
+     },
+     "readLevel": "abstract",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "血紅素微脂粒（人工紅血球）的膜脂",
+      "en": "Membrane lipid of haemoglobin vesicles (artificial red cells)"
+     },
+     "conditions": {
+      "zh": "脂質組成：二棕櫚醯磷脂醯膽鹼（DPPC，飽和雙醯基）／膽固醇／1,5-O-二十六烷基-N-琥珀醯-L-麩胺酸（DHSG）／聚乙二醇 5000-二硬脂醯磷脂醯乙醇胺（DSPE-PEG5000）——有膽固醇、有聚乙二醇脂質、鏈是飽和的。包封物：純化濃縮的血紅素水溶液（包在內水相，不是插在膜裡）。分散在生理食鹽水中、去氧狀態，原文量到整批分散液在 4 °C 放 6 年、25 °C 放 2 年、40 °C 放 3 個月期間都維持 pH 6.5（緩衝能力來自血紅素本身）。終點是液相層析質譜量到的「完整脂質剩餘百分比」，主要降解產物是溶血磷脂醯膽鹼與棕櫚酸，即 DPPC 酯鍵水解。 這一筆取的是25 °C 放 2 年那個時間點。",
+      "en": "Lipid composition: dipalmitoylphosphatidylcholine (DPPC, saturated diacyl) / cholesterol / 1,5-O-dihexadecyl-N-succinyl-L-glutamate (DHSG) / PEG5000-distearoylphosphatidylethanolamine (DSPE-PEG5000) - cholesterol present, PEG-lipid present, acyl chains saturated. Payload: a purified, concentrated haemoglobin solution in the inner aqueous phase, not embedded in the bilayer. Dispersed in saline and deoxygenated; the paper reports that the dispersion held pH 6.5 through 6 years at 4 C, 2 years at 25 C and 3 months at 40 C, buffered by the haemoglobin itself. The endpoint is the percent of intact lipid remaining by liquid chromatography-mass spectrometry; the main degradation products were lysophosphatidylcholine and palmitic acid, i.e. ester hydrolysis of DPPC. This record takes the 25 C for 2 years time point."
+     },
+     "tempC": 25,
+     "values": {
+      "lipidHydrolysisPerMonth": 0.00594651
+     },
+     "reported": "The calculated % remaining of intact lipids of Hb-V were 98.1% after 4 years and 90.4% after 7.2 years at 4 °C, 95.8% after 1 year and 86.7% after 2 years at 25 °C, and 85.6% after 6 months at 40 °C. The main degradation products were lyso-PC and palmitic acid which are hydrolyzed at the ester bond of DPPC.",
+     "conversion": "完整脂質剩餘 86.7%，放 730.5 天＝24.000 個月（一年算 365.25 天、一個月算 30.4375 天）；當成一級反應 k = −ln(0.867)／24.000 = 0.00594651 每月，換算成每月新生成的溶血磷脂約 100×(1−e^(−k)) = 0.5929%。",
+     "source": "langmuir2024hbv",
+     "where": {
+      "zh": "摘要（全文在 ACS 付費牆後，Europe PMC 查無開放取用版本）",
+      "en": "Abstract only; the full text is behind the ACS paywall and Europe PMC lists no open-access copy"
+     },
+     "readLevel": "abstract",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "血紅素微脂粒（人工紅血球）的膜脂",
+      "en": "Membrane lipid of haemoglobin vesicles (artificial red cells)"
+     },
+     "conditions": {
+      "zh": "脂質組成：二棕櫚醯磷脂醯膽鹼（DPPC，飽和雙醯基）／膽固醇／1,5-O-二十六烷基-N-琥珀醯-L-麩胺酸（DHSG）／聚乙二醇 5000-二硬脂醯磷脂醯乙醇胺（DSPE-PEG5000）——有膽固醇、有聚乙二醇脂質、鏈是飽和的。包封物：純化濃縮的血紅素水溶液（包在內水相，不是插在膜裡）。分散在生理食鹽水中、去氧狀態，原文量到整批分散液在 4 °C 放 6 年、25 °C 放 2 年、40 °C 放 3 個月期間都維持 pH 6.5（緩衝能力來自血紅素本身）。終點是液相層析質譜量到的「完整脂質剩餘百分比」，主要降解產物是溶血磷脂醯膽鹼與棕櫚酸，即 DPPC 酯鍵水解。 這一筆取的是40 °C 放 6 個月那個時間點。",
+      "en": "Lipid composition: dipalmitoylphosphatidylcholine (DPPC, saturated diacyl) / cholesterol / 1,5-O-dihexadecyl-N-succinyl-L-glutamate (DHSG) / PEG5000-distearoylphosphatidylethanolamine (DSPE-PEG5000) - cholesterol present, PEG-lipid present, acyl chains saturated. Payload: a purified, concentrated haemoglobin solution in the inner aqueous phase, not embedded in the bilayer. Dispersed in saline and deoxygenated; the paper reports that the dispersion held pH 6.5 through 6 years at 4 C, 2 years at 25 C and 3 months at 40 C, buffered by the haemoglobin itself. The endpoint is the percent of intact lipid remaining by liquid chromatography-mass spectrometry; the main degradation products were lysophosphatidylcholine and palmitic acid, i.e. ester hydrolysis of DPPC. This record takes the 40 C for 6 months time point."
+     },
+     "tempC": 40,
+     "values": {
+      "lipidHydrolysisPerMonth": 0.0259142
+     },
+     "reported": "The calculated % remaining of intact lipids of Hb-V were 98.1% after 4 years and 90.4% after 7.2 years at 4 °C, 95.8% after 1 year and 86.7% after 2 years at 25 °C, and 85.6% after 6 months at 40 °C. The main degradation products were lyso-PC and palmitic acid which are hydrolyzed at the ester bond of DPPC.",
+     "conversion": "完整脂質剩餘 85.6%，放 182.6 天＝6.000 個月（一年算 365.25 天、一個月算 30.4375 天）；當成一級反應 k = −ln(0.856)／6.000 = 0.0259142 每月，換算成每月新生成的溶血磷脂約 100×(1−e^(−k)) = 2.5581%。",
+     "source": "langmuir2024hbv",
+     "where": {
+      "zh": "摘要（全文在 ACS 付費牆後，Europe PMC 查無開放取用版本）",
+      "en": "Abstract only; the full text is behind the ACS paywall and Europe PMC lists no open-access copy"
+     },
+     "readLevel": "abstract",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "丹皮酚脂質體（用齊墩果酸取代膽固醇）",
+      "en": "Paeonol liposomes with oleanolic acid replacing cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂 10.25 mg/mL ＋齊墩果酸 0.82 mg/mL 取代膽固醇＋吐溫 80 0.22 wt%（微流體製備）；沒有聚乙二醇脂質，大豆卵磷脂是不飽和的。包封物：丹皮酚（paeonol），親脂性小分子，在膜裡。避光放 30 天，分散在去離子水，原文沒有寫緩衝液與 pH。「保留率」的量法是透析 6 小時去掉游離藥，再用甲醇破膜、HPLC 測仍被包住的丹皮酚佔投料總量的比例。第 0 天的基準用的是同一篇 3.3 節那個最佳化配方的包封率 64.61 ± 0.42%；認定是同一個配方的依據是兩處的粒徑對得上（3.3 節 102.65 ± 2.55 nm，儲存試驗第 0 天 102.57 nm）。",
+      "en": "Lipid composition: soybean lecithin at 10.25 mg/mL plus oleanolic acid at 0.82 mg/mL in place of cholesterol plus Tween 80 at 0.22 wt%, made by microfluidics; no PEG-lipid, and the soybean lecithin is unsaturated. Payload: paeonol, a lipophilic small molecule, in the bilayer. Held in the dark for 30 days in deionised water; the paper states no buffer or pH. Retention was measured by dialysing for 6 hours to remove free drug, then breaking the vesicles with methanol and measuring by HPLC the paeonol still encapsulated as a fraction of the amount charged. The day-0 baseline is the 64.61 +/- 0.42% encapsulation efficiency of the optimised formulation in section 3.3 of the same paper; the grounds for treating it as the same formulation are that the sizes agree (102.65 +/- 2.55 nm in section 3.3 against 102.57 nm at day 0 of the storage test)."
+     },
+     "tempC": 4,
+     "values": {
+      "leakPerMonth": 0.0319027
+     },
+     "reported": "At 4 °C, PAE-ONLs showed a minimal size increase (from 102.57 nm to 108.97 nm) compared to PAE-CNLs (from 70.32 nm to 79.20 nm). Similarly, PAE-ONLs demonstrated superior paeonol retention (62.61%) at 4 °C compared to PAE-CNLs (57.31%). Storage at 25 °C resulted in lower retention rates of 47.1% and 34.07% for PAE-ONLs and PAE-CNLs, respectively.",
+     "conversion": "第 0 天包封率 64.61%、第 30 天保留 62.61%；保留比 = 62.61/64.61 = 0.96905；一級滲漏 k = −ln(0.96905)／(30/30.4375) = 0.0319027 每月，即每月漏 3.14%。",
+     "source": "foods2025pae",
+     "where": {
+      "zh": "全文 3.4 節儲存安定性那一段（第 0 天的包封率 64.61 ± 0.42% 與粒徑 102.65 ± 2.55 nm 在 3.3 節）",
+      "en": "Full text, the storage-stability paragraph of section 3.4; the day-0 encapsulation efficiency of 64.61 +/- 0.42% and size of 102.65 +/- 2.55 nm are in section 3.3"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "葉黃素脂質體（用植物固醇油酸酯取代膽固醇）",
+      "en": "Lutein liposomes with phytosterol oleate ester replacing cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂（不飽和的大豆磷脂醯膽鹼為主）＋植物固醇油酸酯（POE）取代膽固醇；沒有聚乙二醇脂質。包封物：葉黃素 0.3 mg/mL，是親脂性類胡蘿蔔素，靠疏水作用插在雙層膜裡，不在內水相。避光、水相、原文沒有寫緩衝液種類與 pH。包封率的定義是 EE% =（1 − 游離葉黃素濃度／投料總葉黃素）×100%，分母是投料量不是當下實測總量，所以這個終點把「漏出來」與「葉黃素本身氧化」混在一起。 注意：原文把 0.3 與 0.5 mg/mL 兩個濃度的包封率都寫成 95.69 ± 1.02%，同一個數字出現兩次，看起來是原文筆誤，這裡照 0.3 mg/mL 那一欄用。",
+      "en": "Lipid composition: soybean lecithin (mainly unsaturated soy phosphatidylcholine) plus phytosterol oleate ester in place of cholesterol; no PEG-lipid. Payload: lutein at 0.3 mg/mL, a lipophilic carotenoid held in the bilayer by hydrophobic interaction, not in the inner aqueous phase. Kept in the dark, aqueous; the paper does not state the buffer or the pH. Encapsulation efficiency is defined as EE% = (1 - free lutein concentration / total lutein charged) x 100%, so the denominator is the amount charged rather than a measured total, and the endpoint mixes leakage with oxidation of the lutein itself. Note: the paper prints 95.69 +/- 1.02% for both the 0.3 and the 0.5 mg/mL concentration, the same value twice, which looks like an error in the paper; this record uses it as the 0.3 mg/mL value."
+     },
+     "tempC": 4,
+     "values": {
+      "leakPerMonth": 0.327521
+     },
+     "reported": "After 30 days of storage at 4 °C and 37 °C, the encapsulation efficiency of LUT in LUT-Lip (0.3 mg/mL) decreased to 61.14 ± 1.62% and 53.35 ± 1.41%, respectively, while those in LUT-P-Lip were 69.29 ± 0.50% and 57.32 ± 1.01%, respectively. … Higher EE was observed at LUT concentrations of 0.3 mg/mL and 0.5 mg/mL, with LUT-Lip achieving 89.96% and 91.44 ± 1.00%, respectively. When POE was used as a substitute for cholesterol, EE increased to 95.69 ± 1.02% and 95.69 ± 1.02% at 0.3 mg/mL and 0.5 mg/mL, respectively.",
+     "conversion": "第 0 天包封率 95.69%、第 30 天 69.29%；保留比 = 69.29/95.69 = 0.72411。當成一級滲漏 k = −ln(0.72411)／(30/30.4375) = 0.327521 每月，即每月漏掉 100×(1−e^(−k)) = 27.93%。",
+     "source": "foods2026lut",
+     "where": {
+      "zh": "全文 3.2 節儲存安定性那一段（第 0 天的包封率在 3.1 節、圖 1C）",
+      "en": "Full text, the storage-stability paragraph of section 3.2; the day-0 encapsulation efficiency is in section 3.1 and Figure 1C"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "葉黃素脂質體（含膽固醇）",
+      "en": "Lutein liposomes with cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂（不飽和的大豆磷脂醯膽鹼為主）＋膽固醇；沒有聚乙二醇脂質。包封物：葉黃素 0.3 mg/mL，是親脂性類胡蘿蔔素，靠疏水作用插在雙層膜裡，不在內水相。避光、水相、原文沒有寫緩衝液種類與 pH。包封率的定義是 EE% =（1 − 游離葉黃素濃度／投料總葉黃素）×100%，分母是投料量不是當下實測總量，所以這個終點把「漏出來」與「葉黃素本身氧化」混在一起。",
+      "en": "Lipid composition: soybean lecithin (mainly unsaturated soy phosphatidylcholine) plus cholesterol; no PEG-lipid. Payload: lutein at 0.3 mg/mL, a lipophilic carotenoid held in the bilayer by hydrophobic interaction, not in the inner aqueous phase. Kept in the dark, aqueous; the paper does not state the buffer or the pH. Encapsulation efficiency is defined as EE% = (1 - free lutein concentration / total lutein charged) x 100%, so the denominator is the amount charged rather than a measured total, and the endpoint mixes leakage with oxidation of the lutein itself."
+     },
+     "tempC": 4,
+     "values": {
+      "leakPerMonth": 0.391831
+     },
+     "reported": "After 30 days of storage at 4 °C and 37 °C, the encapsulation efficiency of LUT in LUT-Lip (0.3 mg/mL) decreased to 61.14 ± 1.62% and 53.35 ± 1.41%, respectively, while those in LUT-P-Lip were 69.29 ± 0.50% and 57.32 ± 1.01%, respectively. … Higher EE was observed at LUT concentrations of 0.3 mg/mL and 0.5 mg/mL, with LUT-Lip achieving 89.96% and 91.44 ± 1.00%, respectively. When POE was used as a substitute for cholesterol, EE increased to 95.69 ± 1.02% and 95.69 ± 1.02% at 0.3 mg/mL and 0.5 mg/mL, respectively.",
+     "conversion": "第 0 天包封率 89.96%、第 30 天 61.14%；保留比 = 61.14/89.96 = 0.67964。當成一級滲漏 k = −ln(0.67964)／(30/30.4375) = 0.391831 每月，即每月漏掉 100×(1−e^(−k)) = 32.42%。",
+     "source": "foods2026lut",
+     "where": {
+      "zh": "全文 3.2 節儲存安定性那一段（第 0 天的包封率在 3.1 節、圖 1C）",
+      "en": "Full text, the storage-stability paragraph of section 3.2; the day-0 encapsulation efficiency is in section 3.1 and Figure 1C"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "丹皮酚脂質體（用齊墩果酸取代膽固醇）",
+      "en": "Paeonol liposomes with oleanolic acid replacing cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂 10.25 mg/mL ＋齊墩果酸 0.82 mg/mL 取代膽固醇＋吐溫 80 0.22 wt%（微流體製備）；沒有聚乙二醇脂質，大豆卵磷脂是不飽和的。包封物：丹皮酚（paeonol），親脂性小分子，在膜裡。避光放 30 天，分散在去離子水，原文沒有寫緩衝液與 pH。「保留率」的量法是透析 6 小時去掉游離藥，再用甲醇破膜、HPLC 測仍被包住的丹皮酚佔投料總量的比例。第 0 天的基準用的是同一篇 3.3 節那個最佳化配方的包封率 64.61 ± 0.42%；認定是同一個配方的依據是兩處的粒徑對得上（3.3 節 102.65 ± 2.55 nm，儲存試驗第 0 天 102.57 nm）。",
+      "en": "Lipid composition: soybean lecithin at 10.25 mg/mL plus oleanolic acid at 0.82 mg/mL in place of cholesterol plus Tween 80 at 0.22 wt%, made by microfluidics; no PEG-lipid, and the soybean lecithin is unsaturated. Payload: paeonol, a lipophilic small molecule, in the bilayer. Held in the dark for 30 days in deionised water; the paper states no buffer or pH. Retention was measured by dialysing for 6 hours to remove free drug, then breaking the vesicles with methanol and measuring by HPLC the paeonol still encapsulated as a fraction of the amount charged. The day-0 baseline is the 64.61 +/- 0.42% encapsulation efficiency of the optimised formulation in section 3.3 of the same paper; the grounds for treating it as the same formulation are that the sizes agree (102.65 +/- 2.55 nm in section 3.3 against 102.57 nm at day 0 of the storage test)."
+     },
+     "tempC": 25,
+     "values": {
+      "leakPerMonth": 0.320706
+     },
+     "reported": "At 4 °C, PAE-ONLs showed a minimal size increase (from 102.57 nm to 108.97 nm) compared to PAE-CNLs (from 70.32 nm to 79.20 nm). Similarly, PAE-ONLs demonstrated superior paeonol retention (62.61%) at 4 °C compared to PAE-CNLs (57.31%). Storage at 25 °C resulted in lower retention rates of 47.1% and 34.07% for PAE-ONLs and PAE-CNLs, respectively.",
+     "conversion": "第 0 天包封率 64.61%、第 30 天保留 47.1%；保留比 = 47.1/64.61 = 0.72899；一級滲漏 k = −ln(0.72899)／(30/30.4375) = 0.320706 每月，即每月漏 27.44%。",
+     "source": "foods2025pae",
+     "where": {
+      "zh": "全文 3.4 節儲存安定性那一段（第 0 天的包封率 64.61 ± 0.42% 與粒徑 102.65 ± 2.55 nm 在 3.3 節）",
+      "en": "Full text, the storage-stability paragraph of section 3.4; the day-0 encapsulation efficiency of 64.61 +/- 0.42% and size of 102.65 +/- 2.55 nm are in section 3.3"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "葉黃素脂質體（用植物固醇油酸酯取代膽固醇）",
+      "en": "Lutein liposomes with phytosterol oleate ester replacing cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂（不飽和的大豆磷脂醯膽鹼為主）＋植物固醇油酸酯（POE）取代膽固醇；沒有聚乙二醇脂質。包封物：葉黃素 0.3 mg/mL，是親脂性類胡蘿蔔素，靠疏水作用插在雙層膜裡，不在內水相。避光、水相、原文沒有寫緩衝液種類與 pH。包封率的定義是 EE% =（1 − 游離葉黃素濃度／投料總葉黃素）×100%，分母是投料量不是當下實測總量，所以這個終點把「漏出來」與「葉黃素本身氧化」混在一起。 注意：原文把 0.3 與 0.5 mg/mL 兩個濃度的包封率都寫成 95.69 ± 1.02%，同一個數字出現兩次，看起來是原文筆誤，這裡照 0.3 mg/mL 那一欄用。",
+      "en": "Lipid composition: soybean lecithin (mainly unsaturated soy phosphatidylcholine) plus phytosterol oleate ester in place of cholesterol; no PEG-lipid. Payload: lutein at 0.3 mg/mL, a lipophilic carotenoid held in the bilayer by hydrophobic interaction, not in the inner aqueous phase. Kept in the dark, aqueous; the paper does not state the buffer or the pH. Encapsulation efficiency is defined as EE% = (1 - free lutein concentration / total lutein charged) x 100%, so the denominator is the amount charged rather than a measured total, and the endpoint mixes leakage with oxidation of the lutein itself. Note: the paper prints 95.69 +/- 1.02% for both the 0.3 and the 0.5 mg/mL concentration, the same value twice, which looks like an error in the paper; this record uses it as the 0.3 mg/mL value."
+     },
+     "tempC": 37,
+     "values": {
+      "leakPerMonth": 0.519938
+     },
+     "reported": "After 30 days of storage at 4 °C and 37 °C, the encapsulation efficiency of LUT in LUT-Lip (0.3 mg/mL) decreased to 61.14 ± 1.62% and 53.35 ± 1.41%, respectively, while those in LUT-P-Lip were 69.29 ± 0.50% and 57.32 ± 1.01%, respectively. … Higher EE was observed at LUT concentrations of 0.3 mg/mL and 0.5 mg/mL, with LUT-Lip achieving 89.96% and 91.44 ± 1.00%, respectively. When POE was used as a substitute for cholesterol, EE increased to 95.69 ± 1.02% and 95.69 ± 1.02% at 0.3 mg/mL and 0.5 mg/mL, respectively.",
+     "conversion": "第 0 天包封率 95.69%、第 30 天 57.32%；保留比 = 57.32/95.69 = 0.59902。當成一級滲漏 k = −ln(0.59902)／(30/30.4375) = 0.519938 每月，即每月漏掉 100×(1−e^(−k)) = 40.54%。",
+     "source": "foods2026lut",
+     "where": {
+      "zh": "全文 3.2 節儲存安定性那一段（第 0 天的包封率在 3.1 節、圖 1C）",
+      "en": "Full text, the storage-stability paragraph of section 3.2; the day-0 encapsulation efficiency is in section 3.1 and Figure 1C"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "葉黃素脂質體（含膽固醇）",
+      "en": "Lutein liposomes with cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂（不飽和的大豆磷脂醯膽鹼為主）＋膽固醇；沒有聚乙二醇脂質。包封物：葉黃素 0.3 mg/mL，是親脂性類胡蘿蔔素，靠疏水作用插在雙層膜裡，不在內水相。避光、水相、原文沒有寫緩衝液種類與 pH。包封率的定義是 EE% =（1 − 游離葉黃素濃度／投料總葉黃素）×100%，分母是投料量不是當下實測總量，所以這個終點把「漏出來」與「葉黃素本身氧化」混在一起。",
+      "en": "Lipid composition: soybean lecithin (mainly unsaturated soy phosphatidylcholine) plus cholesterol; no PEG-lipid. Payload: lutein at 0.3 mg/mL, a lipophilic carotenoid held in the bilayer by hydrophobic interaction, not in the inner aqueous phase. Kept in the dark, aqueous; the paper does not state the buffer or the pH. Encapsulation efficiency is defined as EE% = (1 - free lutein concentration / total lutein charged) x 100%, so the denominator is the amount charged rather than a measured total, and the endpoint mixes leakage with oxidation of the lutein itself."
+     },
+     "tempC": 37,
+     "values": {
+      "leakPerMonth": 0.530111
+     },
+     "reported": "After 30 days of storage at 4 °C and 37 °C, the encapsulation efficiency of LUT in LUT-Lip (0.3 mg/mL) decreased to 61.14 ± 1.62% and 53.35 ± 1.41%, respectively, while those in LUT-P-Lip were 69.29 ± 0.50% and 57.32 ± 1.01%, respectively. … Higher EE was observed at LUT concentrations of 0.3 mg/mL and 0.5 mg/mL, with LUT-Lip achieving 89.96% and 91.44 ± 1.00%, respectively. When POE was used as a substitute for cholesterol, EE increased to 95.69 ± 1.02% and 95.69 ± 1.02% at 0.3 mg/mL and 0.5 mg/mL, respectively.",
+     "conversion": "第 0 天包封率 89.96%、第 30 天 53.35%；保留比 = 53.35/89.96 = 0.59304。當成一級滲漏 k = −ln(0.59304)／(30/30.4375) = 0.530111 每月，即每月漏掉 100×(1−e^(−k)) = 41.15%。",
+     "source": "foods2026lut",
+     "where": {
+      "zh": "全文 3.2 節儲存安定性那一段（第 0 天的包封率在 3.1 節、圖 1C）",
+      "en": "Full text, the storage-stability paragraph of section 3.2; the day-0 encapsulation efficiency is in section 3.1 and Figure 1C"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "丹皮酚脂質體（用齊墩果酸取代膽固醇）",
+      "en": "Paeonol liposomes with oleanolic acid replacing cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂 10.25 mg/mL ＋齊墩果酸 0.82 mg/mL 取代膽固醇＋吐溫 80 0.22 wt%（微流體製備）；沒有聚乙二醇脂質，大豆卵磷脂是不飽和的。包封物：丹皮酚（paeonol），親脂性小分子，在膜裡。避光放 30 天，分散在去離子水，原文沒有寫緩衝液與 pH。「保留率」的量法是透析 6 小時去掉游離藥，再用甲醇破膜、HPLC 測仍被包住的丹皮酚佔投料總量的比例。粒徑用動態光散射量，第 0 天 102.57 nm、第 30 天 108.97 nm。原文只把 4 °C 的粒徑寫成數字，25 °C 的只畫在圖 4A。",
+      "en": "Lipid composition: soybean lecithin at 10.25 mg/mL plus oleanolic acid at 0.82 mg/mL in place of cholesterol plus Tween 80 at 0.22 wt%, made by microfluidics; no PEG-lipid, and the soybean lecithin is unsaturated. Payload: paeonol, a lipophilic small molecule, in the bilayer. Held in the dark for 30 days in deionised water; the paper states no buffer or pH. Retention was measured by dialysing for 6 hours to remove free drug, then breaking the vesicles with methanol and measuring by HPLC the paeonol still encapsulated as a fraction of the amount charged. Size by dynamic light scattering, 102.57 nm at day 0 and 108.97 nm at day 30. The paper gives numbers only for 4 C; the 25 C sizes appear only in Figure 4A."
+     },
+     "tempC": 4,
+     "values": {
+      "sizeDriftNmPerMonth": 6.49333,
+      "r0Nm": 102.57
+     },
+     "reported": "At 4 °C, PAE-ONLs showed a minimal size increase (from 102.57 nm to 108.97 nm) compared to PAE-CNLs (from 70.32 nm to 79.20 nm). Similarly, PAE-ONLs demonstrated superior paeonol retention (62.61%) at 4 °C compared to PAE-CNLs (57.31%). Storage at 25 °C resulted in lower retention rates of 47.1% and 34.07% for PAE-ONLs and PAE-CNLs, respectively.",
+     "conversion": "(108.97 − 102.57) nm ÷ 30 天 × 30.4375 天／月 = 6.493 奈米／月（當成線性漂移）。　r0Nm＝102.57 奈米，是同一句原文裡的第 0 天粒徑，沒有換算。",
+     "source": "foods2025pae",
+     "where": {
+      "zh": "全文 3.4 節儲存安定性那一段（第 0 天的包封率 64.61 ± 0.42% 與粒徑 102.65 ± 2.55 nm 在 3.3 節）",
+      "en": "Full text, the storage-stability paragraph of section 3.4; the day-0 encapsulation efficiency of 64.61 +/- 0.42% and size of 102.65 +/- 2.55 nm are in section 3.3"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    },
+    {
+     "compound": {
+      "zh": "丹皮酚脂質體（含膽固醇）",
+      "en": "Paeonol liposomes with cholesterol"
+     },
+     "conditions": {
+      "zh": "脂質組成：大豆卵磷脂 10.25 mg/mL ＋膽固醇＋吐溫 80 0.22 wt%（微流體製備）；沒有聚乙二醇脂質，大豆卵磷脂是不飽和的。包封物：丹皮酚（paeonol），親脂性小分子，在膜裡。避光放 30 天，分散在去離子水，原文沒有寫緩衝液與 pH。「保留率」的量法是透析 6 小時去掉游離藥，再用甲醇破膜、HPLC 測仍被包住的丹皮酚佔投料總量的比例。粒徑用動態光散射量，第 0 天 70.32 nm、第 30 天 79.2 nm。原文只把 4 °C 的粒徑寫成數字，25 °C 的只畫在圖 4A。",
+      "en": "Lipid composition: soybean lecithin at 10.25 mg/mL plus cholesterol plus Tween 80 at 0.22 wt%, made by microfluidics; no PEG-lipid, and the soybean lecithin is unsaturated. Payload: paeonol, a lipophilic small molecule, in the bilayer. Held in the dark for 30 days in deionised water; the paper states no buffer or pH. Retention was measured by dialysing for 6 hours to remove free drug, then breaking the vesicles with methanol and measuring by HPLC the paeonol still encapsulated as a fraction of the amount charged. Size by dynamic light scattering, 70.32 nm at day 0 and 79.2 nm at day 30. The paper gives numbers only for 4 C; the 25 C sizes appear only in Figure 4A."
+     },
+     "tempC": 4,
+     "values": {
+      "sizeDriftNmPerMonth": 9.0095,
+      "r0Nm": 70.32
+     },
+     "reported": "At 4 °C, PAE-ONLs showed a minimal size increase (from 102.57 nm to 108.97 nm) compared to PAE-CNLs (from 70.32 nm to 79.20 nm). Similarly, PAE-ONLs demonstrated superior paeonol retention (62.61%) at 4 °C compared to PAE-CNLs (57.31%). Storage at 25 °C resulted in lower retention rates of 47.1% and 34.07% for PAE-ONLs and PAE-CNLs, respectively.",
+     "conversion": "(79.2 − 70.32) nm ÷ 30 天 × 30.4375 天／月 = 9.010 奈米／月（當成線性漂移）。　r0Nm＝70.32 奈米，是同一句原文裡的第 0 天粒徑，沒有換算。",
+     "source": "foods2025pae",
+     "where": {
+      "zh": "全文 3.4 節儲存安定性那一段（第 0 天的包封率 64.61 ± 0.42% 與粒徑 102.65 ± 2.55 nm 在 3.3 節）",
+      "en": "Full text, the storage-stability paragraph of section 3.4; the day-0 encapsulation efficiency of 64.61 +/- 0.42% and size of 102.65 +/- 2.55 nm are in section 3.3"
+     },
+     "readLevel": "fulltext",
+     "usable": true,
+     "whyNotUsable": null
+    }
+   ],
+   "gaps": [
+    {
+     "zh": "把磷脂水解量化成速率的資料，只找到一種組成：二棕櫚醯磷脂醯膽鹼＋膽固醇＋聚乙二醇脂質（血紅素微脂粒）。沒有膽固醇、沒有聚乙二醇脂質的模型脂質體，在儲存溫度下每月生成多少溶血磷脂，沒查到。",
+     "en": "Only one composition was found with phospholipid hydrolysis quantified as a rate: dipalmitoylphosphatidylcholine with cholesterol and a PEG-lipid, in haemoglobin vesicles. For model liposomes without cholesterol and without a PEG-lipid, how much lysophospholipid forms per month at a storage temperature was not found."
+    },
+    {
+     "zh": "包在內水相的親水藥物，在儲存溫度下每月漏幾 %：沒查到。收到的四筆滲漏速率包的都是插在膜裡的親脂分子（葉黃素、丹皮酚），膜的通透性對這兩種包封方式不是同一回事。",
+     "en": "For a hydrophilic drug in the inner aqueous phase, the percent leaking per month at a storage temperature was not found. All four leakage rates collected carry lipophilic molecules embedded in the bilayer (lutein, paeonol), and membrane permeability does not govern those two kinds of loading in the same way."
+    },
+    {
+     "zh": "滲漏的活化能（eaLeakKJ）：沒有一篇直接報。唯一能兩點推算的是葉黃素脂質體（4 °C 與 37 °C），推出 6.5 與 10.0 kJ/mol，低到不像熱活化過程，不能用。",
+     "en": "No paper reports an activation energy for leakage. The only two-temperature estimate available is from the lutein liposomes at 4 C and 37 C, which gives 6.5 and 10.0 kJ/mol, too low to represent a thermally activated process, and is therefore unusable."
+    },
+    {
+     "zh": "25 °C 的粒徑漂移：沒查到寫成數字的。收到的兩筆都是 4 °C；有做 25 °C 的幾篇都只把它畫在圖裡。",
+     "en": "Size drift at 25 C was not found as a number. Both records collected are at 4 C; the papers that did measure 25 C show it only in figures."
+    },
+    {
+     "zh": "液體劑型的信使核糖核酸脂質奈米粒在 2–8 °C 與 25 °C 的粒徑、包封率、核酸完整性隨時間變化：沒查到寫成數字的。收到的三筆核酸完整性是凍乾餅，液體那幾篇（Ball 2017、Hashiba 2024）都只有定性敘述與圖。",
+     "en": "For messenger RNA lipid nanoparticles in liquid form, the change over time in size, encapsulation efficiency and nucleic-acid integrity at 2-8 C and at 25 C was not found as numbers. The three integrity records collected are for a lyophilised cake; the liquid-formulation papers (Ball 2017, Hashiba 2024) give only qualitative statements and figures."
+    },
+    {
+     "zh": "烏特勒支那一系列研究裡磷脂水解速率對 pH 與溫度的速率常數：付費牆擋住，沒查到。六篇在 Europe PMC 都是 isOpenAccess=N、沒有 PMC 編號。",
+     "en": "The rate constants for phospholipid hydrolysis against pH and temperature in the Utrecht series were not found: all six papers are behind a paywall and Europe PMC reports isOpenAccess=N with no PMC identifier for each."
+    },
+    {
+     "zh": "B4 另外查到三筆數字進不了本檔的參數：葉黃素與血紅素微脂粒的活化能是兩點推算出來的、不是原文報的（散在 53–103 kJ/mol，取哪一對就差一倍）；薑黃素脂質體的粒徑原文沒寫是 4 °C 還是 37 °C 量的；含膽固醇那一組丹皮酚脂質體只有第 30 天的包封率、沒有第 0 天的可以當分母。三筆都留在 dev/補數/B4-findings.json 裡，標了不可用與原因。",
+     "en": "Three further numbers B4 collected cannot enter the parameters of this file: the activation energies for the lutein liposomes and the haemoglobin vesicles are two-point estimates rather than figures the papers report (they scatter over 53-103 kJ/mol, and the value doubles depending on which pair is taken); the curcumin liposome sizes are not assigned by the paper to either 4 C or 37 C; and the cholesterol-containing paeonol liposomes have an encapsulation efficiency only at day 30, with no day-0 value to divide by. All three stay in the B4 findings file (B4-findings.json), marked unusable with the reason."
+    },
+    {
+     "zh": "凍乾的信使核糖核酸脂質奈米粒有三筆核酸完整性的衰減速率（4、25、42 °C）。那是包在裡面的東西自己斷鏈，不是載體漏，所以不是本檔的參數：要用的話由呼叫端當成藥本身那一條（ctx.payloadParams）傳進來。",
+     "en": "Three decay rates for nucleic-acid integrity in lyophilised messenger RNA lipid nanoparticles are available (at 4, 25 and 42 C). Those describe the payload breaking its own chain rather than the carrier leaking, so they are not parameters of this file: to use them, the caller passes them in as the drug row itself (ctx.payloadParams)."
+    }
+   ]
+  }
+ }
+}

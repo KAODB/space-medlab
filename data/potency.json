@@ -1,0 +1,292 @@
+{
+  "schema": "potency/1",
+  "what": {
+    "zh": "疫苗瓶上那張溫度監測標籤（VVM）的分級表：四型標籤在 +37、+25、+5 °C 各要多久走到終點（變色到該丟掉的程度）。這是「這支疫苗至少跟它的標籤一樣耐熱」的界線，不是效價掉多少的速率——整份檔案都要照界線讀。",
+    "en": "The grading table for the vaccine vial monitor carried on the vial: how long each of the four label categories takes to reach its end point, the colour at which the vial is to be discarded, at +37, +25 and +5 °C. It is a bound saying a vaccine is at least as heat-stable as its own label, not a rate at which potency falls, and the whole file has to be read as a bound."
+  },
+  "generatedBy": "D3，2027-01-01。AI 從原文抄錄的，沒有人核對過。",
+  "sources": {
+    "who_ivb0610": {
+      "text": "WHO/IVB/06.10，Temperature sensitivity of vaccines，World Health Organization，2006",
+      "url": "https://iris.who.int/items/565e3c0b-df09-42f6-ade2-694fb7c01640"
+    }
+  },
+  "vvm": {
+    "what": {
+      "zh": "四型標籤的反應速率。表上只有三個溫度，中間的溫度靠 1/T 對 ln（到終點的天數）的分段直線內插；表外的溫度不外推。",
+      "en": "The reaction rates of the four label categories. The table carries three temperatures only; temperatures between them come from a piecewise straight line in the reciprocal of absolute temperature against the logarithm of the days to end point, and temperatures outside the table are not extrapolated."
+    },
+    "limitPct": 100,
+    "limitNote": {
+      "zh": "走到 100 ％ 就是標籤的終點（discard point）：內方塊的顏色深到跟外圈一樣或更深，那一瓶就不能用。這個 100 是定義，不是量出來的門檻。",
+      "en": "Reaching 100 per cent is the label's discard point: the inner square has gone as dark as the outer circle or darker, and that vial is not to be used. The 100 is a definition rather than a measured threshold."
+    },
+    "endPoint": {
+      "clause": "WHO/IVB/06.10 第 2 節「Vaccine vial monitors」，印刷頁碼第 5 頁（PDF 第 15 頁）",
+      "quote": "if the inner square is the same colour as or darker than the outer circle the vaccine must not be used",
+      "source": "who_ivb0610",
+      "where": {
+        "zh": "印刷頁碼第 5 頁（PDF 第 15 頁），Figure 2「How to read a VVM」上方那一段；Figure 2 裡把那一點標成「Discard point」",
+        "en": "Printed page 5 (PDF page 15), the paragraph above Figure 2 'How to read a VVM'; Figure 2 labels that point 'Discard point'"
+      }
+    },
+    "marginOfSafety": {
+      "clause": "WHO/IVB/06.10 第 2 節開頭，印刷頁碼第 4 頁（PDF 第 14 頁）",
+      "quote": "VVMs are designed to meet the vaccine's heat stability curve, allowing a margin of safety",
+      "source": "who_ivb0610",
+      "where": {
+        "zh": "印刷頁碼第 4 頁（PDF 第 14 頁）第 2 節第一段",
+        "en": "Printed page 4 (PDF page 14), first paragraph of section 2"
+      },
+      "note": {
+        "zh": "這一句就是整張表只能當界線用的理由：標籤被設計成配合疫苗的耐熱曲線、而且留了安全邊際，所以標籤走到終點的時候，疫苗的效價還沒有掉到不能用。反過來說，標籤沒走完不等於效價沒掉，只等於「還沒掉到該丟的程度」。",
+        "en": "This sentence is why the whole table can only be used as a bound: the label is designed to match the vaccine's own heat-stability curve with a margin of safety, so when the label reaches its end point the potency has not yet fallen to the point of being unusable. The converse does not hold: a label that has not run out does not mean no potency has been lost, only that it has not fallen far enough to warrant discarding."
+      }
+    },
+    "arrheniusFootnote": {
+      "clause": "WHO/IVB/06.10 Table 1 的註腳，印刷頁碼第 5 頁（PDF 第 15 頁）",
+      "quote": "VVM (Arrhenius) reaction rates determined at two temperature points",
+      "source": "who_ivb0610",
+      "where": {
+        "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 下方的星號註腳",
+        "en": "Printed page 5 (PDF page 15), the asterisked footnote below Table 1"
+      },
+      "note": {
+        "zh": "標籤自己的反應速率是照阿瑞尼士式、在兩個溫度點上定出來的。所以在 1/T 對 ln（天數）上做直線內插，用的是標籤本來就被定義的那個形式；VVM2 的 +25 °C 那一格原文寫 NA，就是因為它的兩個點是 +37 與 +5 °C。",
+        "en": "The label's own reaction rate is defined on the Arrhenius form from two temperature points. Interpolating as a straight line in the reciprocal of absolute temperature against the logarithm of the days therefore follows the form the label is already defined on; the +25 °C cell of VVM2 is marked NA in the source precisely because its two points are +37 and +5 °C."
+      }
+    },
+    "types": {
+      "VVM30": {
+        "name": {
+          "zh": "VVM30（高安定性）",
+          "en": "VVM30 (high stability)"
+        },
+        "category": "HIGH STABILITY",
+        "cells": [
+          {
+            "tempC": 5,
+            "days": 1461,
+            "bound": "atLeast",
+            "reported": "Table 1，VVM30 HIGH STABILITY，欄位「Time to end point at +5°C」＝「> 4 years」",
+            "conversion": "4 年 × 365.25 天／年 ＝ 1461 天（365.25 跟 kinetics.js 的 DAYS_PER_MONTH ＝ 365.25 ÷ 12 同一個年長）。原文寫的是「>」，所以 1461 本身還是下界：真正走到終點的時間只會更長。",
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1「VVM reaction rates by category of heat stability」第 1 列第 3 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1 'VVM reaction rates by category of heat stability', row 1, column 3"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          },
+          {
+            "tempC": 25,
+            "days": 193,
+            "bound": "exact",
+            "reported": "Table 1，VVM30 HIGH STABILITY，欄位「No. days to end point at +25°C」＝「193」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 1 列第 2 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 1, column 2"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          },
+          {
+            "tempC": 37,
+            "days": 30,
+            "bound": "exact",
+            "reported": "Table 1，VVM30 HIGH STABILITY，欄位「No. days to end point at +37°C」＝「30」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 1 列第 1 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 1, column 1"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          }
+        ]
+      },
+      "VVM14": {
+        "name": {
+          "zh": "VVM14（中安定性）",
+          "en": "VVM14 (medium stability)"
+        },
+        "category": "MEDIUM STABILITY",
+        "cells": [
+          {
+            "tempC": 5,
+            "days": 1095.75,
+            "bound": "atLeast",
+            "reported": "Table 1，VVM14 MEDIUM STABILITY，欄位「Time to end point at +5°C」＝「> 3 years」",
+            "conversion": "3 年 × 365.25 天／年 ＝ 1095.75 天。原文寫的是「>」，所以這個數字本身還是下界。",
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 2 列第 3 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 2, column 3"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          },
+          {
+            "tempC": 25,
+            "days": 90,
+            "bound": "exact",
+            "reported": "Table 1，VVM14 MEDIUM STABILITY，欄位「No. days to end point at +25°C」＝「90」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 2 列第 2 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 2, column 2"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          },
+          {
+            "tempC": 37,
+            "days": 14,
+            "bound": "exact",
+            "reported": "Table 1，VVM14 MEDIUM STABILITY，欄位「No. days to end point at +37°C」＝「14」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 2 列第 1 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 2, column 1"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          }
+        ]
+      },
+      "VVM7": {
+        "name": {
+          "zh": "VVM7（中等安定性）",
+          "en": "VVM7 (moderate stability)"
+        },
+        "category": "MODERATE STABILITY",
+        "cells": [
+          {
+            "tempC": 5,
+            "days": 730.5,
+            "bound": "atLeast",
+            "reported": "Table 1，VVM7 MODERATE STABILITY，欄位「Time to end point at +5°C」＝「> 2 years」",
+            "conversion": "2 年 × 365.25 天／年 ＝ 730.5 天。原文寫的是「>」，所以這個數字本身還是下界。",
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 3 列第 3 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 3, column 3"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          },
+          {
+            "tempC": 25,
+            "days": 45,
+            "bound": "exact",
+            "reported": "Table 1，VVM7 MODERATE STABILITY，欄位「No. days to end point at +25°C」＝「45」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 3 列第 2 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 3, column 2"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          },
+          {
+            "tempC": 37,
+            "days": 7,
+            "bound": "exact",
+            "reported": "Table 1，VVM7 MODERATE STABILITY，欄位「No. days to end point at +37°C」＝「7」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 3 列第 1 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 3, column 1"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          }
+        ]
+      },
+      "VVM2": {
+        "name": {
+          "zh": "VVM2（最不安定）",
+          "en": "VVM2 (least stable)"
+        },
+        "category": "LEAST STABLE",
+        "cells": [
+          {
+            "tempC": 5,
+            "days": 225,
+            "bound": "exact",
+            "reported": "Table 1，VVM2 LEAST STABLE，欄位「Time to end point at +5°C」＝「225 days」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 4 列第 3 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 4, column 3"
+            },
+            "readLevel": "document",
+            "gapKind": null,
+            "note": {
+              "zh": "這一格原文寫的是確定的天數（225 days），不是「>」，所以是四型裡唯一不帶下界記號的 +5 °C 格子。註腳說標籤的阿瑞尼士速率是在兩個溫度點上定出來的，VVM2 的那兩點就是 +37 與 +5 °C。",
+              "en": "This cell carries a definite figure in the source, 225 days, rather than a greater-than sign, and is the only +5 °C cell of the four without one. The footnote states that the label's Arrhenius rates are determined at two temperature points, and for VVM2 those two are +37 and +5 °C."
+            }
+          },
+          {
+            "tempC": 25,
+            "days": null,
+            "bound": null,
+            "reported": "Table 1，VVM2 LEAST STABLE，欄位「No. days to end point at +25°C」＝「NA*」，星號註腳：「VVM (Arrhenius) reaction rates determined at two temperature points」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 4 列第 2 欄與它的星號註腳",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 4, column 2, and its asterisked footnote"
+            },
+            "readLevel": "document",
+            "gapKind": "notFound",
+            "note": {
+              "zh": "原文這一格寫 NA，沒有數字。標成 notFound 不是 unmeasured：世衛沒有印這一格，只說明標籤的速率是在兩個溫度點上定出來的，這不等於「沒有人量過 VVM2 在 +25 °C 的反應」。少了這一格的結果是 VVM2 只剩 +37 與 +5 °C 兩個點，中間整段靠那一條直線，沒有第三個點可以看出它彎不彎。",
+              "en": "The source prints NA in this cell and no figure. It is marked as not found rather than as unmeasured: WHO did not print the cell and states only that the label's rates are determined at two temperature points, which is not the same as nobody ever having measured a VVM2 at +25 °C. The consequence is that VVM2 rests on two points, +37 and +5 °C, with the whole span between them carried by that one line and no third point to show whether it bends."
+            }
+          },
+          {
+            "tempC": 37,
+            "days": 2,
+            "bound": "exact",
+            "reported": "Table 1，VVM2 LEAST STABLE，欄位「No. days to end point at +37°C」＝「2」",
+            "conversion": null,
+            "source": "who_ivb0610",
+            "where": {
+              "zh": "印刷頁碼第 5 頁（PDF 第 15 頁）Table 1 第 4 列第 1 欄",
+              "en": "Printed page 5 (PDF page 15), Table 1, row 4, column 1"
+            },
+            "readLevel": "document",
+            "gapKind": null
+          }
+        ]
+      }
+    }
+  },
+  "gaps": [
+    {
+      "zh": "這支疫苗到底貼的是哪一型標籤：查不到通則。原文明講同一種疫苗、不同廠牌可能被分到不同型（「Manufacturer X's BCG might use a VVM30 while manufacturer Y's BCG needs a VVM14」，印刷頁碼第 5 頁）。所以型別一定要使用者自己填，程式不替任何疫苗猜。",
+      "en": "Which label category a given vaccine actually carries: no general rule was found. The source states that the same vaccine from different manufacturers may fall into different categories - one manufacturer's BCG might use a VVM30 while another's needs a VVM14, on printed page 5 - so the category has to be entered by the user and is never guessed for any vaccine."
+    },
+    {
+      "zh": "四型以外的標籤分級：沒有核對到原文。比較新的標籤規格（世界衛生組織 PQS 的 E006/IN05 系列）放在 extranet.who.int，那一站的 robots.txt 有一組「User-agent: ClaudeBot」加「Disallow: /」，明文擋自動取用，所以沒有去讀。本檔只收 WHO/IVB/06.10 印出來的這四型；使用者的標籤不是這四型的話，這個終點回 null，不拿這四型去套。",
+      "en": "Label categories beyond these four: no original text was checked. The newer label specifications, the World Health Organization PQS E006/IN05 series, sit on extranet.who.int, whose robots.txt carries a group naming ClaudeBot with Disallow for the whole site, so it was not read. This file holds only the four categories printed in WHO/IVB/06.10; where a user's label is not one of those four this endpoint returns null rather than stretching these four to cover it."
+    },
+    {
+      "zh": "標籤在 +5 °C 以下怎麼走：表上最低就是 +5 °C，沒有負溫的格子。標籤本來就是熱暴露的累積指示器（原文第 2 節第一句「Heat impact on vaccines is cumulative」），結凍造成的損失它看不到；原文另外把「監測結凍」列成別的工具。所以歷程只要有一點低於 +5 °C，這個終點就回 null。",
+      "en": "How the label behaves below +5 °C: the table stops at +5 °C and has no cell below zero. The label is a cumulative indicator of heat exposure to begin with - the opening sentence of section 2 reads that heat impact on vaccines is cumulative - and it does not show losses caused by freezing, for which the same document lists separate tools. Any point of a run below +5 °C therefore returns null for this endpoint."
+    },
+    {
+      "zh": "標籤走到終點與效價剩多少之間的換算：查不到。原文只說口服小兒麻痺疫苗試過、相關性良好（「Correlation between the vaccine vial monitor and vaccine potency was tested with OPV and good correlation was found」，印刷頁碼第 4 頁），沒有給換算式，也沒有給其他疫苗的相關性。所以這個終點不換算成效價百分比，兩列各走各的。",
+      "en": "A conversion between how far the label has gone and how much potency is left: not found. The source states only that the correlation was tested with oral poliovirus vaccine and found to be good, on printed page 4, and gives neither a conversion nor a correlation for any other vaccine. This endpoint is therefore not converted into a potency percentage and the two rows stand separately."
+    }
+  ]
+}

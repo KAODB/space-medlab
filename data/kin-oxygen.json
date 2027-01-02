@@ -1,0 +1,97 @@
+{
+  "schema": "kin/1",
+  "kind": "oxygenChain",
+  "what": {
+    "zh": "氧氣鏈鎖模型（src/oxygen.js）要用的兩個數字：氧化一莫耳藥要用掉幾莫耳氧（ν），以及自催化係數（a）。速率常數與活化能不在這裡，那些在 data/prior.json 的 sm-oxidizable。",
+    "en": "The two numbers the oxygen chain model (src/oxygen.js) needs: how many moles of oxygen are consumed per mole of drug oxidised (nu), and the autocatalysis coefficient (a). The rate constant and the activation energy are not here; they live under sm-oxidizable in data/prior.json."
+  },
+  "generatedBy": "A3，2027-01-01。AI 查的、AI 抄的，沒有人核對過；檢索紀錄與每一筆的換算寫在 docs/模型-氧化.md。",
+  "sources": {
+    "jpcb2010aa": {
+      "text": "Jiang D, Li X, Liu L, Yagnik GB, Zhou F. Reaction rates and mechanism of the ascorbic acid oxidation by molecular oxygen facilitated by Cu(II)-containing amyloid-beta complexes and aggregates. J Phys Chem B 2010;114:4896-903，doi 10.1021/jp9095375（PMID 20302320，PMC2878184）",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2878184/"
+    }
+  },
+  "classes": {
+    "sm-oxidizable": {
+      "refTempC": 25,
+      "params": {
+        "nuO2PerMol": {
+          "value": 0.5773502691896258,
+          "unit": "莫耳氧／莫耳藥",
+          "sourceIds": ["jpcb2010aa"],
+          "n": 1,
+          "note": {
+            "zh": "只有一個可用成員（抗壞血酸、游離銅催化），所以這個值就是那一筆。計量比跟溫度無關（它是反應式配平出來的，不是速率），參考溫度 25 °C 是照原文動力學實驗的溫度填的，不是拿它來換算。方向性要記住：ν 愈小，同樣一瓶氧就能氧化掉愈多藥；這裡取的 0.577 比另一個對照條件量到的 1.0 小，算出來的最大損失比較大，是偏保守的那一邊。",
+            "en": "There is only one usable member (ascorbate with free copper as the catalyst), so this value is that single figure. The stoichiometry does not depend on temperature, being a balanced equation rather than a rate; the reference temperature of 25 C is simply the temperature of the kinetic experiments in the source and is not used to transfer anything. The direction matters: the smaller nu is, the more drug a given amount of oxygen can oxidise. The 0.577 taken here is below the 1.0 measured under the other catalytic condition, so it yields the larger maximum loss, which is the conservative side."
+          }
+        },
+        "autocatalysis": {
+          "value": null,
+          "unit": "倍",
+          "gapKind": "notFound",
+          "sourceIds": [],
+          "n": 0,
+          "note": {
+            "zh": "自催化係數查不到。鏈鎖反應會自己接力（醌與過氧化氫都會再把藥氧化掉），所以模型裡留了 a·(D₀−D)/D₀ 這一項，但沒有任何一篇把它報成可以直接用的數字——文獻報的是整體的表觀一級速率，自催化那一段已經混在裡面。a 當 0 的後果：氧氣還夠的那一段會低估損失。",
+            "en": "No autocatalysis coefficient was found. A chain reaction propagates itself, the quinone and the hydrogen peroxide both going on to oxidise more of the drug, which is why the model carries the term a*(D0-D)/D0; but no paper reports it as a figure that can be used directly, the literature reporting an overall apparent first-order rate with the autocatalytic part already folded in. The consequence of setting a to zero: the loss is underestimated while oxygen is still plentiful."
+          }
+        }
+      },
+      "members": [
+        {
+          "compound": { "zh": "L-抗壞血酸（維生素 C），游離銅離子催化", "en": "L-ascorbic acid, catalysed by free copper ions" },
+          "conditions": {
+            "zh": "10 毫莫耳／公升磷酸緩衝液 pH 7.2、25 °C、氣密樣品槽、氧量已知、抗壞血酸過量，催化劑是游離的二價銅離子",
+            "en": "10 mmol/L phosphate buffer at pH 7.2 and 25 C in a gastight cuvette with a known amount of oxygen and ascorbate in excess, catalysed by free copper(II) ions"
+          },
+          "tempC": 25,
+          "values": { "nuO2PerMol": 0.5773502691896258 },
+          "reported": "when only free Cu(II) was used, the ratio was found to vary between 1.5 and 2（原文這裡的 ratio 是「消耗掉的抗壞血酸：氧」的莫耳比）",
+          "conversion": "原文給的是抗壞血酸對氧的莫耳比 1.5 到 2；取兩端的幾何平均 √(1.5×2)＝1.7320508075688772，倒數就是每莫耳藥用掉幾莫耳氧：1/1.7320508075688772＝0.5773502691896258。取幾何平均而不取算術平均，是為了跟 loadKin 彙總成員的方式一致。",
+          "source": "jpcb2010aa",
+          "where": {
+            "zh": "全文 Results「In sharp contrast, when only free Cu(II) was used, the ratio was found to vary between 1.5 and 2.」；實驗做法在同一段前面：氣密樣品槽裡放已知量的氧與過量抗壞血酸，氧一耗完反應就停，再回頭算用掉多少抗壞血酸。溫度寫在 Experimental 的 Kinetic Measurements：「The kinetic experiments were conducted at 25 °C in phosphate buffer (pH, 7.2)」",
+            "en": "Full text, Results: \"In sharp contrast, when only free Cu(II) was used, the ratio was found to vary between 1.5 and 2.\" The method is described just before it: a gastight cuvette holding a known amount of oxygen and an excess of ascorbate, the reaction stopping as soon as the oxygen is depleted, after which the ascorbate consumed is worked out. The temperature is given under Kinetic Measurements in the Experimental section: \"The kinetic experiments were conducted at 25 C in phosphate buffer (pH, 7.2)\""
+          },
+          "readLevel": "fulltext",
+          "usable": true,
+          "whyNotUsable": null
+        },
+        {
+          "compound": { "zh": "L-抗壞血酸（維生素 C），類澱粉蛋白 β 結合的銅催化", "en": "L-ascorbic acid, catalysed by copper bound to amyloid-beta" },
+          "conditions": {
+            "zh": "同一篇、同樣的緩衝液與溫度，但催化劑是 10 微莫耳／公升的類澱粉蛋白 β－二價銅錯合物，而且類澱粉蛋白遠多於銅",
+            "en": "The same paper, buffer and temperature, but with 10 micromol/L of an amyloid-beta-copper(II) complex as the catalyst and amyloid-beta in large excess over copper"
+          },
+          "tempC": 25,
+          "values": { "nuO2PerMol": 1 },
+          "reported": "the molar ratio between the consumed AA and O2 is always close to 1:1 ... AA + O2 + 2H+ → dehydroascorbate + H2O2",
+          "conversion": "比值 1:1，倒數還是 1，所以 ν＝1。",
+          "source": "jpcb2010aa",
+          "where": {
+            "zh": "全文 Results，緊接在游離銅那一句之前",
+            "en": "Full text, Results, immediately before the sentence about free copper"
+          },
+          "readLevel": "fulltext",
+          "usable": false,
+          "whyNotUsable": "催化劑是跟類澱粉蛋白 β 結合的銅，藥品溶液裡沒有這種配位環境（微量金屬是游離的離子或跟螯合劑結合）。留著這一筆是因為它是同一篇的對照，而且它說明了同一個藥、只換催化環境，ν 就能差到將近兩倍——所以 ν 是這個模型裡最不確定的一個數字。"
+        }
+      ],
+      "gaps": [
+        {
+          "zh": "卡托普利（巰基）、α-硫辛酸、大麻二酚、二苯乙烯苷這四個成員的耗氧計量比都沒查到。PubMed 與 Europe PMC 用計量比、耗氧、雙硫鍵等詞查過（檢索詞與筆數在 docs/模型-氧化.md），巰基氧化成雙硫鍵的通式配平得出來（4 RSH ＋ O₂ → 2 RSSR ＋ 2 H₂O，ν＝0.25），但沒有一手量測可以引，所以不填。",
+          "en": "No measured oxygen stoichiometry was found for four of the members: captopril (a thiol), alpha-lipoic acid, cannabidiol and THSG. PubMed and Europe PMC were searched on stoichiometry, oxygen consumption and disulfide, with the queries and hit counts recorded in this model's own document under docs/; the general equation for a thiol oxidising to a disulfide can be balanced (4 RSH + O2 -> 2 RSSR + 2 H2O, giving nu = 0.25), but there is no first-hand measurement to cite, so nothing is entered."
+        },
+        {
+          "zh": "兒茶酚胺本身（腎上腺素、正腎上腺素、多巴胺）的耗氧計量比也沒查到。這一類的 prior.json 本來就沒有兒茶酚胺成員，所以拿這個 ν 去推腎上腺素，等於是拿抗壞血酸的計量比頂替，報告上要照實講。",
+          "en": "No oxygen stoichiometry was found for the catecholamines themselves either (adrenaline, noradrenaline, dopamine). This class holds no catecholamine member in prior.json to begin with, so using this nu for adrenaline amounts to standing in the stoichiometry of ascorbate, and the report has to say so."
+        },
+        {
+          "zh": "沒有一篇把頂空氧量與剩餘含量一起量到的長期安定性資料可以拿來驗這個模型。驗收目前只驗得了數學自洽（氧的莫耳數守恆、氧氣無限供應時退回一級）與手算的上限，沒有實測曲線可以對。",
+          "en": "No long-term stability study was found that measured headspace oxygen and remaining content together, which would be what it takes to test this model. The checks currently cover the internal consistency of the mathematics (conservation of oxygen, and reverting to first order when oxygen is unlimited) and a hand-computed bound, with no measured curve to compare against."
+        }
+      ]
+    }
+  }
+}

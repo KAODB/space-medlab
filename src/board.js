@@ -29,7 +29,7 @@ export function createBoard({ stage, raw, field, iss, modules, budget, trip, rid
 const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空的＝只算在軌那一段
   const exps = new Map(), byPlace = new Map(); let open = null, drawn = 0, seq = 0;
   const colour = v => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim() || '#888';
-  const verdictOf = list => (list.some(e => !e.result && !e.error) ? 'run' : list.some(e => e.result && ctx.seen(e.result.final) === 'out') ? 'crit' : list.every(e => e.result && ctx.seen(e.result.final) === 'within') ? 'good' : 'mute');
+  const verdictOf = list => (list.some(e => !e.result && !e.error) ? 'run' : list.some(e => e.result && ctx.judge(e) === 'out') ? 'crit' : list.every(e => e.result && ctx.judge(e) === 'within') ? 'good' : 'mute');
   const placeName = p => (p.outside ? T().labOut : L(p.label));
   const leftOf = r => (r.final.remainingPct == null ? ctx.gapTag(ctx.leftGap(r.final)) : esc(`${r.final.remainingPct.toFixed(2)}%`)); // 算不出來的分兩種標：沒人量過／我沒查到
   const later = () => { if (drawn) return; drawn = setTimeout(() => { drawn = 0; draw(); }, 250); }; // 一次放幾百個實驗時，結果一個個回來：每秒重畫約 4 次就夠，每一幀都畫會卡
@@ -197,7 +197,7 @@ const RETURN = ['', 'ambient', 'cold', 'frozen']; // 樣品怎麼運回來：空
     for (const id of ['labCsv', 'labDaily']) $(id).disabled = !v.length;
     const top = list.scrollTop; // 換掉表格內容時捲軸會跳回最上面
     $('labRows').innerHTML = v.slice(0, 300).map(e => `<tr data-p="${esc(e.place.id)}"><td>${esc(placeName(e.place))}</td><td>${swatch(e)}${esc(L(e.cand.label))}</td><td class="num">${e.setC ? `${e.setC.value} °C` : e.place.outside ? '—' : esc(t.labCabin)}${e.ret ? `<br><span class="why">${esc(L(trip.modes[e.ret].name))}</span>` : ''}</td><td class="num">${e.days}</td>
-      <td class="num">${e.error ? esc(t.labFail) : !e.result ? esc(t.labRun) : leftOf(e.result)}</td><td>${e.result ? ctx.badge(e.result.final, true) : ''}</td></tr>`).join('');
+      <td class="num">${e.error ? esc(t.labFail) : !e.result ? esc(t.labRun) : leftOf(e.result)}</td><td>${e.result ? ctx.badge(e.result.final, true, ctx.judge(e)) : ''}</td></tr>`).join('');
     list.scrollTop = top;
     $('labSpec').hidden = !$('labRows').querySelector('.sw'); // 自己配的配方才有光譜顏色，沒有就不要放圖例
     $('labBest').innerHTML = best();
